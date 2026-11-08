@@ -194,10 +194,25 @@ class handler(BaseHTTPRequestHandler):
                 if latest_raw:
                     current_batch = json.loads(latest_raw)
 
+            # Retrieve saved stealth settings & active persona
+            raw_stealth = redis.get("linkedin_stealth_settings")
+            stealth_settings = json.loads(raw_stealth) if raw_stealth else {
+                "typing_jitter": 35,
+                "cooldown_mins": 10,
+                "comment_strategy": "dynamic"
+            }
+
+            raw_persona = redis.get("linkedin_selected_persona")
+            selected_persona = raw_persona.decode("utf-8") if isinstance(raw_persona, bytes) else (raw_persona or "Cloud Founders")
+
             data = {
                 "status": "online",
                 "current_batch": current_batch,
                 "history": history_items,
+                "settings": {
+                    "stealth": stealth_settings,
+                    "persona": selected_persona
+                },
                 "integrations": {
                     "gemini": bool(GEMINI_API_KEY),
                     "redis": bool(UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN),
@@ -236,6 +251,52 @@ class handler(BaseHTTPRequestHandler):
             action_type = body.get("action")
             action_id = body.get("action_id")
             redis = get_redis_client()
+
+            # Save Stealth & Anti-Bot settings
+            if action_type == "save_stealth_settings":
+                stealth_settings = body.get("stealth_settings", {})
+                redis.set("linkedin_stealth_settings", json.dumps(stealth_settings))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "Stealth Shield settings successfully saved!",
+                    "stealth_settings": stealth_settings
+                }).encode("utf-8"))
+                return
+
+            # Save Active Lead Persona
+            if action_type == "save_persona":
+                persona = body.get("persona", "Cloud Founders").strip()
+                redis.set("linkedin_selected_persona", persona)
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": f"Active persona set to '{persona}'",
+                    "persona": persona
+                }).encode("utf-8"))
+                return
+
+            # Test LinkedIn Session Cookie Format
+            if action_type == "test_linkedin_cookie":
+                cookie_val = body.get("cookie_value", "").strip()
+                is_valid_format = len(cookie_val) > 40 and (cookie_val.startswith("AQED") or cookie_val.startswith("AQEE") or "AQ" in cookie_val[:6])
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "valid_format": is_valid_format,
+                    "length": len(cookie_val),
+                    "message": "Valid LinkedIn li_at cookie format!" if is_valid_format else "Invalid cookie format. Standard li_at starts with 'AQED...' and has ~140-200 characters."
+                }).encode("utf-8"))
+                return
 
             # Handle direct LinkedIn Cookie Linking from Dashboard!
             if action_type == "save_linkedin_cookie":
@@ -308,6 +369,8 @@ class handler(BaseHTTPRequestHandler):
                 record["data"]["quote_repost"] = updated_data.get("quote_repost", record["data"].get("quote_repost", ""))
                 record["data"]["comments"] = updated_data.get("comments", record["data"].get("comments", []))
                 record["data"]["connects"] = updated_data.get("connects", record["data"].get("connects", []))
+                if "enabled_actions" in body:
+                    record["enabled_actions"] = body["enabled_actions"]
                 record["edited_at"] = time.time()
                 redis.set(action_id, json.dumps(record))
 
@@ -322,6 +385,8 @@ class handler(BaseHTTPRequestHandler):
                 record["status"] = "APPROVED"
                 record["approved_by"] = "Dashboard User"
                 record["approved_at"] = time.time()
+                if "enabled_actions" in body:
+                    record["enabled_actions"] = body["enabled_actions"]
                 redis.set(action_id, json.dumps(record))
                 trigger_github_workflow(action_id)
 

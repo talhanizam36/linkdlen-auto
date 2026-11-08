@@ -32,7 +32,7 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .glass-window {
-      background: rgba(246, 250, 255, 0.82);
+      background: rgba(246, 250, 255, 0.85);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       border: 1px solid rgba(255, 255, 255, 0.9);
@@ -43,7 +43,7 @@
       border: 1px solid rgba(255, 255, 255, 0.95);
     }
     .glass-input {
-      background: rgba(241, 246, 254, 0.8);
+      background: rgba(241, 246, 254, 0.85);
       border: 1px solid rgba(220, 232, 248, 0.9);
     }
     .glass-input:focus {
@@ -56,8 +56,21 @@
       color: #ffffff !important;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
+    .nav-btn.active i {
+      color: #ffffff !important;
+    }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+    .persona-badge.active {
+      background-color: #eff6ff !important;
+      border-color: #3b82f6 !important;
+      color: #1d4ed8 !important;
+      font-weight: 700 !important;
+    }
+    .action-row.disabled {
+      opacity: 0.55;
+      filter: grayscale(40%);
+    }
   </style>
 </head>
 <body class="p-3 sm:p-6 lg:p-8 min-h-screen flex items-center justify-center text-slate-800">
@@ -85,6 +98,9 @@
           </button>
           <button onclick="switchTab('stealthShield')" title="Anti-Bot Safety Shield" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-emerald-600 flex items-center justify-center transition">
             <i class="fa-solid fa-shield-halved text-sm"></i>
+          </button>
+          <button onclick="switchTab('historyTab')" title="Execution Logs" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-indigo-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-list-check text-sm"></i>
           </button>
           <button onclick="refreshData()" title="Sync Data" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition">
             <i id="dockRefresh" class="fa-solid fa-arrows-rotate text-sm"></i>
@@ -121,7 +137,7 @@
             
             <button id="navDashboard" onclick="switchTab('dashboard')" class="nav-btn active w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer">
               <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-table-columns text-xs"></i>
+                <i class="fa-solid fa-table-columns text-xs text-white"></i>
                 <span>Dashboard</span>
               </div>
               <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
@@ -132,7 +148,7 @@
                 <i class="fa-regular fa-clipboard text-slate-400"></i>
                 <span>Action Checklist</span>
               </div>
-              <span id="taskCountBadge" class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-bold">4</span>
+              <span id="taskCountBadge" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-bold">4/4</span>
             </button>
 
             <button id="navLibrary" onclick="switchTab('contentLibrary')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
@@ -161,20 +177,30 @@
           <!-- Target Lead Filters -->
           <div class="space-y-3 pt-2">
             <div class="flex items-center justify-between px-2">
-              <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Active Lead Personas</p>
+              <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Active Lead Persona</p>
+              <span id="activePersonaBadge" class="text-[9px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">Cloud</span>
             </div>
             <div class="space-y-1.5 text-xs">
-              <div onclick="filterByPersona('Cloud Founders')" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-white/60 transition cursor-pointer">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span class="text-slate-700 font-medium">Cloud Founders</span>
+              <div id="persona-Cloud-Founders" onclick="selectPersona('Cloud Founders')" class="persona-badge active flex items-center justify-between px-2.5 py-2 rounded-xl border border-transparent hover:bg-white/60 transition cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span class="text-slate-700 font-medium">Cloud Founders</span>
+                </div>
+                <i class="fa-solid fa-check text-[10px] text-blue-600 checkmark"></i>
               </div>
-              <div onclick="filterByPersona('DevOps Leads')" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-white/60 transition cursor-pointer">
-                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                <span class="text-slate-700 font-medium">DevOps Leads</span>
+              <div id="persona-DevOps-Leads" onclick="selectPersona('DevOps Leads')" class="persona-badge flex items-center justify-between px-2.5 py-2 rounded-xl border border-transparent hover:bg-white/60 transition cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                  <span class="text-slate-700 font-medium">DevOps Leads</span>
+                </div>
+                <i class="fa-solid fa-check text-[10px] text-blue-600 checkmark hidden"></i>
               </div>
-              <div onclick="filterByPersona('CTOs & VPs')" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-white/60 transition cursor-pointer">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span class="text-slate-700 font-medium">CTOs & VPs</span>
+              <div id="persona-CTOs-VPs" onclick="selectPersona('CTOs & VPs')" class="persona-badge flex items-center justify-between px-2.5 py-2 rounded-xl border border-transparent hover:bg-white/60 transition cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="text-slate-700 font-medium">CTOs & VPs</span>
+                </div>
+                <i class="fa-solid fa-check text-[10px] text-blue-600 checkmark hidden"></i>
               </div>
             </div>
           </div>
@@ -186,7 +212,7 @@
             <span>Automation Engine</span>
             <span class="text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Active</span>
           </div>
-          <p class="text-[10px] text-slate-400">Next Cron: 08:00 AM UTC</p>
+          <p class="text-[10px] text-slate-400">Next Scheduled Cron: 08:00 AM UTC</p>
         </div>
       </aside>
 
@@ -201,6 +227,12 @@
           </div>
 
           <div class="flex items-center gap-4 self-end sm:self-auto">
+            <!-- Connection Flow Help Button -->
+            <button onclick="toggleFlowModal(true)" class="glass-card px-3.5 py-1.5 rounded-full text-xs font-bold text-blue-600 hover:bg-blue-50/70 border border-blue-100 flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-circle-question text-blue-500"></i>
+              <span>Connection Flow Guide</span>
+            </button>
+
             <!-- Notifications Dropdown Trigger -->
             <div class="relative">
               <button onclick="toggleNotificationDropdown()" class="relative w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-500 hover:text-blue-600 transition shadow-sm">
@@ -213,9 +245,9 @@
                   <p class="font-bold text-blue-700">✨ Gemini 3.5 Generated Batch</p>
                   <p class="text-slate-500">1 Post, 1 Quote, 3 Comments ready.</p>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-50 text-slate-700 text-[11px]">
-                  <p class="font-bold text-slate-800">💬 Slack Card Delivered</p>
-                  <p class="text-slate-500">Interactive approval sent to Slack.</p>
+                <div class="p-2 rounded-lg bg-emerald-50 text-slate-700 text-[11px]">
+                  <p class="font-bold text-emerald-800">🛡️ Anti-Bot Safety Active</p>
+                  <p class="text-slate-500">Stealth jitter & cooldown active.</p>
                 </div>
               </div>
             </div>
@@ -299,21 +331,30 @@
                     <span id="linkedinBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
                       Checking...
                     </span>
+                    <button onclick="toggleFlowModal(true)" class="text-blue-600 hover:text-blue-700 text-xs font-bold underline ml-1">
+                      Flow Guide
+                    </button>
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5">
-                    Paste your LinkedIn session cookie so the Playwright engine can safely post and comment as you.
+                    Connect your LinkedIn session so the automated Playwright engine can safely post & comment as you.
                   </p>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 w-full lg:w-auto">
+              <div class="flex flex-col sm:flex-row items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-80">
                   <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input id="linkedinCookieInput" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-3 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 font-mono outline-none">
+                  <input id="linkedinCookieInput" oninput="validateCookieFormat(this.value)" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-8 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 font-mono outline-none">
+                  <span id="cookieCheckIcon" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs"></span>
                 </div>
-                <button onclick="saveLinkedInCookie()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/25 transition whitespace-nowrap flex items-center gap-1.5">
-                  <i class="fa-solid fa-link text-xs"></i> Link Profile
-                </button>
+                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                  <button onclick="testCookieFormat()" title="Test Cookie Format" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm transition">
+                    <i class="fa-solid fa-vial-circle-check text-xs"></i> Test
+                  </button>
+                  <button onclick="saveLinkedInCookie()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/25 transition whitespace-nowrap flex items-center gap-1.5">
+                    <i class="fa-solid fa-link text-xs"></i> Link Profile
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -338,9 +379,9 @@
 
                   <div class="space-y-3">
                     <!-- Action 1 -->
-                    <div onclick="focusEditor('editPost')" class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
+                    <div id="rowPost" onclick="focusEditor('editPost')" class="action-row p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
                       <div class="flex items-center gap-3">
-                        <input id="checkPost" type="checkbox" checked onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                        <input id="checkPost" type="checkbox" checked onchange="toggleActionRow('Post', this.checked)" onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
                         <div>
                           <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-pen-nib text-blue-600"></i> 1. Daily Thought Leadership Post
@@ -355,9 +396,9 @@
                     </div>
 
                     <!-- Action 2 -->
-                    <div onclick="focusEditor('editQuote')" class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
+                    <div id="rowQuote" onclick="focusEditor('editQuote')" class="action-row p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
                       <div class="flex items-center gap-3">
-                        <input id="checkQuote" type="checkbox" checked onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                        <input id="checkQuote" type="checkbox" checked onchange="toggleActionRow('Quote', this.checked)" onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
                         <div>
                           <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-repeat text-indigo-600"></i> 2. Quote-Repost Commentary
@@ -372,14 +413,14 @@
                     </div>
 
                     <!-- Action 3 -->
-                    <div onclick="focusEditor('editComment1')" class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
+                    <div id="rowComments" onclick="focusEditor('editComment1')" class="action-row p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
                       <div class="flex items-center gap-3">
-                        <input id="checkComments" type="checkbox" checked onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                        <input id="checkComments" type="checkbox" checked onchange="toggleActionRow('Comments', this.checked)" onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
                         <div>
                           <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-comments text-amber-600"></i> 3. Contextual Feed Comments (3)
                           </p>
-                          <p class="text-[11px] text-slate-500 mt-0.5">AI reads real post text live on LinkedIn before commenting</p>
+                          <p id="commentSubtitle" class="text-[11px] text-slate-500 mt-0.5">AI reads real post text live on LinkedIn before commenting</p>
                         </div>
                       </div>
                       <div class="flex items-center gap-2">
@@ -389,14 +430,14 @@
                     </div>
 
                     <!-- Action 4 -->
-                    <div onclick="focusEditor('editNote1')" class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
+                    <div id="rowNotes" onclick="focusEditor('editNote1')" class="action-row p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition cursor-pointer">
                       <div class="flex items-center gap-3">
-                        <input id="checkNotes" type="checkbox" checked onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                        <input id="checkNotes" type="checkbox" checked onchange="toggleActionRow('Notes', this.checked)" onclick="event.stopPropagation()" class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
                         <div>
                           <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-user-plus text-purple-600"></i> 4. Personalized Connection Notes (3)
                           </p>
-                          <p class="text-[11px] text-slate-500 mt-0.5">AI references prospect name and headline dynamically</p>
+                          <p id="connectSubtitle" class="text-[11px] text-slate-500 mt-0.5">Targeting: Cloud Founders (Names & headlines extracted dynamically)</p>
                         </div>
                       </div>
                       <div class="flex items-center gap-2">
@@ -449,7 +490,10 @@
                   </div>
 
                   <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-700">3. Target Post Comments (3)</label>
+                    <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                      <span>3. Target Post Comments (3)</span>
+                      <span class="text-[10px] text-blue-600 font-medium">Dynamic AI reactions enabled by default</span>
+                    </label>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <textarea id="editComment1" rows="3" placeholder="Comment 1..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
                       <textarea id="editComment2" rows="3" placeholder="Comment 2..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
@@ -458,7 +502,10 @@
                   </div>
 
                   <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-700">4. Personalized Connection Notes (3)</label>
+                    <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                      <span>4. Personalized Connection Notes (3)</span>
+                      <span class="text-[10px] text-slate-400">Strictly under 280 characters</span>
+                    </label>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <textarea id="editNote1" rows="3" placeholder="Note 1..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
                       <textarea id="editNote2" rows="3" placeholder="Note 2..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
@@ -469,7 +516,7 @@
 
               </div>
 
-              <!-- Right Schedule Sidebar -->
+              <!-- Right Schedule & Audit Sidebar -->
               <div class="space-y-6">
 
                 <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
@@ -492,8 +539,8 @@
                     <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
                       <span class="text-xs font-bold text-slate-600 w-12 shrink-0">08:15 AM</span>
                       <div class="border-l-2 border-blue-500 pl-2.5">
-                        <p class="text-xs font-bold text-slate-800">Slack Interactive Approval</p>
-                        <p class="text-[10px] text-slate-400">Buttons sent to channel</p>
+                        <p class="text-xs font-bold text-slate-800">Slack Interactive Card</p>
+                        <p class="text-[10px] text-slate-400">Approval buttons sent to channel</p>
                       </div>
                     </div>
 
@@ -518,17 +565,20 @@
                   <div class="space-y-2.5 text-xs">
                     <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
                       <span class="text-slate-600 font-medium">Context-Aware Comments</span>
-                      <span class="font-bold text-emerald-600">Active (Real-time)</span>
+                      <span id="sideCommentStrategy" class="font-bold text-emerald-600">Live AI Reaction</span>
                     </div>
                     <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
                       <span class="text-slate-600 font-medium">Human Typing Jitter</span>
-                      <span class="font-bold text-emerald-600">25–60ms / char</span>
+                      <span id="sideSpeedJitter" class="font-bold text-emerald-600">35ms / char</span>
                     </div>
                     <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
                       <span class="text-slate-600 font-medium">Action Cool-down</span>
-                      <span class="font-bold text-emerald-600">5–15 Mins</span>
+                      <span id="sideCooldown" class="font-bold text-emerald-600">10 Mins Avg</span>
                     </div>
                   </div>
+                  <button onclick="switchTab('stealthShield')" class="w-full py-2 text-center text-xs text-blue-600 font-bold hover:underline">
+                    Customize Shield &rarr;
+                  </button>
                 </div>
 
                 <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-3">
@@ -584,10 +634,15 @@
 
           <!-- ================= TAB 3: STEALTH SHIELDS ================= -->
           <div id="tabStealthShield" class="tab-content space-y-6">
-            <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-5">
-              <div>
-                <h3 class="font-extrabold text-slate-800 text-base">Anti-Bot & Human Simulation Controls</h3>
-                <p class="text-xs text-slate-400">Configure safety thresholds to guarantee zero robotic detection by LinkedIn algorithms.</p>
+            <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-6">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <h3 class="font-extrabold text-slate-800 text-base">Anti-Bot & Human Simulation Controls</h3>
+                  <p class="text-xs text-slate-400">Configure safety thresholds to guarantee zero robotic detection by LinkedIn algorithms.</p>
+                </div>
+                <button onclick="saveStealthSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/25 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-floppy-disk text-xs"></i> Save Stealth Settings
+                </button>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
@@ -596,19 +651,48 @@
                     <span class="font-bold text-xs text-slate-800">Typing Speed Jitter</span>
                     <span id="speedValue" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">35ms (Human)</span>
                   </div>
-                  <input type="range" min="15" max="80" value="35" oninput="document.getElementById('speedValue').textContent = this.value + 'ms (Human)'" class="w-full accent-blue-600">
+                  <input id="sliderSpeed" type="range" min="15" max="80" value="35" oninput="document.getElementById('speedValue').textContent = this.value + 'ms (Human)'" class="w-full accent-blue-600">
                   <p class="text-[11px] text-slate-400">Simulates variable finger latencies and thought pauses at spaces and punctuation.</p>
                 </div>
 
                 <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
                   <div class="flex items-center justify-between">
                     <span class="font-bold text-xs text-slate-800">Inter-Action Cooldown</span>
-                    <span id="delayValue" class="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">5 - 15 Mins</span>
+                    <span id="delayValue" class="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">10 Mins Avg</span>
                   </div>
-                  <input type="range" min="1" max="20" value="10" oninput="document.getElementById('delayValue').textContent = this.value + ' Mins Avg'" class="w-full accent-emerald-600">
+                  <input id="sliderDelay" type="range" min="1" max="20" value="10" oninput="document.getElementById('delayValue').textContent = this.value + ' Mins Avg'" class="w-full accent-emerald-600">
                   <p class="text-[11px] text-slate-400">Ensures actions are distributed across the hour instead of rapid-fire spam bursts.</p>
                 </div>
               </div>
+
+              <!-- Commenting Strategy Control -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-bold text-xs text-slate-800">Comment Execution Strategy</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Control how Playwright generates comments on target posts.</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <label class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 cursor-pointer flex items-start gap-3 transition">
+                    <input type="radio" name="commentStrategy" value="dynamic" checked class="mt-1 accent-blue-600">
+                    <div>
+                      <p class="font-bold text-xs text-slate-800">Dynamic Real-Time AI <span class="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded ml-1">Recommended</span></p>
+                      <p class="text-[11px] text-slate-500 mt-0.5">Playwright reads the actual live post on LinkedIn, sends its text to Gemini 3.5 on-the-fly, and comments strictly in context.</p>
+                    </div>
+                  </label>
+
+                  <label class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 cursor-pointer flex items-start gap-3 transition">
+                    <input type="radio" name="commentStrategy" value="strict" class="mt-1 accent-blue-600">
+                    <div>
+                      <p class="font-bold text-xs text-slate-800">Strict Pre-Approved Draft</p>
+                      <p class="text-[11px] text-slate-500 mt-0.5">Uses the exact pre-written comment text approved in the dashboard editor without on-the-fly mutation.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
             </div>
           </div>
 
@@ -617,7 +701,9 @@
             <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-slate-800 text-base">Complete Execution Audit Logs</h3>
-                <button onclick="refreshData()" class="text-xs text-blue-600 font-bold hover:underline">Refresh Logs</button>
+                <button onclick="refreshData()" class="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-arrows-rotate text-xs"></i> Refresh Logs
+                </button>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-700">
@@ -645,10 +731,74 @@
 
   </div>
 
+  <!-- CONNECTION FLOW EXPLANATION MODAL -->
+  <div id="flowModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/90 space-y-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </div>
+          <h3 class="font-extrabold text-slate-800 text-base">How LinkedIn Connection Works</h3>
+        </div>
+        <button onclick="toggleFlowModal(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-slate-700 space-y-1">
+          <p class="font-bold text-blue-900">Why session cookie (li_at) instead of standard OAuth login?</p>
+          <p>LinkedIn's official OAuth API is restricted to company pages and <b>strictly forbids</b> automated commenting and personalized connection requests from personal profiles. A session cookie allows Playwright's headless browser to emulate your authorized browser session authentically.</p>
+        </div>
+
+        <p class="font-bold text-slate-800 text-sm">3 Simple Steps to Connect:</p>
+
+        <div class="space-y-3">
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0 text-[11px]">1</span>
+            <div>
+              <p class="font-bold text-slate-800">Open LinkedIn in your browser</p>
+              <p class="text-slate-500">Ensure you are logged into your profile on <a href="https://www.linkedin.com" target="_blank" class="text-blue-600 underline">linkedin.com</a>.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0 text-[11px]">2</span>
+            <div>
+              <p class="font-bold text-slate-800">Copy the "li_at" cookie</p>
+              <p class="text-slate-500">Press <kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">F12</kbd> (Developer Tools) &rarr; Go to <b>Application</b> tab &rarr; <b>Cookies</b> &rarr; Click <code class="text-blue-600">https://www.linkedin.com</code> &rarr; Find and copy the value of <b>li_at</b> (starts with <code class="font-mono text-slate-700">AQED...</code>).</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0 text-[11px]">3</span>
+            <div>
+              <p class="font-bold text-slate-800">Paste & Click "Link Profile"</p>
+              <p class="text-slate-500">The dashboard automatically encrypts the cookie with <b>PyNaCl libsodium</b> and saves it directly into your private GitHub Actions Secrets (<code class="font-mono">LINKEDIN_LI_AT_COOKIE</code>). It is 100% private and never exposed in code.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-emerald-600 text-base"></i>
+          <span><b>Zero-Robot Guarantee:</b> Headless browser injects realistic typing delays (25-60ms) and randomized 5-15 minute pauses between actions.</span>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="toggleFlowModal(false)" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md">
+          Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-8 right-8 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden transition-all duration-300 z-50"></div>
 
   <script>
     let currentBatchData = null;
+    let currentPersona = 'Cloud Founders';
 
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
@@ -657,6 +807,26 @@
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 4000);
     }
+
+    function toggleFlowModal(show) {
+      const modal = document.getElementById('flowModal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function toggleNotificationDropdown() {
+      const drop = document.getElementById('notifDropdown');
+      drop.classList.toggle('hidden');
+    }
+
+    // Close notifications when clicked outside
+    document.addEventListener('click', (e) => {
+      const notif = document.getElementById('notifDropdown');
+      const btn = e.target.closest('button[onclick="toggleNotificationDropdown()"]');
+      if (!btn && notif && !notif.contains(e.target) && !notif.classList.contains('hidden')) {
+        notif.classList.add('hidden');
+      }
+    });
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
@@ -677,11 +847,6 @@
       }
     }
 
-    function toggleNotificationDropdown() {
-      const drop = document.getElementById('notifDropdown');
-      drop.classList.toggle('hidden');
-    }
-
     function scrollToSection(id) {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -694,6 +859,130 @@
         el.focus();
         el.classList.add('ring-2', 'ring-blue-500');
         setTimeout(() => el.classList.remove('ring-2', 'ring-blue-500'), 1500);
+      }
+    }
+
+    function toggleActionRow(actionType, isChecked) {
+      const row = document.getElementById(`row${actionType}`);
+      if (row) {
+        if (isChecked) row.classList.remove('disabled');
+        else row.classList.add('disabled');
+      }
+      updateTaskCount();
+    }
+
+    function getEnabledActions() {
+      return {
+        post: document.getElementById('checkPost').checked,
+        quote_repost: document.getElementById('checkQuote').checked,
+        comments: document.getElementById('checkComments').checked,
+        connects: document.getElementById('checkNotes').checked
+      };
+    }
+
+    function updateTaskCount() {
+      const acts = getEnabledActions();
+      const count = Object.values(acts).filter(Boolean).length;
+      document.getElementById('taskCountBadge').textContent = `${count}/4`;
+    }
+
+    async function selectPersona(persona) {
+      currentPersona = persona;
+      document.querySelectorAll('.persona-badge').forEach(b => {
+        b.classList.remove('active');
+        const check = b.querySelector('.checkmark');
+        if (check) check.classList.add('hidden');
+      });
+
+      const pKey = persona.replace(/[^a-zA-Z]/g, '-');
+      const activeEl = document.getElementById(`persona-${pKey}`);
+      if (activeEl) {
+        activeEl.classList.add('active');
+        const check = activeEl.querySelector('.checkmark');
+        if (check) check.classList.remove('hidden');
+      }
+
+      document.getElementById('activePersonaBadge').textContent = persona.split(' ')[0];
+      document.getElementById('connectSubtitle').textContent = `Targeting: ${persona} (Names & headlines extracted dynamically)`;
+
+      try {
+        await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_persona', persona: persona })
+        });
+        showToast(`Target Persona set to: ${persona}`);
+      } catch (e) {
+        console.warn('Could not save persona:', e);
+      }
+    }
+
+    function validateCookieFormat(val) {
+      const icon = document.getElementById('cookieCheckIcon');
+      const clean = val.trim();
+      if (!clean) {
+        icon.classList.add('hidden');
+        return;
+      }
+      icon.classList.remove('hidden');
+      if (clean.length > 50 && (clean.startsWith('AQED') || clean.startsWith('AQEE') || clean.startsWith('AQ'))) {
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+      } else {
+        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-amber-500" title="li_at usually starts with AQED..."></i>';
+      }
+    }
+
+    async function testCookieFormat() {
+      const cookieVal = document.getElementById('linkedinCookieInput').value.trim();
+      if (!cookieVal) {
+        showToast('Please paste a cookie value to test first!', true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'test_linkedin_cookie', cookie_value: cookieVal })
+        });
+        const d = await res.json();
+        showToast(d.message, !d.valid_format);
+      } catch (err) {
+        showToast('Test error: ' + err.message, true);
+      }
+    }
+
+    async function saveStealthSettings() {
+      const typingJitter = parseInt(document.getElementById('sliderSpeed').value, 10);
+      const cooldownMins = parseInt(document.getElementById('sliderDelay').value, 10);
+      const strategyRadio = document.querySelector('input[name="commentStrategy"]:checked');
+      const commentStrategy = strategyRadio ? strategyRadio.value : 'dynamic';
+
+      const payload = {
+        action: 'save_stealth_settings',
+        stealth_settings: {
+          typing_jitter: typingJitter,
+          cooldown_mins: cooldownMins,
+          comment_strategy: commentStrategy
+        }
+      };
+
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          showToast('✅ Stealth Shield settings saved to Redis!');
+          document.getElementById('sideSpeedJitter').textContent = `${typingJitter}ms / char`;
+          document.getElementById('sideCooldown').textContent = `${cooldownMins} Mins Avg`;
+          document.getElementById('sideCommentStrategy').textContent = commentStrategy === 'dynamic' ? 'Live AI Reaction' : 'Pre-drafted';
+        } else {
+          showToast(resp.error || 'Failed to save stealth settings', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
       }
     }
 
@@ -713,11 +1002,6 @@
           t.classList.remove('ring-2', 'ring-blue-400');
         }
       });
-    }
-
-    function filterByPersona(persona) {
-      showToast(`Filtered Lead Persona: ${persona}`);
-      focusEditor('editNote1');
     }
 
     function useTemplate(idx) {
@@ -744,6 +1028,30 @@
         }
         updateLinkedInStatus(data.integrations?.linkedin_connected);
         renderHistory(data.history || []);
+
+        if (data.settings?.stealth) {
+          const st = data.settings.stealth;
+          if (st.typing_jitter) {
+            document.getElementById('sliderSpeed').value = st.typing_jitter;
+            document.getElementById('speedValue').textContent = `${st.typing_jitter}ms (Human)`;
+            document.getElementById('sideSpeedJitter').textContent = `${st.typing_jitter}ms / char`;
+          }
+          if (st.cooldown_mins) {
+            document.getElementById('sliderDelay').value = st.cooldown_mins;
+            document.getElementById('delayValue').textContent = `${st.cooldown_mins} Mins Avg`;
+            document.getElementById('sideCooldown').textContent = `${st.cooldown_mins} Mins Avg`;
+          }
+          if (st.comment_strategy) {
+            const rad = document.querySelector(`input[name="commentStrategy"][value="${st.comment_strategy}"]`);
+            if (rad) rad.checked = true;
+            document.getElementById('sideCommentStrategy').textContent = st.comment_strategy === 'dynamic' ? 'Live AI Reaction' : 'Pre-drafted';
+          }
+        }
+
+        if (data.settings?.persona) {
+          selectPersona(data.settings.persona);
+        }
+
         showToast('Synced with Upstash Redis');
       } catch (err) {
         showToast('Sync error: ' + err.message, true);
@@ -770,7 +1078,7 @@
         showToast('Please paste your li_at session cookie!', true);
         return;
       }
-      showToast('Saving to GitHub Secrets via API...');
+      showToast('Encrypting & saving to GitHub Actions Secrets...');
       try {
         const res = await fetch('/api/dashboard', {
           method: 'POST',
@@ -779,7 +1087,7 @@
         });
         const data = await res.json();
         if (data.success) {
-          showToast('✅ LinkedIn Profile successfully linked!');
+          showToast('✅ LinkedIn Profile successfully linked & encrypted!');
           document.getElementById('linkedinCookieInput').value = '';
           updateLinkedInStatus(true);
         } else {
@@ -816,7 +1124,19 @@
       document.getElementById('editNote2').value = notes[1] || '';
       document.getElementById('editNote3').value = notes[2] || '';
 
+      if (batch.enabled_actions) {
+        document.getElementById('checkPost').checked = batch.enabled_actions.post ?? true;
+        document.getElementById('checkQuote').checked = batch.enabled_actions.quote_repost ?? true;
+        document.getElementById('checkComments').checked = batch.enabled_actions.comments ?? true;
+        document.getElementById('checkNotes').checked = batch.enabled_actions.connects ?? true;
+        toggleActionRow('Post', document.getElementById('checkPost').checked);
+        toggleActionRow('Quote', document.getElementById('checkQuote').checked);
+        toggleActionRow('Comments', document.getElementById('checkComments').checked);
+        toggleActionRow('Notes', document.getElementById('checkNotes').checked);
+      }
+
       updateCounts();
+      updateTaskCount();
     }
 
     function updateCounts() {
@@ -841,7 +1161,7 @@
             <p class="text-[10px] text-slate-400 truncate">${item.post_preview || 'Action batch'}</p>
           </div>
           <span class="px-2 py-0.5 rounded-md text-[9px] font-bold ${
-            item.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600' :
+            item.status === 'APPROVED' || item.status === 'EXECUTED' ? 'bg-emerald-50 text-emerald-600' :
             item.status === 'REJECTED' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
           }">${item.status}</span>
         </div>
@@ -850,7 +1170,10 @@
       fullTable.innerHTML = items.map(item => `
         <tr class="hover:bg-slate-50 transition">
           <td class="py-3 px-4 font-mono text-blue-600 font-bold">${item.action_id}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}">${item.status}</span></td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${
+            item.status === 'APPROVED' || item.status === 'EXECUTED' ? 'bg-emerald-50 text-emerald-600' :
+            item.status === 'REJECTED' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
+          }">${item.status}</span></td>
           <td class="py-3 px-4 text-slate-600 max-w-sm truncate">${item.post_preview || 'Batch'}</td>
           <td class="py-3 px-4 text-slate-400">${item.created_iso || 'Today'}</td>
         </tr>
@@ -862,6 +1185,7 @@
       const payload = {
         action: 'save_draft',
         action_id: currentBatchData.action_id,
+        enabled_actions: getEnabledActions(),
         data: {
           post: document.getElementById('editPost').value,
           quote_repost: document.getElementById('editQuote').value,
@@ -886,7 +1210,7 @@
         });
         const resp = await res.json();
         if (resp.success) {
-          showToast('Draft edits saved to Upstash Redis!');
+          showToast('Draft edits & selected actions saved to Redis!');
           refreshData();
         } else {
           showToast(resp.error || 'Failed to save', true);
@@ -904,7 +1228,11 @@
         const res = await fetch('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'approve', action_id: currentBatchData.action_id })
+          body: JSON.stringify({
+            action: 'approve',
+            action_id: currentBatchData.action_id,
+            enabled_actions: getEnabledActions()
+          })
         });
         const resp = await res.json();
         if (resp.success) {
@@ -930,6 +1258,8 @@
         if (resp.success) {
           showToast('Batch rejected.');
           refreshData();
+        } else {
+          showToast(resp.error || 'Reject error', true);
         }
       } catch (e) {
         showToast('Reject error: ' + e.message, true);

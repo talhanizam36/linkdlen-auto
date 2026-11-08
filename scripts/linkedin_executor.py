@@ -276,9 +276,9 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str]):
 
 
 # ACTION 3: Context-Aware Auto-Commenting on Target Posts
-def execute_comments(page: Page, comments: List[str], logs: List[str]):
-    logger.info("--- [Action 3/4] Context-Aware Auto-Commenting on Feed Posts ---")
-    logs.append("Action 3 (Comments): Initiated")
+def execute_comments(page: Page, comments: List[str], logs: List[str], comment_strategy: str = "dynamic", cooldown_sec: int = 400):
+    logger.info(f"--- [Action 3/4] Auto-Commenting on Feed Posts (Strategy: {comment_strategy}) ---")
+    logs.append(f"Action 3 (Comments): Initiated (Strategy: {comment_strategy})")
 
     page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded")
     human_sleep(4, 6, "feed ready for comments")
@@ -289,17 +289,19 @@ def execute_comments(page: Page, comments: List[str], logs: List[str]):
         page.evaluate(f"window.scrollBy(0, {scroll_amount})")
         human_sleep(2, 4, f"scroll post #{idx + 1}")
 
-        # Extract real live post text to make the comment 100% relevant
-        post_elements = page.locator("div.feed-shared-update-v2, div[data-urn*='activity']")
-        real_post_text = ""
-        if post_elements.count() > idx:
-            try:
-                real_post_text = post_elements.nth(idx).inner_text()
-            except Exception:
-                pass
-
-        # Generate on-topic contextual comment reacting to this specific post!
-        actual_comment_text = generate_contextual_comment(real_post_text, fallback_comment)
+        # Choose between dynamic real-time AI reaction vs strict pre-approved draft
+        if comment_strategy == "dynamic":
+            # Extract real live post text to make the comment 100% relevant
+            post_elements = page.locator("div.feed-shared-update-v2, div[data-urn*='activity']")
+            real_post_text = ""
+            if post_elements.count() > idx:
+                try:
+                    real_post_text = post_elements.nth(idx).inner_text()
+                except Exception:
+                    pass
+            actual_comment_text = generate_contextual_comment(real_post_text, fallback_comment)
+        else:
+            actual_comment_text = fallback_comment
 
         comment_buttons = page.locator("button[aria-label*='Comment'], button:has-text('Comment')")
         btn_count = comment_buttons.count()
@@ -313,7 +315,7 @@ def execute_comments(page: Page, comments: List[str], logs: List[str]):
             comment_input = page.locator("div.comments-comment-box__editor div[role='textbox'], div[role='textbox'][aria-label*='comment'], div.ql-editor[data-placeholder*='comment']").first
             comment_input.wait_for(state="visible", timeout=8000)
 
-            logger.info(f"Typing relevant Comment #{idx + 1}: '{actual_comment_text[:45]}...'")
+            logger.info(f"Typing Comment #{idx + 1}: '{actual_comment_text[:45]}...'")
             type_humanlike(page, "div.comments-comment-box__editor div[role='textbox']", actual_comment_text, delay_range=(15, 30))
             human_sleep(1.5, 3, "comment typed")
 
@@ -327,25 +329,26 @@ def execute_comments(page: Page, comments: List[str], logs: List[str]):
                 if submit_btn.is_visible() and submit_btn.is_enabled():
                     submit_btn.click()
                     human_sleep(3, 5, f"submit comment #{idx + 1}")
-                    logs.append(f"Action 3 (Comment #{idx + 1}): Contextual comment posted")
-                    logger.info(f"✅ Relevant Comment #{idx + 1} published!")
+                    logs.append(f"Action 3 (Comment #{idx + 1}): Published ({'Contextual AI' if comment_strategy == 'dynamic' else 'Pre-drafted'})")
+                    logger.info(f"✅ Comment #{idx + 1} published!")
 
         except Exception as comment_err:
             logger.error(f"Failed to post comment #{idx + 1}: {comment_err}")
             logs.append(f"Action 3 (Comment #{idx + 1}): Failed - {comment_err}")
 
         if idx < 2:
-            human_sleep(300, 600, f"inter-comment interval #{idx + 1}")
+            pause_time = min(cooldown_sec, 600)
+            human_sleep(pause_time * 0.8, pause_time * 1.2, f"inter-comment interval #{idx + 1}")
 
-    human_sleep(300, 900, "comments-to-connects interval")
+    pause_time = min(cooldown_sec, 900)
+    human_sleep(pause_time * 0.8, pause_time * 1.2, "comments-to-connects interval")
 
 
 # ACTION 4: Contextual Personalized Connection Requests
-def execute_connection_requests(page: Page, connect_notes: List[str], logs: List[str]):
-    logger.info("--- [Action 4/4] Sending Personalized Connection Requests ---")
-    logs.append("Action 4 (Connects): Initiated")
+def execute_connection_requests(page: Page, connect_notes: List[str], logs: List[str], search_query: str = "cloud architect OR tech founder OR engineering manager", cooldown_sec: int = 400):
+    logger.info(f"--- [Action 4/4] Sending Personalized Connection Requests (Target: {search_query}) ---")
+    logs.append(f"Action 4 (Connects): Initiated with query '{search_query}'")
 
-    search_query = "cloud architect OR tech founder OR engineering manager"
     search_url = f"https://www.linkedin.com/search/results/people/?keywords={requests.utils.quote(search_query)}&origin=GLOBAL_SEARCH_HEADER"
     logger.info(f"Navigating to targeted people search: {search_url}")
     page.goto(search_url, wait_until="domcontentloaded")
@@ -489,22 +492,56 @@ def run():
             }
         ])
 
+        # Fetch stealth configuration & active lead persona from Redis
+        raw_stealth = redis.get("linkedin_stealth_settings")
+        stealth_settings = json.loads(raw_stealth) if raw_stealth else {}
+        cooldown_mins = int(stealth_settings.get("cooldown_mins", 10))
+        cooldown_sec = cooldown_mins * 60
+        comment_strategy = stealth_settings.get("comment_strategy", "dynamic")
+
+        raw_persona = redis.get("linkedin_selected_persona")
+        selected_persona = raw_persona.decode("utf-8") if isinstance(raw_persona, bytes) else (raw_persona or "Cloud Founders")
+
+        persona_map = {
+            "Cloud Founders": "Cloud Founder OR AWS Hero OR Serverless Founder OR Cloud Architect",
+            "DevOps Leads": "Head of DevOps OR DevOps Lead OR Platform Engineering Lead OR SRE Manager",
+            "CTOs & VPs": "CTO OR VP of Engineering OR Chief Technology Officer"
+        }
+        search_query = persona_map.get(selected_persona, "cloud architect OR tech founder OR engineering manager")
+
+        enabled_actions = action_record.get("enabled_actions", {"post": True, "quote_repost": True, "comments": True, "connects": True})
+        logger.info(f"Targeting Persona: {selected_persona} (Query: '{search_query}')")
+        logger.info(f"Comment Strategy: {comment_strategy} | Cooldown: {cooldown_mins}m")
+        logger.info(f"Enabled Actions Map: {enabled_actions}")
+
         page = context.new_page()
 
         try:
             verify_authentication(page)
 
-            if post_text:
+            if post_text and enabled_actions.get("post", True):
                 execute_post_creation(page, post_text, execution_logs)
+            else:
+                logger.info("Post creation skipped (disabled by user or empty).")
+                execution_logs.append("Action 1 (Post): Skipped by user toggle")
 
-            if quote_text:
+            if quote_text and enabled_actions.get("quote_repost", True):
                 execute_quote_repost(page, quote_text, execution_logs)
+            else:
+                logger.info("Quote-repost skipped (disabled by user or empty).")
+                execution_logs.append("Action 2 (Quote Repost): Skipped by user toggle")
 
-            if comments:
-                execute_comments(page, comments, execution_logs)
+            if comments and enabled_actions.get("comments", True):
+                execute_comments(page, comments, execution_logs, comment_strategy=comment_strategy, cooldown_sec=cooldown_sec)
+            else:
+                logger.info("Comments skipped (disabled by user or empty).")
+                execution_logs.append("Action 3 (Comments): Skipped by user toggle")
 
-            if connects:
-                execute_connection_requests(page, connects, execution_logs)
+            if connects and enabled_actions.get("connects", True):
+                execute_connection_requests(page, connects, execution_logs, search_query=search_query, cooldown_sec=cooldown_sec)
+            else:
+                logger.info("Connect notes skipped (disabled by user or empty).")
+                execution_logs.append("Action 4 (Connects): Skipped by user toggle")
 
             action_record["status"] = "EXECUTED"
             action_record["execution_completed_at"] = time.time()
