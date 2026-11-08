@@ -578,8 +578,18 @@ def run():
         custom_keywords = raw_custom_kw.decode("utf-8") if isinstance(raw_custom_kw, bytes) else (raw_custom_kw or "").strip()
 
         if custom_keywords:
-            logger.info(f"Targeting Custom User Keywords: '{custom_keywords}'")
-            search_query = custom_keywords
+            if custom_keywords.startswith("{"):
+                try:
+                    kw_data = json.loads(custom_keywords)
+                    compiled = kw_data.get("compiled_query")
+                    if not compiled and kw_data.get("keywords_list"):
+                        compiled = " OR ".join([f'"{k}"' if " " in k else k for k in kw_data["keywords_list"]])
+                    search_query = compiled or persona_map.get(selected_persona, "cloud architect OR tech founder")
+                except Exception:
+                    search_query = custom_keywords
+            else:
+                search_query = custom_keywords
+            logger.info(f"Targeting Custom User Query: '{search_query}'")
         else:
             search_query = persona_map.get(selected_persona, "cloud architect OR tech founder OR engineering manager")
 

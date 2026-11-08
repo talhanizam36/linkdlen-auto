@@ -390,18 +390,22 @@ class handler(BaseHTTPRequestHandler):
                 }).encode("utf-8"))
                 return
 
-            # Save Custom Lead Keywords
+            # Save Custom Lead Keywords & Advanced Targeting
             if action_type == "save_custom_keywords":
-                custom_keywords = body.get("keywords", "").strip()
-                redis.set("linkedin_custom_keywords", custom_keywords)
+                raw_kw = body.get("keywords")
+                if isinstance(raw_kw, (dict, list)):
+                    kw_str = json.dumps(raw_kw)
+                else:
+                    kw_str = str(raw_kw or "").strip()
+                redis.set("linkedin_custom_keywords", kw_str)
                 self.send_response(200)
                 self._send_cors()
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps({
                     "success": True,
-                    "message": f"Custom lead search keywords saved: '{custom_keywords}'",
-                    "custom_keywords": custom_keywords
+                    "message": "Custom lead targeting saved to Redis!",
+                    "custom_keywords": kw_str
                 }).encode("utf-8"))
                 return
 
