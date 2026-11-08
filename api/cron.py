@@ -181,6 +181,16 @@ def build_slack_block_kit(action_id: str, content_data: dict) -> dict:
                         "type": "button",
                         "text": {
                             "type": "plain_text",
+                            "text": "✏️ Edit in Dashboard",
+                            "emoji": True
+                        },
+                        "url": "https://linkdlen-auto-arwet.vercel.app",
+                        "action_id": "btn_edit_dashboard"
+                    },
+                    {
+                        "type": "button",
+                        "text": {
+                            "type": "plain_text",
                             "text": "❌ Reject & Cancel",
                             "emoji": True
                         },

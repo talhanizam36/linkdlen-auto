@@ -65,7 +65,8 @@ def type_humanlike(page: Page, selector: str, text: str, delay_range: tuple = (2
     page.click(selector)
     time.sleep(random.uniform(0.3, 0.7))
     for char in text:
-        page.keyboard.type(char, delay=random.randint(delay_range[0], delay_range[1]))
+        page.keyboard.type(char, delay=random.randint(25, 60))
+        if char in (' ', '.', ',', '!') and random.random() < 0.25: time.sleep(random.uniform(0.1, 0.3))
 
 
 def find_target_action(redis: Redis) -> tuple[str, dict]:
