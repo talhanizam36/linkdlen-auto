@@ -56,6 +56,7 @@ jobs:
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           LINKEDIN_LI_AT_COOKIE: ${{ secrets.LINKEDIN_LI_AT_COOKIE }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ACTION_ID: ${{ github.event.client_payload.action_id || inputs.action_id }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           FAST_MODE: ${{ inputs.fast_mode || 'false' }}
