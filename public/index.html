@@ -80,37 +80,48 @@
 
     <div class="flex flex-1 overflow-hidden">
 
-      <!-- Extreme Left Mini-Dock -->
-      <aside class="w-16 sm:w-20 bg-white/45 border-r border-white/60 flex flex-col items-center py-6 justify-between shrink-0">
-        <div class="flex flex-col items-center gap-5">
+      <!-- 1. Collapsed Mode: Sleek Icon Mini-Dock (Shown when sidebar is collapsed) -->
+      <aside id="iconDock" class="w-16 sm:w-20 bg-white/55 border-r border-white/60 flex flex-col items-center py-6 justify-between shrink-0 transition-all duration-300 hidden">
+        <div class="flex flex-col items-center gap-4">
+          <!-- Profile Avatar -->
           <div onclick="switchTab('dashboard')" class="relative cursor-pointer group" title="Account: Talha Nizam">
             <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80" alt="Avatar" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-md">
             <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </div>
 
-          <div class="w-8 h-[1px] bg-slate-300/60 my-1"></div>
+          <!-- Expand Sidebar Button -->
+          <button onclick="toggleSidebar()" title="Expand Menu Sidebar" class="w-8 h-8 rounded-xl bg-white/90 hover:bg-white text-slate-600 hover:text-blue-600 shadow-sm border border-slate-200/80 flex items-center justify-center transition hover:scale-105 cursor-pointer">
+            <i class="fa-solid fa-angles-right text-xs"></i>
+          </button>
 
-          <button onclick="switchTab('dashboard')" title="Dashboard" class="dock-btn w-10 h-10 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center transition hover:scale-105">
+          <div class="w-8 h-[1px] bg-slate-300/60 my-0.5"></div>
+
+          <!-- Dock Navigation Icons -->
+          <button id="dockDashboard" onclick="switchTab('dashboard')" title="Dashboard Overview" class="dock-btn active w-10 h-10 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center transition hover:scale-105 cursor-pointer">
             <i class="fa-solid fa-shapes text-sm"></i>
           </button>
-          <button onclick="switchTab('contentLibrary')" title="Content Library" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition">
+          <button id="dockTasks" onclick="switchTab('dashboard'); scrollToSection('activeBatchSection'); setButtonActive('navTasks', 'dockTasks')" title="Action Checklist" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition relative cursor-pointer">
+            <i class="fa-regular fa-clipboard text-sm"></i>
+            <span id="dockTaskDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white"></span>
+          </button>
+          <button id="dockLibrary" onclick="switchTab('contentLibrary')" title="Content Library" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition cursor-pointer">
             <i class="fa-regular fa-bookmark text-sm"></i>
           </button>
-          <button onclick="switchTab('stealthShield')" title="Anti-Bot Safety Shield" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-emerald-600 flex items-center justify-center transition">
+          <button id="dockStealth" onclick="switchTab('stealthShield')" title="Anti-Bot Safety Shields" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-emerald-600 flex items-center justify-center transition cursor-pointer">
             <i class="fa-solid fa-shield-halved text-sm"></i>
           </button>
-          <button onclick="switchTab('historyTab')" title="Execution Logs" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-indigo-600 flex items-center justify-center transition">
+          <button id="dockHistory" onclick="switchTab('historyTab')" title="Execution Audit Logs" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-indigo-600 flex items-center justify-center transition cursor-pointer">
             <i class="fa-solid fa-list-check text-sm"></i>
           </button>
-          <button onclick="refreshData()" title="Sync Data" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition">
+          <button onclick="refreshData()" title="Sync with Upstash Redis" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition cursor-pointer">
             <i id="dockRefresh" class="fa-solid fa-arrows-rotate text-sm"></i>
           </button>
-          <a href="https://github.com/talhanizam36/linkdlen-auto" target="_blank" title="GitHub Actions" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-slate-900 flex items-center justify-center transition">
+          <a href="https://github.com/talhanizam36/linkdlen-auto" target="_blank" title="GitHub Actions Automation" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-slate-900 flex items-center justify-center transition">
             <i class="fa-brands fa-github text-base"></i>
           </a>
         </div>
 
-        <div class="flex flex-col items-center gap-2">
+        <div class="flex flex-col items-center gap-1.5">
           <span class="text-[9px] font-bold tracking-wider text-slate-400 uppercase">Live</span>
           <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-600 flex items-center justify-center text-xs shadow-sm">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -118,17 +129,25 @@
         </div>
       </aside>
 
-      <!-- Secondary Left Sidebar Navigation -->
-      <aside class="w-64 bg-white/50 border-r border-white/60 p-6 flex flex-col justify-between hidden md:flex shrink-0">
+      <!-- 2. Expanded Mode: Full Feature Sidebar Navigation (Shown when sidebar is expanded) -->
+      <aside id="expandedSidebar" class="w-64 bg-white/55 border-r border-white/60 p-6 flex flex-col justify-between shrink-0 transition-all duration-300">
         <div class="space-y-6">
-          <div class="flex items-center gap-3 pl-1 cursor-pointer" onclick="switchTab('dashboard')">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H6.5v-7H9v7zM7.7 8.7c-.8 0-1.4-.6-1.4-1.4s.6-1.4 1.4-1.4 1.4.6 1.4 1.4-.6 1.4-1.4 1.4zM18 17h-2.4v-3.7c0-.9-.3-1.5-1.1-1.5-.6 0-1 .4-1.1.8-.1.2-.1.4-.1.6V17H11v-7h2.3v1c.3-.5 1-1.2 2.2-1.2 1.6 0 2.5 1 2.5 3.2V17z"/></svg>
+          <!-- Logo & Collapse Button -->
+          <div class="flex items-center justify-between pl-1">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H6.5v-7H9v7zM7.7 8.7c-.8 0-1.4-.6-1.4-1.4s.6-1.4 1.4-1.4 1.4.6 1.4 1.4-.6 1.4-1.4 1.4zM18 17h-2.4v-3.7c0-.9-.3-1.5-1.1-1.5-.6 0-1 .4-1.1.8-.1.2-.1.4-.1.6V17H11v-7h2.3v1c.3-.5 1-1.2 2.2-1.2 1.6 0 2.5 1 2.5 3.2V17z"/></svg>
+              </div>
+              <div>
+                <h2 class="font-extrabold text-slate-800 text-sm tracking-tight">AutoLink.ai</h2>
+                <p class="text-[10px] text-slate-400 font-medium">B2B Growth Engine</p>
+              </div>
             </div>
-            <div>
-              <h2 class="font-extrabold text-slate-800 text-sm tracking-tight">AutoLink.ai</h2>
-              <p class="text-[10px] text-slate-400 font-medium">B2B Growth Engine</p>
-            </div>
+
+            <!-- Collapse Button to switch to Icon-Only Dock -->
+            <button onclick="toggleSidebar()" title="Collapse to Icon Bar" class="w-7 h-7 rounded-lg bg-white/70 hover:bg-white text-slate-400 hover:text-slate-700 shadow-sm border border-slate-200/60 flex items-center justify-center transition cursor-pointer">
+              <i class="fa-solid fa-angles-left text-xs"></i>
+            </button>
           </div>
 
           <!-- Menu Section -->
@@ -143,7 +162,7 @@
               <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
             </button>
 
-            <button id="navTasks" onclick="switchTab('dashboard'); scrollToSection('activeBatchSection')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
+            <button id="navTasks" onclick="switchTab('dashboard'); scrollToSection('activeBatchSection'); setButtonActive('navTasks', 'dockTasks')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
               <div class="flex items-center gap-2.5">
                 <i class="fa-regular fa-clipboard text-slate-400"></i>
                 <span>Action Checklist</span>
@@ -799,6 +818,7 @@
   <script>
     let currentBatchData = null;
     let currentPersona = 'Cloud Founders';
+    let isSidebarCollapsed = localStorage.getItem('sidebar_collapsed') === 'true';
 
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
@@ -806,6 +826,30 @@
       toast.className = `fixed bottom-8 right-8 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold transition-all duration-300 z-50 ${isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`;
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    // Toggle Sidebar between Collapsed (Icons Only) and Expanded (Full Menu)
+    function updateSidebarVisibility() {
+      const iconDock = document.getElementById('iconDock');
+      const expandedSidebar = document.getElementById('expandedSidebar');
+      if (isSidebarCollapsed) {
+        iconDock.classList.remove('hidden');
+        iconDock.classList.add('flex');
+        expandedSidebar.classList.add('hidden');
+        expandedSidebar.classList.remove('flex');
+      } else {
+        iconDock.classList.add('hidden');
+        iconDock.classList.remove('flex');
+        expandedSidebar.classList.remove('hidden');
+        expandedSidebar.classList.add('flex');
+      }
+    }
+
+    function toggleSidebar() {
+      isSidebarCollapsed = !isSidebarCollapsed;
+      localStorage.setItem('sidebar_collapsed', isSidebarCollapsed);
+      updateSidebarVisibility();
+      showToast(isSidebarCollapsed ? 'Sidebar collapsed to Icon Dock' : 'Sidebar expanded');
     }
 
     function toggleFlowModal(show) {
@@ -828,22 +872,60 @@
       }
     });
 
+    function setButtonActive(navId, dockId) {
+      // Expanded Nav button
+      const nav = document.getElementById(navId);
+      if (nav) {
+        nav.classList.add('active', 'bg-blue-600', 'text-white');
+        nav.classList.remove('text-slate-600');
+        const icon = nav.querySelector('i');
+        if (icon && !icon.classList.contains('fa-chevron-right')) {
+          icon.classList.remove('text-slate-400');
+          icon.classList.add('text-white');
+        }
+      }
+
+      // Collapsed Dock button
+      const dock = document.getElementById(dockId);
+      if (dock) {
+        dock.classList.add('active', 'bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/25');
+        dock.classList.remove('text-slate-500');
+      }
+    }
+
     function switchTab(tabName) {
+      // 1. Switch Active Tab Content
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      // 2. Reset Expanded Nav buttons
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('active', 'bg-blue-600', 'text-white');
+        b.classList.add('text-slate-600');
+        const icon = b.querySelector('i');
+        if (icon && !icon.classList.contains('fa-chevron-right')) {
+          icon.classList.remove('text-white');
+          icon.classList.add('text-slate-400');
+        }
+      });
+
+      // 3. Reset Collapsed Dock buttons
+      document.querySelectorAll('.dock-btn').forEach(b => {
+        b.classList.remove('active', 'bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/25');
+        b.classList.add('text-slate-500');
+      });
 
       if (tabName === 'dashboard') {
         document.getElementById('tabDashboard').classList.add('active');
-        document.getElementById('navDashboard').classList.add('active');
+        setButtonActive('navDashboard', 'dockDashboard');
       } else if (tabName === 'contentLibrary') {
         document.getElementById('tabContentLibrary').classList.add('active');
-        document.getElementById('navLibrary').classList.add('active');
+        setButtonActive('navLibrary', 'dockLibrary');
       } else if (tabName === 'stealthShield') {
         document.getElementById('tabStealthShield').classList.add('active');
-        document.getElementById('navStealth').classList.add('active');
+        setButtonActive('navStealth', 'dockStealth');
       } else if (tabName === 'historyTab') {
         document.getElementById('tabHistoryTab').classList.add('active');
-        document.getElementById('navHistory').classList.add('active');
+        setButtonActive('navHistory', 'dockHistory');
       }
     }
 
@@ -1286,7 +1368,10 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', refreshData);
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSidebarVisibility();
+      refreshData();
+    });
   </script>
 </body>
 </html>
