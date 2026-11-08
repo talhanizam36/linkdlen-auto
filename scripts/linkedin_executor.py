@@ -507,7 +507,16 @@ def run():
             "DevOps Leads": "Head of DevOps OR DevOps Lead OR Platform Engineering Lead OR SRE Manager",
             "CTOs & VPs": "CTO OR VP of Engineering OR Chief Technology Officer"
         }
-        search_query = persona_map.get(selected_persona, "cloud architect OR tech founder OR engineering manager")
+        
+        # Check for user-defined custom keywords in Redis
+        raw_custom_kw = redis.get("linkedin_custom_keywords")
+        custom_keywords = raw_custom_kw.decode("utf-8") if isinstance(raw_custom_kw, bytes) else (raw_custom_kw or "").strip()
+
+        if custom_keywords:
+            logger.info(f"Targeting Custom User Keywords: '{custom_keywords}'")
+            search_query = custom_keywords
+        else:
+            search_query = persona_map.get(selected_persona, "cloud architect OR tech founder OR engineering manager")
 
         enabled_actions = action_record.get("enabled_actions", {"post": True, "quote_repost": True, "comments": True, "connects": True})
         logger.info(f"Targeting Persona: {selected_persona} (Query: '{search_query}')")

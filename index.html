@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
   <title>LinkedIn Cloud Automation Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -75,8 +77,36 @@
 </head>
 <body class="p-3 sm:p-6 lg:p-8 min-h-screen flex items-center justify-center text-slate-800">
 
+  <!-- Master Password Access Gate Lock Screen -->
+  <div id="authGate" class="glass-window w-full max-w-md rounded-[32px] p-8 shadow-floating border border-white/90 text-center space-y-6 hidden">
+    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-blue-500/30 text-2xl">
+      <i class="fa-solid fa-lock"></i>
+    </div>
+    <div>
+      <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">AutoLink.ai Secure Hub</h2>
+      <p class="text-xs text-slate-500 mt-1">Private LinkedIn growth engine. Enter your master password to unlock.</p>
+    </div>
+    <form onsubmit="handleLogin(event)" class="space-y-4">
+      <div class="relative">
+        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input id="masterPasswordInput" type="password" placeholder="Enter master password..." class="glass-input w-full pl-10 pr-10 py-3 rounded-2xl text-xs font-mono outline-none" required>
+        <button type="button" onclick="togglePasswordVisibility('masterPasswordInput', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+      <p id="authErrorMsg" class="text-[11px] text-rose-600 font-bold hidden"></p>
+      <button type="submit" id="unlockBtn" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-unlock-keyhole text-xs"></i> Unlock Dashboard
+      </button>
+    </form>
+    <div class="pt-2 text-[10px] text-slate-400 border-t border-slate-100 flex items-center justify-between">
+      <span>Protected by SHA-256 Auth</span>
+      <span class="font-mono">Default: Talha@LinkedIn2025!</span>
+    </div>
+  </div>
+
   <!-- Main Floating App Window -->
-  <div class="glass-window w-full max-w-[1520px] rounded-[36px] shadow-floating border border-white/80 overflow-hidden flex flex-col min-h-[920px]">
+  <div id="mainAppContainer" class="glass-window w-full max-w-[1520px] rounded-[36px] shadow-floating border border-white/80 overflow-hidden flex flex-col min-h-[920px]">
 
     <div class="flex flex-1 overflow-hidden">
 
@@ -221,6 +251,24 @@
                 </div>
                 <i class="fa-solid fa-check text-[10px] text-blue-600 checkmark hidden"></i>
               </div>
+              <div id="persona-Custom-Keywords" onclick="selectPersona('Custom Keywords')" class="persona-badge flex items-center justify-between px-2.5 py-2 rounded-xl border border-transparent hover:bg-white/60 transition cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span class="text-slate-700 font-medium">Custom Query</span>
+                </div>
+                <i class="fa-solid fa-check text-[10px] text-blue-600 checkmark hidden"></i>
+              </div>
+            </div>
+
+            <!-- Custom Keywords Input Field -->
+            <div id="customKeywordsBox" class="pt-1 hidden">
+              <div class="relative">
+                <input id="customKeywordsInput" onchange="saveCustomKeywords(this.value)" placeholder="e.g. AI Founder OR Machine Learning Lead" class="glass-input w-full pl-2.5 pr-8 py-1.5 rounded-xl text-[10px] text-slate-800 outline-none">
+                <button onclick="saveCustomKeywords(document.getElementById('customKeywordsInput').value)" title="Save Keywords" class="absolute right-2 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-700 text-xs cursor-pointer">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+              </div>
+              <p class="text-[9px] text-slate-400 mt-1 px-1">Queried live on LinkedIn Search.</p>
             </div>
           </div>
         </div>
@@ -279,6 +327,11 @@
                 <p class="text-xs font-bold text-slate-800 leading-tight">Talha Nizam</p>
               </div>
             </div>
+
+            <!-- Sign Out / Lock Button -->
+            <button onclick="logout()" title="Lock Dashboard" class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-500 hover:text-rose-600 transition shadow-sm cursor-pointer">
+              <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+            </button>
           </div>
         </header>
 
@@ -389,8 +442,11 @@
                       <h3 class="font-extrabold text-slate-800 text-sm tracking-tight uppercase">List of Actions to be Accepted</h3>
                       <span id="actionIdPill" class="text-[11px] font-mono text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded-md">Loading...</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                      <button onclick="generateNewBatch()" class="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1">
+                    <div class="flex items-center gap-3">
+                      <button onclick="promptCustomTopicAndGenerate()" class="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Custom Topic
+                      </button>
+                      <button onclick="generateNewBatch()" class="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-rotate"></i> Regenerate AI
                       </button>
                     </div>
@@ -540,33 +596,53 @@
 
                 <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
                   <div class="flex items-center justify-between">
-                    <h3 class="font-extrabold text-slate-800 text-xs tracking-wider uppercase">Automation Schedule</h3>
-                    <button onclick="showToast('Schedule active: 08:00 AM UTC Daily')" class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shadow-sm shadow-blue-500/20">
-                      <i class="fa-solid fa-clock text-[10px]"></i>
-                    </button>
+                    <div>
+                      <h3 class="font-extrabold text-slate-800 text-xs tracking-wider uppercase">Automation Schedule</h3>
+                      <p class="text-[10px] text-slate-400">Configurable daily trigger</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100">Human-in-Loop</span>
                   </div>
 
-                  <div class="space-y-3">
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
-                      <span class="text-xs font-bold text-slate-600 w-12 shrink-0">08:00 AM</span>
-                      <div class="border-l-2 border-emerald-500 pl-2.5">
+                  <!-- Schedule Dropdown & Preference -->
+                  <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-2 text-xs">
+                    <label class="text-[11px] font-bold text-slate-700 flex justify-between">
+                      <span>Daily Execution Trigger:</span>
+                      <span id="schedTimeLabel" class="font-mono text-blue-600 font-bold">08:00 AM UTC</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                      <select id="scheduleTimeSelect" onchange="saveScheduleTime(this.value)" class="glass-input flex-1 px-3 py-1.5 rounded-xl text-xs text-slate-800 outline-none font-medium cursor-pointer">
+                        <option value="08:00 AM UTC">08:00 AM UTC (Recommended)</option>
+                        <option value="10:00 AM UTC">10:00 AM UTC</option>
+                        <option value="02:00 PM UTC">02:00 PM UTC</option>
+                        <option value="06:00 PM UTC">06:00 PM UTC</option>
+                      </select>
+                    </div>
+                    <p class="text-[10px] text-emerald-700 font-medium pt-1">
+                      <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <b>Safe Flow:</b> When scheduled, Gemini creates the batch in <i>PENDING</i> review. You can edit any post or comment in this dashboard before approving execution.
+                    </p>
+                  </div>
+
+                  <div class="space-y-2.5 text-xs">
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <span class="text-xs font-bold text-slate-600 w-14 shrink-0">1. Trigger</span>
+                      <div class="border-l-2 border-emerald-500 pl-2">
                         <p class="text-xs font-bold text-slate-800">AI Batch Generation</p>
                         <p class="text-[10px] text-slate-400">Gemini 3.5 creates fresh post</p>
                       </div>
                     </div>
 
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
-                      <span class="text-xs font-bold text-slate-600 w-12 shrink-0">08:15 AM</span>
-                      <div class="border-l-2 border-blue-500 pl-2.5">
-                        <p class="text-xs font-bold text-slate-800">Slack Interactive Card</p>
-                        <p class="text-[10px] text-slate-400">Approval buttons sent to channel</p>
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <span class="text-xs font-bold text-slate-600 w-14 shrink-0">2. Review</span>
+                      <div class="border-l-2 border-blue-500 pl-2">
+                        <p class="text-xs font-bold text-slate-800">Human Review / Slack</p>
+                        <p class="text-[10px] text-slate-400">Edit in dashboard anytime before approve</p>
                       </div>
                     </div>
 
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
-                      <span class="text-xs font-bold text-slate-600 w-12 shrink-0">Triggered</span>
-                      <div class="border-l-2 border-amber-500 pl-2.5">
-                        <p class="text-xs font-bold text-slate-800">Playwright Live Execution</p>
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <span class="text-xs font-bold text-slate-600 w-14 shrink-0">3. Execute</span>
+                      <div class="border-l-2 border-amber-500 pl-2">
+                        <p class="text-xs font-bold text-slate-800">Playwright Runner</p>
                         <p class="text-[10px] text-slate-400">5-15 min human-paced intervals</p>
                       </div>
                     </div>
@@ -712,6 +788,36 @@
                 </div>
               </div>
 
+              <!-- Master Security & Access Password Card -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-bold text-xs text-slate-800 flex items-center gap-2">
+                      <i class="fa-solid fa-lock text-blue-600"></i> Master Access Password & Security
+                    </h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Protect this dashboard from unauthorized access. Change your master PIN anytime.</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">Auth Active</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-600">Current Password</label>
+                    <input id="currentPwInput" type="password" placeholder="Enter current password..." class="glass-input w-full p-2.5 rounded-xl text-xs mt-1 outline-none font-mono">
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-600">New Master Password</label>
+                    <input id="newPwInput" type="password" placeholder="Enter new password (min 6 chars)..." class="glass-input w-full p-2.5 rounded-xl text-xs mt-1 outline-none font-mono">
+                  </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                  <button onclick="changeMasterPassword()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-key text-xs"></i> Update Password
+                  </button>
+                </div>
+              </div>
+
             </div>
           </div>
 
@@ -806,8 +912,43 @@
       </div>
 
       <div class="pt-3 border-t border-slate-100 flex justify-end">
-        <button onclick="toggleFlowModal(false)" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md">
+        <button onclick="toggleFlowModal(false)" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md cursor-pointer">
           Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM TOPIC GENERATION MODAL -->
+  <div id="topicModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/90 space-y-5">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-md shadow-indigo-500/20">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm">Custom Topic Batch Generation</h3>
+            <p class="text-[10px] text-slate-400">Instruct Gemini 3.5 on what specific topic to write</p>
+          </div>
+        </div>
+        <button onclick="toggleTopicModal(false)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="text-xs font-bold text-slate-700">Enter Desired Post Theme / Industry Angle:</label>
+        <textarea id="customTopicInput" rows="3" placeholder="e.g., Enterprise Serverless Cost Pitfalls, Multi-Agent AI in DevOps, Zero-Trust Kubernetes Security..." class="glass-input w-full p-3 rounded-2xl text-xs text-slate-800 outline-none resize-none"></textarea>
+        <p class="text-[10px] text-slate-400">Gemini will generate 1 thought-leadership post, 1 quote commentary, 3 comments, and 3 connection notes tailored specifically to this topic.</p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button onclick="toggleTopicModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="submitCustomTopicBatch()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/25 transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-sparkles text-xs"></i> Generate Topic Batch
         </button>
       </div>
     </div>
@@ -819,6 +960,7 @@
     let currentBatchData = null;
     let currentPersona = 'Cloud Founders';
     let isSidebarCollapsed = localStorage.getItem('sidebar_collapsed') === 'true';
+    let authToken = localStorage.getItem('autolink_token') || '';
 
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
@@ -828,7 +970,89 @@
       setTimeout(() => toast.classList.add('hidden'), 4000);
     }
 
-    // Toggle Sidebar between Collapsed (Icons Only) and Expanded (Full Menu)
+    // --- Authentication Gate Logic ---
+    function checkAuthGate() {
+      const gate = document.getElementById('authGate');
+      const main = document.getElementById('mainAppContainer');
+      if (!authToken) {
+        gate.classList.remove('hidden');
+        main.classList.add('hidden');
+      } else {
+        gate.classList.add('hidden');
+        main.classList.remove('hidden');
+      }
+    }
+
+    async function handleLogin(e) {
+      if (e) e.preventDefault();
+      const pwInput = document.getElementById('masterPasswordInput');
+      const errEl = document.getElementById('authErrorMsg');
+      const btn = document.getElementById('unlockBtn');
+      const pw = pwInput.value.trim();
+      if (!pw) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login', password: pw })
+        });
+        const data = await res.json();
+        if (data.success && data.token) {
+          authToken = data.token;
+          localStorage.setItem('autolink_token', authToken);
+          checkAuthGate();
+          refreshData();
+          showToast('Dashboard unlocked successfully!');
+        } else {
+          errEl.textContent = data.error || 'Incorrect master password.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.textContent = 'Connection error: ' + err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole text-xs"></i> Unlock Dashboard';
+      }
+    }
+
+    function logout() {
+      authToken = '';
+      localStorage.removeItem('autolink_token');
+      checkAuthGate();
+      showToast('Dashboard locked.');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+      }
+    }
+
+    async function fetchWithAuth(url, options = {}) {
+      options.headers = options.headers || {};
+      if (authToken) {
+        options.headers['Authorization'] = `Bearer ${authToken}`;
+      }
+      const res = await fetch(url, options);
+      if (res.status === 401) {
+        logout();
+        throw new Error('Unauthorized or session expired. Please unlock with master password.');
+      }
+      return res;
+    }
+
+    // --- Sidebar Collapsible Logic ---
     function updateSidebarVisibility() {
       const iconDock = document.getElementById('iconDock');
       const expandedSidebar = document.getElementById('expandedSidebar');
@@ -858,12 +1082,27 @@
       else modal.classList.add('hidden');
     }
 
+    function toggleTopicModal(show) {
+      const modal = document.getElementById('topicModal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function promptCustomTopicAndGenerate() {
+      toggleTopicModal(true);
+    }
+
+    function submitCustomTopicBatch() {
+      const topic = document.getElementById('customTopicInput').value.trim();
+      toggleTopicModal(false);
+      generateNewBatch(topic);
+    }
+
     function toggleNotificationDropdown() {
       const drop = document.getElementById('notifDropdown');
       drop.classList.toggle('hidden');
     }
 
-    // Close notifications when clicked outside
     document.addEventListener('click', (e) => {
       const notif = document.getElementById('notifDropdown');
       const btn = e.target.closest('button[onclick="toggleNotificationDropdown()"]');
@@ -873,7 +1112,6 @@
     });
 
     function setButtonActive(navId, dockId) {
-      // Expanded Nav button
       const nav = document.getElementById(navId);
       if (nav) {
         nav.classList.add('active', 'bg-blue-600', 'text-white');
@@ -885,7 +1123,6 @@
         }
       }
 
-      // Collapsed Dock button
       const dock = document.getElementById(dockId);
       if (dock) {
         dock.classList.add('active', 'bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/25');
@@ -894,21 +1131,18 @@
     }
 
     function switchTab(tabName) {
-      // 1. Switch Active Tab Content
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
 
-      // 2. Reset Expanded Nav buttons
       document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.remove('active', 'bg-blue-600', 'text-white');
         b.classList.add('text-slate-600');
         const icon = b.querySelector('i');
         if (icon && !icon.classList.contains('fa-chevron-right')) {
-          icon.classList.remove('text-white');
+          icon.classList.remove('text-slate-400');
           icon.classList.add('text-slate-400');
         }
       });
 
-      // 3. Reset Collapsed Dock buttons
       document.querySelectorAll('.dock-btn').forEach(b => {
         b.classList.remove('active', 'bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-500/25');
         b.classList.add('text-slate-500');
@@ -984,11 +1218,23 @@
         if (check) check.classList.remove('hidden');
       }
 
-      document.getElementById('activePersonaBadge').textContent = persona.split(' ')[0];
-      document.getElementById('connectSubtitle').textContent = `Targeting: ${persona} (Names & headlines extracted dynamically)`;
+      const customBox = document.getElementById('customKeywordsBox');
+      if (persona === 'Custom Keywords') {
+        customBox.classList.remove('hidden');
+        document.getElementById('customKeywordsInput').focus();
+        document.getElementById('activePersonaBadge').textContent = 'Custom';
+        const kwVal = document.getElementById('customKeywordsInput').value.trim();
+        if (kwVal) {
+          document.getElementById('connectSubtitle').textContent = `Targeting: Custom ("${kwVal}")`;
+        }
+      } else {
+        customBox.classList.add('hidden');
+        document.getElementById('activePersonaBadge').textContent = persona.split(' ')[0];
+        document.getElementById('connectSubtitle').textContent = `Targeting: ${persona} (Names & headlines extracted dynamically)`;
+      }
 
       try {
-        await fetch('/api/dashboard', {
+        await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'save_persona', persona: persona })
@@ -996,6 +1242,73 @@
         showToast(`Target Persona set to: ${persona}`);
       } catch (e) {
         console.warn('Could not save persona:', e);
+      }
+    }
+
+    async function saveCustomKeywords(val) {
+      const clean = val.trim();
+      if (!clean) return;
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_custom_keywords', keywords: clean })
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Custom lead search query saved: "${clean}"`);
+          document.getElementById('connectSubtitle').textContent = `Targeting: Custom ("${clean}")`;
+        }
+      } catch (e) {
+        showToast('Error saving keywords: ' + e.message, true);
+      }
+    }
+
+    async function saveScheduleTime(timeVal) {
+      document.getElementById('schedTimeLabel').textContent = timeVal;
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save_schedule_preference',
+            schedule: { time: timeVal, human_review_required: true }
+          })
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Schedule preference saved: Daily at ${timeVal}`);
+        }
+      } catch (e) {
+        showToast('Schedule save error: ' + e.message, true);
+      }
+    }
+
+    async function changeMasterPassword() {
+      const oldPw = document.getElementById('currentPwInput').value.trim();
+      const newPw = document.getElementById('newPwInput').value.trim();
+      if (!oldPw || !newPw) {
+        showToast('Please enter both current and new password!', true);
+        return;
+      }
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'change_password', old_password: oldPw, new_password: newPw })
+        });
+        const d = await res.json();
+        if (d.success) {
+          authToken = d.token;
+          localStorage.setItem('autolink_token', authToken);
+          document.getElementById('currentPwInput').value = '';
+          document.getElementById('newPwInput').value = '';
+          showToast('✅ Master password updated successfully!');
+        } else {
+          showToast(d.error || 'Failed to update password', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
       }
     }
 
@@ -1021,7 +1334,7 @@
         return;
       }
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'test_linkedin_cookie', cookie_value: cookieVal })
@@ -1049,7 +1362,7 @@
       };
 
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -1099,10 +1412,15 @@
     }
 
     async function refreshData() {
+      if (!authToken) {
+        checkAuthGate();
+        return;
+      }
       const dockIcon = document.getElementById('dockRefresh');
-      dockIcon.classList.add('fa-spin');
+      if (dockIcon) dockIcon.classList.add('fa-spin');
+
       try {
-        const res = await fetch('/api/dashboard');
+        const res = await fetchWithAuth('/api/dashboard');
         const data = await res.json();
         
         if (data.current_batch) {
@@ -1130,15 +1448,24 @@
           }
         }
 
+        if (data.settings?.custom_keywords) {
+          document.getElementById('customKeywordsInput').value = data.settings.custom_keywords;
+        }
+
+        if (data.settings?.schedule_preference?.time) {
+          document.getElementById('scheduleTimeSelect').value = data.settings.schedule_preference.time;
+          document.getElementById('schedTimeLabel').textContent = data.settings.schedule_preference.time;
+        }
+
         if (data.settings?.persona) {
           selectPersona(data.settings.persona);
         }
 
         showToast('Synced with Upstash Redis');
       } catch (err) {
-        showToast('Sync error: ' + err.message, true);
+        showToast('Sync note: ' + err.message, false);
       } finally {
-        dockIcon.classList.remove('fa-spin');
+        if (dockIcon) dockIcon.classList.remove('fa-spin');
       }
     }
 
@@ -1162,7 +1489,7 @@
       }
       showToast('Encrypting & saving to GitHub Actions Secrets...');
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'save_linkedin_cookie', cookie_value: cookieVal })
@@ -1285,7 +1612,7 @@
       };
 
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -1307,7 +1634,7 @@
       await saveDraftChanges();
       showToast('Dispatching Playwright Runner to GitHub Actions...');
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1331,7 +1658,7 @@
     async function rejectBatch() {
       if (!currentBatchData) return;
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'reject', action_id: currentBatchData.action_id })
@@ -1348,13 +1675,13 @@
       }
     }
 
-    async function generateNewBatch() {
-      showToast('Gemini AI generating fresh LinkedIn batch...');
+    async function generateNewBatch(customTopic = "") {
+      showToast(customTopic ? `Gemini generating batch on "${customTopic}"...` : 'Gemini AI generating fresh LinkedIn batch...');
       try {
-        const res = await fetch('/api/dashboard', {
+        const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'generate_new' })
+          body: JSON.stringify({ action: 'generate_new', topic: customTopic })
         });
         const resp = await res.json();
         if (resp.success) {
@@ -1369,8 +1696,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      checkAuthGate();
       updateSidebarVisibility();
-      refreshData();
+      if (authToken) {
+        refreshData();
+      }
     });
   </script>
 </body>

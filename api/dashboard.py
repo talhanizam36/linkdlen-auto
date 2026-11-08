@@ -3,7 +3,9 @@ import json
 import time
 import uuid
 import base64
+import hashlib
 import logging
+from urllib.parse import urlparse, parse_qs
 from http.server import BaseHTTPRequestHandler
 import requests
 from upstash_redis import Redis
@@ -22,6 +24,44 @@ UPSTASH_REDIS_REST_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN")
 SLACK_WEBHOOK_URL = os.environ.get("SLACK_WEBHOOK_URL")
 GH_PAT = os.environ.get("GH_PAT")
 GH_REPO = os.environ.get("GH_REPO", "talhanizam36/linkdlen-auto")
+DEFAULT_MASTER_PASSWORD = os.environ.get("DASHBOARD_PASSWORD", "Talha@LinkedIn2025!")
+
+
+def get_master_password(redis: Redis) -> str:
+    try:
+        saved = redis.get("dashboard_master_password")
+        if saved:
+            return saved.decode("utf-8") if isinstance(saved, bytes) else str(saved)
+    except Exception:
+        pass
+    return DEFAULT_MASTER_PASSWORD
+
+
+def get_valid_token(redis: Redis) -> str:
+    pw = get_master_password(redis)
+    return hashlib.sha256(f"{pw}:autolink-salt-2026".encode("utf-8")).hexdigest()
+
+
+def is_authorized(handler_instance: BaseHTTPRequestHandler, redis: Redis) -> bool:
+    expected = get_valid_token(redis)
+    
+    # 1. Check Authorization header
+    auth_header = handler_instance.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        token = auth_header.split("Bearer ", 1)[1].strip()
+        if token == expected:
+            return True
+
+    # 2. Check query parameter ?token=
+    try:
+        parsed = urlparse(handler_instance.path)
+        qs = parse_qs(parsed.query)
+        if "token" in qs and qs["token"][0].strip() == expected:
+            return True
+    except Exception:
+        pass
+
+    return False
 
 
 def get_redis_client():
@@ -99,13 +139,15 @@ def trigger_github_workflow(action_id: str) -> dict:
     return {"status": "dispatched", "action_id": action_id}
 
 
-def generate_fresh_batch() -> dict:
+def generate_fresh_batch(custom_topic: str = "") -> dict:
     if not GEMINI_API_KEY:
         raise ValueError("Missing GEMINI_API_KEY environment variable.")
 
-    prompt = """You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
-Generate a comprehensive daily LinkedIn automation batch consisting of 4 distinct actions:
+    topic_clause = f"\nCRITICAL SPECIAL FOCUS: The user specifically requested this post topic/theme: '{custom_topic}'. Tailor all post hooks, bullet takeaways, and commentary around this theme.\n" if custom_topic else ""
 
+    prompt = f"""You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
+Generate a comprehensive daily LinkedIn automation batch consisting of 4 distinct actions:
+{topic_clause}
 1. "post": A high-impact, professional thought-leadership post (150-250 words) on cutting-edge topics (e.g., Cloud Architecture, Serverless Systems, AI Engineering, DevOps). Include a captivating hook, concise bulleted takeaways, an engaging question call-to-action (CTA), and 3-5 relevant hashtags.
 2. "quote_repost": A sharp 2-3 sentence commentary (40-75 words) offering an authoritative, forward-looking perspective to pair with a quote-repost of high-value industry content.
 3. "comments": A list of exactly 3 distinct, insightful, value-adding comments (30-60 words each) suitable for engaging with peers' posts in cloud computing and tech.
@@ -113,12 +155,12 @@ Generate a comprehensive daily LinkedIn automation batch consisting of 4 distinc
 
 CRITICAL: Return ONLY a valid JSON object with no markdown formatting, no code fences (no ```json or ```), and no introductory text.
 The JSON must adhere to this exact structure:
-{
+{{
   "post": "text of post",
   "quote_repost": "text of quote repost commentary",
   "comments": ["comment 1", "comment 2", "comment 3"],
   "connects": ["note 1", "note 2", "note 3"]
-}
+}}
 """
 
     models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
@@ -170,6 +212,19 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             redis = get_redis_client()
+
+            # Security Guard: Require Authentication
+            if not is_authorized(self, redis):
+                self.send_response(401)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "error": "Unauthorized. Master password required.",
+                    "auth_required": True
+                }).encode("utf-8"))
+                return
+
             history_ids = redis.lrange("linkedin_actions_history", 0, 15) or []
 
             history_items = []
@@ -205,13 +260,25 @@ class handler(BaseHTTPRequestHandler):
             raw_persona = redis.get("linkedin_selected_persona")
             selected_persona = raw_persona.decode("utf-8") if isinstance(raw_persona, bytes) else (raw_persona or "Cloud Founders")
 
+            raw_custom_kw = redis.get("linkedin_custom_keywords")
+            custom_keywords = raw_custom_kw.decode("utf-8") if isinstance(raw_custom_kw, bytes) else (raw_custom_kw or "")
+
+            raw_sched = redis.get("linkedin_schedule_preference")
+            schedule_pref = json.loads(raw_sched) if raw_sched else {
+                "time": "08:00 AM UTC",
+                "cron": "0 8 * * *",
+                "human_review_required": True
+            }
+
             data = {
                 "status": "online",
                 "current_batch": current_batch,
                 "history": history_items,
                 "settings": {
                     "stealth": stealth_settings,
-                    "persona": selected_persona
+                    "persona": selected_persona,
+                    "custom_keywords": custom_keywords,
+                    "schedule_preference": schedule_pref
                 },
                 "integrations": {
                     "gemini": bool(GEMINI_API_KEY),
@@ -222,9 +289,9 @@ class handler(BaseHTTPRequestHandler):
                     "repo": GH_REPO
                 },
                 "schedule": {
-                    "cron": "0 8 * * *",
-                    "description": "Daily at 08:00 AM UTC",
-                    "next_run_hint": "Every morning at 08:00 AM UTC"
+                    "cron": schedule_pref.get("cron", "0 8 * * *"),
+                    "description": f"Daily at {schedule_pref.get('time', '08:00 AM UTC')}",
+                    "next_run_hint": f"Every morning at {schedule_pref.get('time', '08:00 AM UTC')}"
                 }
             }
 
@@ -251,6 +318,107 @@ class handler(BaseHTTPRequestHandler):
             action_type = body.get("action")
             action_id = body.get("action_id")
             redis = get_redis_client()
+
+            # 1. Login Authentication Endpoint (Publicly accessible with password)
+            if action_type == "login":
+                provided_pw = body.get("password", "").strip()
+                master_pw = get_master_password(redis)
+                if provided_pw and provided_pw == master_pw:
+                    token = get_valid_token(redis)
+                    self.send_response(200)
+                    self._send_cors()
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({
+                        "success": True,
+                        "token": token,
+                        "message": "Welcome back Talha! Dashboard unlocked."
+                    }).encode("utf-8"))
+                    return
+                else:
+                    self.send_response(401)
+                    self._send_cors()
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({
+                        "success": False,
+                        "error": "Incorrect master password. Access denied."
+                    }).encode("utf-8"))
+                    return
+
+            # Security Guard: All other endpoints require valid Bearer token
+            if not is_authorized(self, redis):
+                self.send_response(401)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "error": "Unauthorized. Please enter dashboard password.",
+                    "auth_required": True
+                }).encode("utf-8"))
+                return
+
+            # Change Master Password
+            if action_type == "change_password":
+                old_pw = body.get("old_password", "").strip()
+                new_pw = body.get("new_password", "").strip()
+                master_pw = get_master_password(redis)
+                if old_pw != master_pw:
+                    self.send_response(400)
+                    self._send_cors()
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Current password incorrect."}).encode("utf-8"))
+                    return
+                if len(new_pw) < 6:
+                    self.send_response(400)
+                    self._send_cors()
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "New password must be at least 6 characters."}).encode("utf-8"))
+                    return
+                redis.set("dashboard_master_password", new_pw)
+                new_token = hashlib.sha256(f"{new_pw}:autolink-salt-2026".encode("utf-8")).hexdigest()
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "token": new_token,
+                    "message": "Master password successfully updated!"
+                }).encode("utf-8"))
+                return
+
+            # Save Custom Lead Keywords
+            if action_type == "save_custom_keywords":
+                custom_keywords = body.get("keywords", "").strip()
+                redis.set("linkedin_custom_keywords", custom_keywords)
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": f"Custom lead search keywords saved: '{custom_keywords}'",
+                    "custom_keywords": custom_keywords
+                }).encode("utf-8"))
+                return
+
+            # Save Automation Schedule Preference
+            if action_type == "save_schedule_preference":
+                pref = body.get("schedule", {})
+                redis.set("linkedin_schedule_preference", json.dumps(pref))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "Schedule preference saved!",
+                    "schedule": pref
+                }).encode("utf-8"))
+                return
 
             # Save Stealth & Anti-Bot settings
             if action_type == "save_stealth_settings":
@@ -323,8 +491,9 @@ class handler(BaseHTTPRequestHandler):
                 return
 
             if action_type == "generate_new":
-                logger.info("Dashboard requested fresh Gemini content generation...")
-                content_data = generate_fresh_batch()
+                custom_topic = body.get("topic", "").strip()
+                logger.info(f"Dashboard requested fresh Gemini generation (Topic: '{custom_topic or 'Default'}' )...")
+                content_data = generate_fresh_batch(custom_topic=custom_topic)
                 new_id = f"action_{int(time.time())}_{uuid.uuid4().hex[:6]}"
                 record = {
                     "action_id": new_id,
