@@ -134,6 +134,9 @@
             <i class="fa-regular fa-clipboard text-sm"></i>
             <span id="dockTaskDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white"></span>
           </button>
+          <button id="dockCalendar" onclick="switchTab('calendarTab', 'navCalendar', 'dockCalendar')" title="30-Day Monthly Content Calendar" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-indigo-600 flex items-center justify-center transition cursor-pointer">
+            <i class="fa-regular fa-calendar-days text-sm"></i>
+          </button>
           <button id="dockLibrary" onclick="switchTab('contentLibrary')" title="Content Library" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition cursor-pointer">
             <i class="fa-regular fa-bookmark text-sm"></i>
           </button>
@@ -198,6 +201,14 @@
                 <span>Action Checklist</span>
               </div>
               <span id="taskCountBadge" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-bold">4/4</span>
+            </button>
+
+            <button id="navCalendar" onclick="switchTab('calendarTab', 'navCalendar', 'dockCalendar')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-regular fa-calendar-days text-slate-400"></i>
+                <span>Content Calendar</span>
+              </div>
+              <span id="calendarCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-bold">30 Days</span>
             </button>
 
             <button id="navLibrary" onclick="switchTab('contentLibrary')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
@@ -289,6 +300,8 @@
               </div>
             </div>
           </div>
+
+          
         </div>
 
         <!-- Footer status -->
@@ -337,12 +350,17 @@
               </div>
             </div>
 
-            <!-- Profile Pill -->
-            <div class="flex items-center gap-3 glass-card pl-3 pr-4 py-1.5 rounded-full shadow-sm">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+            <!-- Connected LinkedIn Profile Pill -->
+            <div onclick="openProfileModal()" class="flex items-center gap-2.5 glass-card pl-2 pr-3.5 py-1.5 rounded-full shadow-sm cursor-pointer hover:bg-white/80 transition" title="Click to view & edit connected LinkedIn profile details">
+              <div id="headerProfileAvatar" class="w-8 h-8 rounded-full bg-[#0A66C2] text-white flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-white">
+                TN
+              </div>
               <div class="text-left">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">Cloud Architect</p>
-                <p class="text-xs font-bold text-slate-800 leading-tight">Talha Nizam</p>
+                <p id="headerProfileHeadline" class="text-[9px] font-bold text-blue-600 uppercase tracking-wider leading-none">Cloud Architect & Tech Founder</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <p id="headerProfileName" class="text-xs font-bold text-slate-800 leading-none">Talha Nizam</p>
+                  <span id="headerProfileStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Active LinkedIn Session"></span>
+                </div>
               </div>
             </div>
 
@@ -796,6 +814,8 @@
             </div>
           </div>
 
+          
+
           <!-- ================= TAB 3: STEALTH SHIELDS ================= -->
           <div id="tabStealthShield" class="tab-content space-y-6">
             <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-6">
@@ -951,6 +971,54 @@
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+
+          <!-- ================= TAB 5: 30-DAY MONTHLY CONTENT CALENDAR ================= -->
+          <div id="tabCalendarTab" class="tab-content space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-7 shadow-card border border-white space-y-6">
+              
+              <!-- Header Bar -->
+              <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md shadow-blue-500/20">
+                      <i class="fa-regular fa-calendar-days"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-extrabold text-slate-800 text-base">30-Day Automated Content Calendar</h3>
+                      <p class="text-xs text-slate-400 mt-0.5">Day-by-day scheduled content roadmap. Scheduled to publish automatically or via human review.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="promptGenerateCalendar()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/25 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Generate 30-Day Calendar (AI)
+                  </button>
+                  <button type="button" onclick="toggleAllAutoPilot()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-bolt text-amber-500"></i> Toggle Auto-Pilot
+                  </button>
+                </div>
+              </div>
+
+              <!-- Calendar Month Legend & Filter -->
+              <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3">
+                  <span class="font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-circle text-[8px] text-blue-600"></i> Monthly Cycle: Day 1 - 30</span>
+                  <span id="calendarStatusPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Active Pipeline</span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Auto-Pilot On</span>
+                  <span class="flex items-center gap-1 ml-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Needs Review</span>
+                </div>
+              </div>
+
+              <!-- 30-Day Grid Container -->
+              <div id="monthlyCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 pt-1">
+                <!-- Dynamically rendered day cards (Day 1 to Day 30) -->
+              </div>
+
             </div>
           </div>
 
@@ -1238,6 +1306,228 @@
     </div>
   </div>
 
+  
+  <!-- 30-DAY CALENDAR DAY INSPECT & EDIT MODAL -->
+  <div id="calendarDayModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/90 space-y-5 max-h-[92vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div id="calModalDayBadge" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-sm shadow-md">
+            1
+          </div>
+          <div>
+            <h3 id="calModalDayTitle" class="font-extrabold text-slate-800 text-sm">Day 1: Scheduled Content</h3>
+            <p id="calModalDaySubtitle" class="text-[10px] text-slate-400">Review, fine-tune, or toggle hands-free auto-pilot execution</p>
+          </div>
+        </div>
+        <button onclick="toggleCalendarDayModal(false)" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg text-xs cursor-pointer">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="space-y-4 text-xs">
+        
+        <!-- Theme & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Theme / Content Angle</label>
+            <input id="calModalThemeInput" type="text" placeholder="e.g. Architectural Deep Dive" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Target Topic / Keyword</label>
+            <input id="calModalTopicInput" type="text" placeholder="e.g. Serverless Event Sourcing" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+          </div>
+        </div>
+
+        <!-- Post Content Textarea -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-bold text-slate-700">Planned LinkedIn Post</label>
+            <span id="calModalCharCount" class="text-[10px] text-slate-400 font-mono">0 / 3000 chars</span>
+          </div>
+          <textarea id="calModalPostText" rows="7" oninput="updateCalModalCharCount()" placeholder="Write or review your post text for this calendar day..." class="glass-input w-full p-3 rounded-2xl text-xs text-slate-800 outline-none font-medium leading-relaxed resize-y"></textarea>
+        </div>
+
+        <!-- Hashtags -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Hashtags</label>
+          <input id="calModalHashtags" type="text" placeholder="#CloudArchitecture #Serverless #TechLeadership" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+        </div>
+
+        <!-- Auto-Pilot Toggle Box -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">Auto-Pilot Mode</p>
+              <p class="text-[10px] text-slate-500">Automatically publish this post on scheduled cron without waiting for manual UI click</p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="calModalAutoPilotCheck" class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="applyCalendarDayToActiveDraft()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Send to Today's Active Draft
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleCalendarDayModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" onclick="saveCurrentCalendarDay()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/30 transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-floppy-disk text-xs"></i> Save Day Plan
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONNECTED LINKEDIN PROFILE CARD MODAL -->
+  <div id="profileModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/90 space-y-5 max-h-[92vh] overflow-y-auto">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#0A66C2] text-white flex items-center justify-center text-sm shadow-md">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm">Connected LinkedIn Profile</h3>
+            <p class="text-[10px] text-slate-400">Authenticated user identity, profile link & session health</p>
+          </div>
+        </div>
+        <button onclick="toggleProfileModal(false)" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg text-xs cursor-pointer">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Profile Overview Card -->
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-50/60 to-indigo-50/60 border border-blue-100/80 flex items-center gap-4">
+        <div id="modalProfileAvatarLarge" class="w-14 h-14 rounded-2xl bg-[#0A66C2] text-white font-extrabold text-lg flex items-center justify-center shadow-md ring-4 ring-white shrink-0">
+          TN
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <h4 id="modalProfileNameDisplay" class="font-extrabold text-slate-800 text-sm truncate">Talha Nizam</h4>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Active
+            </span>
+          </div>
+          <p id="modalProfileHeadlineDisplay" class="text-xs text-slate-600 truncate mt-0.5">Cloud Architect | Tech Founder & Lead</p>
+          <a id="modalProfileLinkDisplay" href="https://www.linkedin.com/in/talha-nizam" target="_blank" class="text-[11px] text-blue-600 hover:underline flex items-center gap-1 mt-1 font-semibold">
+            <span>View Public Profile</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Editable Profile Form -->
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+          <input id="modalProfileNameInput" type="text" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Professional Headline / Subtitle</label>
+          <input id="modalProfileHeadlineInput" type="text" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">LinkedIn Profile URL</label>
+          <input id="modalProfileUrlInput" type="url" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Avatar Initials (2 Letters)</label>
+          <input id="modalProfileInitialsInput" maxlength="3" type="text" class="glass-input w-24 px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-bold uppercase text-center">
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-lock text-emerald-600"></i> Session Cookie Encryption Status
+          </p>
+          <p>Your session cookie (<code class="font-mono text-[10px] bg-slate-200/60 px-1 py-0.5 rounded">li_at</code>) is stored in GitHub Secrets using PyNaCl libsodium asymmetric public-key cryptography. It cannot be read or stolen by third parties.</p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="toggleProfileModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Close
+        </button>
+        <button type="button" onclick="saveProfileModalInfo()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/30 transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-check text-xs"></i> Save Profile Details
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GENERATE 30-DAY CALENDAR PROMPT MODAL -->
+  <div id="calendarPromptModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/90 space-y-5 max-h-[92vh] overflow-y-auto">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm">Generate 30-Day Content Calendar</h3>
+            <p class="text-[10px] text-slate-400">Gemini 3.5 AI crafts an end-to-end month of high-authority posts</p>
+          </div>
+        </div>
+        <button onclick="toggleCalendarPromptModal(false)" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg text-xs cursor-pointer">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Niche / Domain Focus (Optional)</label>
+          <input id="calendarTopicFocusInput" type="text" placeholder="e.g. Generative AI, Cloud Infrastructure, Serverless, B2B SaaS" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 outline-none font-medium">
+          <p class="text-[10px] text-slate-400 mt-1">Leave blank to use your default profile domain (Cloud Architect & Founder).</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-indigo-900 space-y-1.5">
+          <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-brain text-indigo-600"></i> What Gemini will generate:</p>
+          <ul class="list-disc pl-4 space-y-0.5 text-indigo-800/80">
+            <li>30 tailored daily posts covering frameworks, case studies, & tutorials.</li>
+            <li>Optimized hooks, storytelling structures, & strategic hashtags.</li>
+            <li>Default set to Manual Review (with one-click Auto-Pilot toggle).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="toggleCalendarPromptModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="btnSubmitGenerateCalendar" type="button" onclick="submitGenerateCalendar()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/30 transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Generate 30 Days (AI)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-8 right-8 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden transition-all duration-300 z-50"></div>
 
   <script>
@@ -1452,6 +1742,9 @@
       } else if (tabName === 'contentLibrary') {
         document.getElementById('tabContentLibrary').classList.add('active');
         setButtonActive(customNavId || 'navLibrary', customDockId || 'dockLibrary');
+      } else if (tabName === 'calendarTab') {
+        document.getElementById('tabCalendarTab').classList.add('active');
+        setButtonActive(customNavId || 'navCalendar', customDockId || 'dockCalendar');
       } else if (tabName === 'stealthShield') {
         document.getElementById('tabStealthShield').classList.add('active');
         setButtonActive(customNavId || 'navStealth', customDockId || 'dockStealth');
@@ -1857,6 +2150,13 @@
         }
         updateLinkedInStatus(data.integrations?.linkedin_connected);
         renderHistory(data.history || []);
+
+        if (data.profile) {
+          renderProfileInfo(data.profile);
+        }
+        if (data.calendar) {
+          renderMonthlyCalendarGrid(data.calendar);
+        }
 
         if (data.settings?.stealth) {
           const st = data.settings.stealth;
@@ -2439,6 +2739,377 @@
         refreshData();
       }
     });
+  
+    // ==========================================
+    // 30-DAY MONTHLY CONTENT CALENDAR & PROFILE
+    // ==========================================
+    let monthlyCalendarData = {};
+    let currentCalendarDay = 1;
+    let userProfileData = {
+      name: "Talha Nizam",
+      headline: "Cloud Architect | Tech Founder & Lead",
+      profile_url: "https://www.linkedin.com/in/talha-nizam",
+      avatar_initials: "TN"
+    };
+
+    function renderProfileInfo(profile) {
+      if (!profile) return;
+      userProfileData = Object.assign({}, userProfileData, profile);
+      
+      const name = userProfileData.name || "Talha Nizam";
+      const headline = userProfileData.headline || "Cloud Architect | Tech Founder & Lead";
+      const initials = userProfileData.avatar_initials || name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() || "TN";
+      const url = userProfileData.profile_url || "https://www.linkedin.com/in/talha-nizam";
+
+      // Header Card
+      const headName = document.getElementById('headerProfileName');
+      if (headName) headName.textContent = name;
+      const headHeadline = document.getElementById('headerProfileHeadline');
+      if (headHeadline) headHeadline.textContent = headline;
+      const headAvatar = document.getElementById('headerProfileAvatar');
+      if (headAvatar) headAvatar.textContent = initials;
+
+      // Profile Modal Displays
+      const modalNameDisp = document.getElementById('modalProfileNameDisplay');
+      if (modalNameDisp) modalNameDisp.textContent = name;
+      const modalHeadlineDisp = document.getElementById('modalProfileHeadlineDisplay');
+      if (modalHeadlineDisp) modalHeadlineDisp.textContent = headline;
+      const modalAvatarLarge = document.getElementById('modalProfileAvatarLarge');
+      if (modalAvatarLarge) modalAvatarLarge.textContent = initials;
+      const modalLinkDisp = document.getElementById('modalProfileLinkDisplay');
+      if (modalLinkDisp) {
+        modalLinkDisp.href = url;
+        modalLinkDisp.querySelector('span').textContent = url.replace('https://', '');
+      }
+
+      // Profile Modal Inputs
+      const modalNameIn = document.getElementById('modalProfileNameInput');
+      if (modalNameIn && !modalNameIn.value) modalNameIn.value = name;
+      const modalHeadlineIn = document.getElementById('modalProfileHeadlineInput');
+      if (modalHeadlineIn && !modalHeadlineIn.value) modalHeadlineIn.value = headline;
+      const modalUrlIn = document.getElementById('modalProfileUrlInput');
+      if (modalUrlIn && !modalUrlIn.value) modalUrlIn.value = url;
+      const modalInitialsIn = document.getElementById('modalProfileInitialsInput');
+      if (modalInitialsIn && !modalInitialsIn.value) modalInitialsIn.value = initials;
+    }
+
+    function openProfileModal() {
+      renderProfileInfo(userProfileData);
+      toggleProfileModal(true);
+    }
+
+    function toggleProfileModal(show) {
+      const modal = document.getElementById('profileModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    async function saveProfileModalInfo() {
+      const name = document.getElementById('modalProfileNameInput').value.trim() || userProfileData.name;
+      const headline = document.getElementById('modalProfileHeadlineInput').value.trim() || userProfileData.headline;
+      const profile_url = document.getElementById('modalProfileUrlInput').value.trim() || userProfileData.profile_url;
+      const avatar_initials = (document.getElementById('modalProfileInitialsInput').value.trim() || userProfileData.avatar_initials).toUpperCase();
+
+      const payload = {
+        name,
+        headline,
+        profile_url,
+        avatar_initials
+      };
+
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_profile_info', profile: payload })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          showToast('LinkedIn profile details saved!');
+          renderProfileInfo(payload);
+          toggleProfileModal(false);
+        } else {
+          showToast(resp.error || 'Failed to save profile', true);
+        }
+      } catch (e) {
+        showToast('Error saving profile: ' + e.message, true);
+      }
+    }
+
+    // ------------------------------------------
+    // 30-Day Content Calendar Grid & Modals
+    // ------------------------------------------
+    function renderMonthlyCalendarGrid(calendar) {
+      if (calendar && Object.keys(calendar).length > 0) {
+        monthlyCalendarData = calendar;
+      }
+      
+      const grid = document.getElementById('monthlyCalendarGrid');
+      if (!grid) return;
+
+      const dayKeys = Object.keys(monthlyCalendarData);
+      let autoPilotCount = 0;
+
+      // If no calendar data exists yet, render prompt state
+      if (dayKeys.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl mx-auto shadow-lg shadow-indigo-600/30">
+              <i class="fa-regular fa-calendar-days"></i>
+            </div>
+            <div class="max-w-md mx-auto space-y-1">
+              <h4 class="font-extrabold text-slate-800 text-base">No 30-Day Calendar Generated Yet</h4>
+              <p class="text-xs text-slate-500">Plan and automate your entire month of high-converting B2B content in 1 click using Gemini 3.5 Flash.</p>
+            </div>
+            <button type="button" onclick="promptGenerateCalendar()" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/30 transition inline-flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Generate 30-Day Calendar with Gemini AI
+            </button>
+          </div>
+        `;
+        const countBadge = document.getElementById('calendarCountBadge');
+        if (countBadge) countBadge.textContent = "0/30 Days";
+        return;
+      }
+
+      let cardsHtml = '';
+      for (let i = 1; i <= 30; i++) {
+        const d = monthlyCalendarData[String(i)] || monthlyCalendarData[i] || {
+          day: i,
+          theme: 'Industry Insight',
+          topic: 'Cloud & Tech Innovations',
+          post_text: 'Consistency builds authority in B2B tech.',
+          hashtags: ['#Tech', '#Growth'],
+          is_auto_pilot: false
+        };
+
+        if (d.is_auto_pilot) autoPilotCount++;
+
+        const isAuto = d.is_auto_pilot === true;
+        const postSnippet = (d.post_text || '').replace(/[\r\n]+/g, ' ').slice(0, 95) + ((d.post_text || '').length > 95 ? '...' : '');
+        const theme = d.theme || 'Insight';
+
+        cardsHtml += `
+          <div onclick="openCalendarDayModal(${i})" class="group glass-card rounded-2xl p-4 border border-white hover:border-indigo-300 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-2.5 relative">
+            
+            <!-- Top bar -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-black text-[11px] flex items-center justify-center border border-indigo-100">
+                  D${i}
+                </span>
+                <span class="text-[10px] font-bold text-slate-700 truncate max-w-[90px]">${theme}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isAuto ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'} flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full ${isAuto ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}"></span>
+                ${isAuto ? 'Auto-Pilot' : 'Review'}
+              </span>
+            </div>
+
+            <!-- Hook preview -->
+            <p class="text-[11px] text-slate-600 line-clamp-3 leading-snug font-medium">
+              ${postSnippet}
+            </p>
+
+            <!-- Bottom Actions -->
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-indigo-600 transition">
+              <span class="truncate max-w-[120px] font-mono text-[9px] text-slate-400">${d.topic || 'Architecture'}</span>
+              <span class="font-bold flex items-center gap-1">
+                Edit <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              </span>
+            </div>
+
+          </div>
+        `;
+      }
+
+      grid.innerHTML = cardsHtml;
+
+      const statusPill = document.getElementById('calendarStatusPill');
+      if (statusPill) {
+        statusPill.textContent = `${autoPilotCount}/30 Days on Auto-Pilot`;
+      }
+      const countBadge = document.getElementById('calendarCountBadge');
+      if (countBadge) {
+        countBadge.textContent = `${dayKeys.length}/30 Days`;
+      }
+    }
+
+    function openCalendarDayModal(dayNum) {
+      currentCalendarDay = dayNum;
+      const d = monthlyCalendarData[String(dayNum)] || monthlyCalendarData[dayNum] || {
+        day: dayNum,
+        theme: 'Thought Leadership',
+        topic: 'Cloud Scalability',
+        post_text: '',
+        hashtags: ['#Cloud', '#Architecture', '#DevOps'],
+        is_auto_pilot: false
+      };
+
+      document.getElementById('calModalDayBadge').textContent = dayNum;
+      document.getElementById('calModalDayTitle').textContent = `Day ${dayNum}: Scheduled Content`;
+      document.getElementById('calModalThemeInput').value = d.theme || '';
+      document.getElementById('calModalTopicInput').value = d.topic || '';
+      document.getElementById('calModalPostText').value = d.post_text || '';
+      document.getElementById('calModalHashtags').value = Array.isArray(d.hashtags) ? d.hashtags.join(' ') : (d.hashtags || '');
+      document.getElementById('calModalAutoPilotCheck').checked = d.is_auto_pilot === true;
+
+      updateCalModalCharCount();
+      toggleCalendarDayModal(true);
+    }
+
+    function toggleCalendarDayModal(show) {
+      const modal = document.getElementById('calendarDayModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function updateCalModalCharCount() {
+      const text = document.getElementById('calModalPostText').value;
+      const countEl = document.getElementById('calModalCharCount');
+      if (countEl) {
+        countEl.textContent = `${text.length} / 3000 chars`;
+        countEl.style.color = text.length > 3000 ? '#e11d48' : '#94a3b8';
+      }
+    }
+
+    async function saveCurrentCalendarDay() {
+      const dayNum = currentCalendarDay;
+      const theme = document.getElementById('calModalThemeInput').value.trim();
+      const topic = document.getElementById('calModalTopicInput').value.trim();
+      const post_text = document.getElementById('calModalPostText').value.trim();
+      const rawTags = document.getElementById('calModalHashtags').value.trim();
+      const hashtags = rawTags.split(/[\s,]+/).map(t => t.startsWith('#') ? t : `#${t}`).filter(t => t.length > 1);
+      const is_auto_pilot = document.getElementById('calModalAutoPilotCheck').checked;
+
+      const dayPayload = {
+        day: dayNum,
+        theme,
+        topic,
+        post_text,
+        hashtags,
+        is_auto_pilot
+      };
+
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save_calendar_day',
+            day: dayNum,
+            day_data: dayPayload
+          })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          monthlyCalendarData[String(dayNum)] = dayPayload;
+          renderMonthlyCalendarGrid(monthlyCalendarData);
+          toggleCalendarDayModal(false);
+          showToast(`Day ${dayNum} plan saved to monthly calendar!`);
+        } else {
+          showToast(resp.error || 'Failed to save calendar day', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
+      }
+    }
+
+    function applyCalendarDayToActiveDraft() {
+      const text = document.getElementById('calModalPostText').value.trim();
+      if (!text) {
+        showToast('Post content is empty!', true);
+        return;
+      }
+      document.getElementById('editPost').value = text;
+      updateCounts();
+      toggleCalendarDayModal(false);
+      switchTab('dashboard', 'navDashboard', 'dockDashboard');
+      showToast(`Day ${currentCalendarDay} content copied to today's active draft!`);
+      focusEditor('editPost');
+    }
+
+    function promptGenerateCalendar() {
+      toggleCalendarPromptModal(true);
+    }
+
+    function toggleCalendarPromptModal(show) {
+      const modal = document.getElementById('calendarPromptModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    async function submitGenerateCalendar() {
+      const focus = document.getElementById('calendarTopicFocusInput').value.trim();
+      toggleCalendarPromptModal(false);
+      const btn = document.getElementById('btnSubmitGenerateCalendar');
+      if (btn) btn.disabled = true;
+
+      showToast('Gemini AI generating comprehensive 30-Day Content Roadmap...');
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'generate_monthly_calendar',
+            topic_focus: focus
+          })
+        });
+        const resp = await res.json();
+        if (resp.success && resp.calendar) {
+          monthlyCalendarData = resp.calendar;
+          renderMonthlyCalendarGrid(monthlyCalendarData);
+          showToast('30-Day Content Calendar generated by Gemini AI!');
+          switchTab('calendarTab', 'navCalendar', 'dockCalendar');
+        } else {
+          showToast(resp.error || 'Generation failed', true);
+        }
+      } catch (e) {
+        showToast('Calendar generation error: ' + e.message, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function toggleAllAutoPilot() {
+      const dayKeys = Object.keys(monthlyCalendarData);
+      if (dayKeys.length === 0) {
+        showToast('Generate a 30-day calendar first before toggling auto-pilot!', true);
+        return;
+      }
+
+      // Check current state: if any are false, toggle all to true, else toggle all to false
+      const anyManual = dayKeys.some(k => !monthlyCalendarData[k].is_auto_pilot);
+      const targetState = anyManual;
+
+      dayKeys.forEach(k => {
+        monthlyCalendarData[k].is_auto_pilot = targetState;
+      });
+
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast(targetState ? 'All 30 days set to Auto-Pilot!' : 'All 30 days set to Manual Review');
+
+      // Persist day by day in background or save current
+      try {
+        for (const k of dayKeys) {
+          await fetchWithAuth('/api/dashboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'save_calendar_day',
+              day: k,
+              day_data: monthlyCalendarData[k]
+            })
+          });
+        }
+        showToast('All 30 calendar days synchronized to cloud!');
+      } catch (e) {
+        console.error('Batch save error:', e);
+      }
+    }
+
   </script>
 </body>
 </html>

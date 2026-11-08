@@ -212,27 +212,51 @@ def handle_cron_execution(headers: dict) -> tuple[int, dict]:
             logger.warning("Unauthorized cron invocation attempt.")
             return 401, {"error": "Unauthorized: invalid or missing CRON_SECRET"}
 
-    logger.info("Generating daily LinkedIn automation content via Gemini...")
-    content_data = generate_linkedin_content()
+    redis = get_redis_client()
+
+    # Check if a 30-day pre-planned schedule exists for today in Redis
+    day_num = str(int(time.strftime("%d")))
+    content_data = None
+    is_auto_pilot = False
+    day_title = ""
+
+    raw_cal = redis.get("linkedin_monthly_calendar")
+    if raw_cal:
+        try:
+            cal_dict = json.loads(raw_cal)
+            if day_num in cal_dict:
+                planned_day = cal_dict[day_num]
+                day_title = planned_day.get("title", f"Day {day_num}")
+                logger.info(f"Found pre-scheduled content for Day {day_num} ('{day_title}'). Using planned batch!")
+                content_data = planned_day.get("data")
+                is_auto_pilot = bool(planned_day.get("auto_pilot", False))
+        except Exception as e:
+            logger.warning(f"Could not load monthly calendar for today: {e}")
+
+    if not content_data:
+        logger.info("Generating fresh daily LinkedIn automation content via Gemini...")
+        content_data = generate_linkedin_content()
 
     action_id = f"action_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     record = {
         "action_id": action_id,
-        "status": "PENDING",
+        "status": "APPROVED" if is_auto_pilot else "PENDING",
         "created_at": time.time(),
         "created_iso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "data": content_data,
+        "is_auto_pilot": is_auto_pilot,
+        "day_num": day_num,
+        "day_title": day_title,
         "execution_log": []
     }
 
-    redis = get_redis_client()
     redis.set(action_id, json.dumps(record))
     try:
         redis.lpush("linkedin_actions_history", action_id)
     except Exception as e:
         logger.warning(f"Could not push to linkedin_actions_history: {e}")
 
-    logger.info(f"Stored action {action_id} in Upstash Redis with status PENDING.")
+    logger.info(f"Stored action {action_id} in Upstash Redis (Status: {record['status']}).")
 
     if not SLACK_WEBHOOK_URL:
         raise ValueError("Missing SLACK_WEBHOOK_URL environment variable.")

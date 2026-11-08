@@ -198,6 +198,94 @@ The JSON must adhere to this exact structure:
     return json.loads(clean)
 
 
+def generate_30_day_calendar(topic_focus: str = "") -> dict:
+    if not GEMINI_API_KEY:
+        raise ValueError("Missing GEMINI_API_KEY environment variable.")
+
+    prompt = f"""You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
+Generate a comprehensive 30-Day LinkedIn Content Calendar roadmap.
+{f"Special Domain Focus: '{topic_focus}'" if topic_focus else "Special Domain Focus: Cloud Architecture, Serverless Systems, AI Engineering, DevOps, and B2B SaaS Growth."}
+
+For each day (Day 1 to Day 30), provide:
+- "day": integer (1 to 30)
+- "theme": One of ["Architecture Monday", "Case Study Tuesday", "Tech Breakdown Wednesday", "Founder Lesson Thursday", "Future AI Friday", "Weekend Wisdom Saturday", "Strategy Sunday"]
+- "title": Short catchy hook / post topic (under 12 words)
+- "post": Engaging thought leadership post draft (100-180 words) with hook, 3 bullet points, CTA question, and 3-4 hashtags.
+- "quote_repost": 2-sentence commentary for an industry quote-repost.
+- "comments": 2 insightful comments for peer posts.
+- "connects": 2 personalized connection invite notes under 250 characters.
+
+Return ONLY a valid JSON object with a single key "days" containing the array of 30 day objects.
+{{
+  "days": [
+    {{
+      "day": 1,
+      "theme": "Architecture Monday",
+      "title": "Decoupling Microservices with EventBridge",
+      "post": "Most companies adopt serverless for cost savings, but stay for architectural velocity...",
+      "quote_repost": "Event-driven architecture is no longer optional in modern cloud engineering.",
+      "comments": ["Fascinating breakdown of asynchronous decoupled patterns!", "Total agreement on tracing."],
+      "connects": ["Hi! Loved your recent insights on distributed cloud systems.", "Hi! Great work in tech engineering."]
+    }}
+  ]
+}}
+"""
+
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
+    raw_text = None
+    last_error = None
+
+    for model_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json"}
+        }
+        try:
+            resp = requests.post(url, json=payload, timeout=60)
+            if resp.status_code == 200:
+                raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                break
+            else:
+                last_error = f"HTTP {resp.status_code}: {resp.text}"
+        except Exception as ex:
+            last_error = str(ex)
+
+    if not raw_text:
+        raise RuntimeError(f"Gemini 30-day calendar generation failed: {last_error}")
+
+    clean = raw_text.strip()
+    if clean.startswith("```"):
+        lines = clean.splitlines()
+        if lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].startswith("```"):
+            lines = lines[:-1]
+        clean = "\n".join(lines).strip()
+
+    data = json.loads(clean)
+    days = data.get("days", [])
+    
+    cal_dict = {}
+    for d in days:
+        day_num = d.get("day", 1)
+        cal_dict[str(day_num)] = {
+            "day": day_num,
+            "theme": d.get("theme", "Thought Leadership"),
+            "title": d.get("title", f"Day {day_num} Topic"),
+            "status": "SCHEDULED",
+            "auto_pilot": True,
+            "time": "08:30 AM UTC",
+            "data": {
+                "post": d.get("post", ""),
+                "quote_repost": d.get("quote_repost", ""),
+                "comments": d.get("comments", ["Insightful take!", "Great perspective."]),
+                "connects": d.get("connects", ["Hi, loved your recent post on cloud!", "Hi, great work in tech."])
+            }
+        }
+    return cal_dict
+
+
 class handler(BaseHTTPRequestHandler):
     def _send_cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -270,10 +358,24 @@ class handler(BaseHTTPRequestHandler):
                 "human_review_required": True
             }
 
+            raw_profile = redis.get("linkedin_profile_info")
+            profile_info = json.loads(raw_profile) if raw_profile else {
+                "name": "Talha Nizam",
+                "headline": "Cloud Architect | Tech Founder & Lead",
+                "profile_url": "https://www.linkedin.com/in/talha-nizam",
+                "status": "Active (Encrypted in GitHub Secrets)" if is_linkedin_connected() else "Not Linked",
+                "avatar_initials": "TN"
+            }
+
+            raw_cal = redis.get("linkedin_monthly_calendar")
+            monthly_calendar = json.loads(raw_cal) if raw_cal else {}
+
             data = {
                 "status": "online",
                 "current_batch": current_batch,
                 "history": history_items,
+                "profile": profile_info,
+                "calendar": monthly_calendar,
                 "settings": {
                     "stealth": stealth_settings,
                     "persona": selected_persona,
@@ -406,6 +508,57 @@ class handler(BaseHTTPRequestHandler):
                     "success": True,
                     "message": "Custom lead targeting saved to Redis!",
                     "custom_keywords": kw_str
+                }).encode("utf-8"))
+                return
+
+            # Generate 30-Day Monthly Content Calendar
+            if action_type == "generate_monthly_calendar":
+                topic_focus = body.get("topic_focus", "").strip()
+                logger.info(f"Generating 30-day monthly calendar (Focus: '{topic_focus}')...")
+                cal_data = generate_30_day_calendar(topic_focus=topic_focus)
+                redis.set("linkedin_monthly_calendar", json.dumps(cal_data))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "Full 30-Day Content Calendar successfully generated by Gemini AI!",
+                    "calendar": cal_data
+                }).encode("utf-8"))
+                return
+
+            # Save specific day in calendar
+            if action_type == "save_calendar_day":
+                day_num = str(body.get("day"))
+                day_data = body.get("day_data", {})
+                raw_cal = redis.get("linkedin_monthly_calendar")
+                cal_dict = json.loads(raw_cal) if raw_cal else {}
+                cal_dict[day_num] = day_data
+                redis.set("linkedin_monthly_calendar", json.dumps(cal_dict))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": f"Day {day_num} successfully updated in monthly calendar!",
+                    "day_data": day_data
+                }).encode("utf-8"))
+                return
+
+            # Save LinkedIn Profile Info
+            if action_type == "save_profile_info":
+                profile_payload = body.get("profile", {})
+                redis.set("linkedin_profile_info", json.dumps(profile_payload))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "LinkedIn profile metadata updated!",
+                    "profile": profile_payload
                 }).encode("utf-8"))
                 return
 
