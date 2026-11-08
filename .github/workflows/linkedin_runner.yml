@@ -1,0 +1,73 @@
+name: LinkedIn Automation Runner
+
+on:
+  repository_dispatch:
+    types: [execute_linkedin_actions]
+  workflow_dispatch:
+    inputs:
+      action_id:
+        description: 'Specific Action ID to execute (leave empty to process latest APPROVED)'
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: 'Dry Run Mode (Simulate actions without publishing or sending invites)'
+        required: false
+        type: boolean
+        default: false
+      fast_mode:
+        description: 'Fast Mode (Short delays of 10-20 seconds instead of 5-15 mins for testing)'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: linkedin-automation-single-runner
+  cancel-in-progress: false
+
+jobs:
+  run-automation:
+    name: Execute LinkedIn Daily Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Browsers and System Dependencies
+        run: |
+          playwright install chromium --with-deps
+
+      - name: Run LinkedIn Automation Executor
+        env:
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          LINKEDIN_LI_AT_COOKIE: ${{ secrets.LINKEDIN_LI_AT_COOKIE }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          ACTION_ID: ${{ github.event.client_payload.action_id || inputs.action_id }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          FAST_MODE: ${{ inputs.fast_mode || 'false' }}
+        run: |
+          python scripts/linkedin_executor.py
+
+      - name: Upload Artifacts on Failure (Screenshots & Logs)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-diagnostics
+          path: |
+            failure_*.png
+            executor_run.log
+          retention-days: 7
