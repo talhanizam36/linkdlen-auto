@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn AI Automation Agent — Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#0A66C2', 600: '#004182' },
+            dark: { 800: '#111827', 900: '#0B0F17', 950: '#06090E' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .glass { background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .glow:focus { box-shadow: 0 0 15px rgba(10, 102, 194, 0.35); border-color: #0A66C2; }
+  </style>
+</head>
+<body class="bg-dark-950 text-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-gray-800 bg-dark-900/80 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-blue-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+          <i class="fa-brands fa-linkedin-in text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight flex items-center gap-2">
+            LinkedIn Automation Hub
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Production Ready</span>
+          </h1>
+          <p class="text-xs text-gray-400">Serverless Vercel • Upstash Redis • Gemini 3.5 • GitHub Actions</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 transition flex items-center gap-2">
+          <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i> Refresh
+        </button>
+        <button onclick="generateNewBatch()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/30 transition flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Generate New Batch
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Status & Anti-Detection Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="glass p-4 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400">Daily Schedule</p>
+          <p class="font-bold text-sm text-gray-200">08:00 AM UTC (Daily)</p>
+          <span class="text-[10px] text-emerald-400">Vercel Cron Active</span>
+        </div>
+      </div>
+
+      <div class="glass p-4 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400">AI Engine</p>
+          <p class="font-bold text-sm text-gray-200">Gemini 3.5 Flash-Lite</p>
+          <span class="text-[10px] text-purple-300">Fast JSON Mode</span>
+        </div>
+      </div>
+
+      <div class="glass p-4 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400">Anti-Bot Shield</p>
+          <p class="font-bold text-sm text-emerald-400">Playwright Stealth</p>
+          <span class="text-[10px] text-gray-400">Human typing & delays</span>
+        </div>
+      </div>
+
+      <div class="glass p-4 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl">
+          <i class="fa-brands fa-slack"></i>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400">Approval Channel</p>
+          <p class="font-bold text-sm text-gray-200">Slack Interactive</p>
+          <span class="text-[10px] text-emerald-400">Human-In-The-Loop</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Batch Editor Section -->
+    <div class="glass rounded-3xl p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-800">
+        <div>
+          <div class="flex items-center gap-3">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-blue-400"></i> Active Batch Editor
+            </h2>
+            <span id="batchStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              PENDING APPROVAL
+            </span>
+          </div>
+          <p class="text-xs text-gray-400 mt-1">
+            Action ID: <code id="batchActionId" class="text-blue-400 font-mono">Loading...</code> • Edit any text below before approving.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveDraftChanges()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Save Draft
+          </button>
+          <button onclick="rejectBatch()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition flex items-center gap-2">
+            <i class="fa-solid fa-xmark"></i> Reject
+          </button>
+          <button onclick="approveBatch()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i> Approve & Execute Now
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Action Blocks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. Daily Post Draft -->
+        <div class="space-y-2 lg:col-span-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
+              <i class="fa-solid fa-pen-nib text-blue-400"></i> 1. Daily Thought Leadership Post
+            </label>
+            <span id="postCharCount" class="text-xs text-gray-400 font-mono">0 chars</span>
+          </div>
+          <textarea id="editPost" rows="7" class="w-full glass rounded-xl p-4 text-sm text-gray-100 glow outline-none border border-gray-700 font-sans leading-relaxed resize-y" placeholder="Post draft will appear here..."></textarea>
+        </div>
+
+        <!-- 2. Quote-Repost Commentary -->
+        <div class="space-y-2 lg:col-span-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
+              <i class="fa-solid fa-repeat text-indigo-400"></i> 2. Quote-Repost Commentary (Your perspective on industry news)
+            </label>
+            <span id="quoteCharCount" class="text-xs text-gray-400 font-mono">0 chars</span>
+          </div>
+          <textarea id="editQuote" rows="3" class="w-full glass rounded-xl p-4 text-sm text-gray-100 glow outline-none border border-gray-700 font-sans resize-y" placeholder="Quote commentary will appear here..."></textarea>
+        </div>
+
+        <!-- 3. Comments (3) -->
+        <div class="space-y-3">
+          <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
+            <i class="fa-solid fa-comments text-amber-400"></i> 3. Auto-Comments for Industry Posts
+          </label>
+          <div class="space-y-2">
+            <div>
+              <span class="text-[10px] text-gray-400 font-medium">Comment #1</span>
+              <textarea id="editComment1" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+            </div>
+            <div>
+              <span class="text-[10px] text-gray-400 font-medium">Comment #2</span>
+              <textarea id="editComment2" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+            </div>
+            <div>
+              <span class="text-[10px] text-gray-400 font-medium">Comment #3</span>
+              <textarea id="editComment3" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Connection Notes (3) -->
+        <div class="space-y-3">
+          <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-emerald-400"></i> 4. Personalized Connection Notes (Strictly &lt; 300 chars)
+          </label>
+          <div class="space-y-2">
+            <div>
+              <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
+                <span>Prospect Note #1</span>
+                <span id="noteCount1" class="font-mono">0/300</span>
+              </div>
+              <textarea id="editNote1" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
+                <span>Prospect Note #2</span>
+                <span id="noteCount2" class="font-mono">0/300</span>
+              </div>
+              <textarea id="editNote2" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
+                <span>Prospect Note #3</span>
+                <span id="noteCount3" class="font-mono">0/300</span>
+              </div>
+              <textarea id="editNote3" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Anti-Bot Safety Explanation -->
+    <div class="glass rounded-3xl p-6 sm:p-8 space-y-4 border border-blue-500/20 bg-gradient-to-br from-dark-900 to-blue-950/20">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-user-shield text-blue-400"></i> Why Your LinkedIn Account Stays 100% Safe (Anti-Detection Architecture)
+      </h3>
+      <p class="text-xs text-gray-300 leading-relaxed">
+        LinkedIn bans accounts that exhibit robotic spike patterns (sending 100 invites in a minute or instant pastes). Our Playwright runner employs 5 layers of human stealth:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs">
+        <div class="bg-dark-900/60 p-3.5 rounded-xl border border-gray-800">
+          <p class="font-semibold text-emerald-400 mb-1"><i class="fa-solid fa-keyboard mr-1"></i> Human Typing Simulation</p>
+          <p class="text-gray-400">Never pastes in bulk. Types character-by-character with randomized latency (15–35ms per keystroke).</p>
+        </div>
+        <div class="bg-dark-900/60 p-3.5 rounded-xl border border-gray-800">
+          <p class="font-semibold text-blue-400 mb-1"><i class="fa-solid fa-hourglass-half mr-1"></i> 5–15 Min Inter-Action Delays</p>
+          <p class="text-gray-400">Never rushes. Waits randomized 5 to 15 minutes between publishing, quote-reposting, and sending invites.</p>
+        </div>
+        <div class="bg-dark-900/60 p-3.5 rounded-xl border border-gray-800">
+          <p class="font-semibold text-purple-400 mb-1"><i class="fa-solid fa-mask mr-1"></i> Chromium Stealth Masking</p>
+          <p class="text-gray-400">Disables <code>navigator.webdriver</code>, mimics real desktop 1280x800 Chrome, and uses your genuine session cookie.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Batch History Table -->
+    <div class="glass rounded-3xl p-6 space-y-4">
+      <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-gray-400"></i> Recent Execution History
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs text-gray-300">
+          <thead class="text-gray-400 uppercase border-b border-gray-800 text-[10px]">
+            <tr>
+              <th class="py-3 px-4">Action ID</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Post Preview</th>
+              <th class="py-3 px-4">Created Time</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-gray-800">
+            <tr><td colspan="4" class="py-4 text-center text-gray-500">Loading history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold hidden transition-all duration-300 z-50"></div>
+
+  <script>
+    let currentBatchData = null;
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-2xl text-xs font-semibold transition-all duration-300 z-50 ${isError ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    async function refreshData() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('fa-spin');
+      try {
+        const res = await fetch('/api/dashboard');
+        const data = await res.json();
+        if (data.current_batch) {
+          loadBatchIntoUI(data.current_batch);
+        }
+        renderHistory(data.history || []);
+        showToast('Data refreshed successfully');
+      } catch (err) {
+        showToast('Failed to fetch dashboard data: ' + err.message, true);
+      } finally {
+        icon.classList.remove('fa-spin');
+      }
+    }
+
+    function loadBatchIntoUI(batch) {
+      currentBatchData = batch;
+      document.getElementById('batchActionId').textContent = batch.action_id;
+      const statusBadge = document.getElementById('batchStatusBadge');
+      statusBadge.textContent = batch.status;
+      if (batch.status === 'APPROVED') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+      } else if (batch.status === 'REJECTED') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20';
+      } else {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20';
+      }
+
+      const d = batch.data || {};
+      document.getElementById('editPost').value = d.post || '';
+      document.getElementById('editQuote').value = d.quote_repost || '';
+
+      const comments = d.comments || ['', '', ''];
+      document.getElementById('editComment1').value = comments[0] || '';
+      document.getElementById('editComment2').value = comments[1] || '';
+      document.getElementById('editComment3').value = comments[2] || '';
+
+      const notes = d.connects || ['', '', ''];
+      document.getElementById('editNote1').value = notes[0] || '';
+      document.getElementById('editNote2').value = notes[1] || '';
+      document.getElementById('editNote3').value = notes[2] || '';
+
+      updateCounts();
+    }
+
+    function updateCounts() {
+      const postText = document.getElementById('editPost').value;
+      document.getElementById('postCharCount').textContent = `${postText.length} chars (~${postText.split(/\s+/).filter(Boolean).length} words)`;
+      document.getElementById('quoteCharCount').textContent = `${document.getElementById('editQuote').value.length} chars`;
+
+      [1, 2, 3].forEach(i => {
+        const len = document.getElementById(`editNote${i}`).value.length;
+        const countEl = document.getElementById(`noteCount${i}`);
+        countEl.textContent = `${len}/300 chars`;
+        countEl.className = len > 280 ? 'font-mono text-rose-400 font-bold' : 'font-mono text-gray-400';
+      });
+    }
+
+    document.querySelectorAll('textarea').forEach(el => el.addEventListener('input', updateCounts));
+
+    function renderHistory(items) {
+      const tbody = document.getElementById('historyTableBody');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-gray-500">No actions recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(item => `
+        <tr class="hover:bg-gray-800/40 transition">
+          <td class="py-3 px-4 font-mono text-blue-400">${item.action_id}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              item.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-400' :
+              item.status === 'REJECTED' ? 'bg-rose-500/10 text-rose-400' : 'bg-amber-500/10 text-amber-400'
+            }">${item.status}</span>
+          </td>
+          <td class="py-3 px-4 text-gray-300 max-w-xs truncate">${item.post_preview || '—'}</td>
+          <td class="py-3 px-4 text-gray-500">${item.created_iso || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function saveDraftChanges() {
+      if (!currentBatchData) return;
+      const payload = {
+        action: 'save_draft',
+        action_id: currentBatchData.action_id,
+        data: {
+          post: document.getElementById('editPost').value,
+          quote_repost: document.getElementById('editQuote').value,
+          comments: [
+            document.getElementById('editComment1').value,
+            document.getElementById('editComment2').value,
+            document.getElementById('editComment3').value
+          ],
+          connects: [
+            document.getElementById('editNote1').value,
+            document.getElementById('editNote2').value,
+            document.getElementById('editNote3').value
+          ]
+        }
+      };
+
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          showToast('Draft changes saved successfully!');
+        } else {
+          showToast(resp.error || 'Failed to save', true);
+        }
+      } catch (e) {
+        showToast('Save error: ' + e.message, true);
+      }
+    }
+
+    async function approveBatch() {
+      if (!currentBatchData) return;
+      await saveDraftChanges();
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'approve', action_id: currentBatchData.action_id })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          showToast('Approved! Playwright runner dispatched to GitHub Actions.');
+          refreshData();
+        } else {
+          showToast(resp.error || 'Approve error', true);
+        }
+      } catch (e) {
+        showToast('Approve error: ' + e.message, true);
+      }
+    }
+
+    async function rejectBatch() {
+      if (!currentBatchData) return;
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'reject', action_id: currentBatchData.action_id })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          showToast('Batch rejected.');
+          refreshData();
+        }
+      } catch (e) {
+        showToast('Reject error: ' + e.message, true);
+      }
+    }
+
+    async function generateNewBatch() {
+      showToast('Generating fresh batch with Gemini AI...');
+      try {
+        const res = await fetch('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'generate_new' })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          showToast('New batch generated successfully!');
+          refreshData();
+        } else {
+          showToast(resp.error || 'Generation error', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshData);
+  </script>
+</body>
+</html>
