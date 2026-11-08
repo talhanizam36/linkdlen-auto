@@ -49,21 +49,38 @@ The JSON must adhere to this exact structure:
 """
 
     raw_text = ""
-    try:
-        from google import genai
-        client = genai.Client(api_key=GEMINI_API_KEY)
-        response = client.models.generate_content(
-            model="gemini-1.5-pro",
-            contents=prompt,
-        )
-        raw_text = response.text
-    except Exception as e:
-        logger.info(f"Trying google.generativeai fallback due to: {e}")
-        import google.generativeai as legacy_genai
-        legacy_genai.configure(api_key=GEMINI_API_KEY)
-        model = legacy_genai.GenerativeModel("gemini-1.5-pro")
-        response = model.generate_content(prompt)
-        raw_text = response.text
+    # List of models in order of priority (gemini-flash-latest confirmed active on this key)
+    models_to_try = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-1.5-pro"]
+    
+    for model_name in models_to_try:
+        try:
+            from google import genai
+            client = genai.Client(api_key=GEMINI_API_KEY)
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            raw_text = response.text
+            if raw_text:
+                logger.info(f"Successfully generated content using model: {model_name}")
+                break
+        except Exception as e:
+            logger.info(f"Failed with google.genai {model_name} ({e}), trying legacy SDK fallback...")
+            try:
+                import google.generativeai as legacy_genai
+                legacy_genai.configure(api_key=GEMINI_API_KEY)
+                model = legacy_genai.GenerativeModel(model_name)
+                response = model.generate_content(prompt)
+                raw_text = response.text
+                if raw_text:
+                    logger.info(f"Successfully generated content with legacy SDK: {model_name}")
+                    break
+            except Exception as legacy_err:
+                logger.warning(f"Model {model_name} failed on legacy SDK: {legacy_err}")
+                continue
+
+    if not raw_text:
+        raise RuntimeError("Failed to generate content from any Gemini model.")
 
     # Clean markdown fences if any were included
     clean_text = raw_text.strip()
