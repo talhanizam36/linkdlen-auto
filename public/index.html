@@ -1030,10 +1030,19 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" onclick="promptGenerateCalendar()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/25 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Generate 30-Day Calendar (AI)
+                  <button type="button" onclick="promptGenerateCalendar()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/25 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Generate 30 Days (AI)
                   </button>
-                  <button type="button" onclick="toggleAllAutoPilot()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                  <button type="button" onclick="bulkSkipWeekends()" title="Mark all Saturdays & Sundays as Rest / Skip Days" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                    <span>☕</span> Skip Weekends
+                  </button>
+                  <button type="button" onclick="bulkPostEveryDay()" title="Set all 30 days active for publishing" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-regular fa-calendar-check text-emerald-600"></i> Post Every Day
+                  </button>
+                  <button type="button" onclick="bulkSetTimeSlots()" title="Set preferred daily publish time across all 30 days" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-regular fa-clock text-blue-600"></i> Set Times
+                  </button>
+                  <button type="button" onclick="toggleAllAutoPilot()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-bolt text-amber-500"></i> Toggle Auto-Pilot
                   </button>
                 </div>
@@ -1444,17 +1453,68 @@
       <!-- Modal Body -->
       <div class="space-y-4 text-xs">
         
-        <!-- Theme & Category -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Day Schedule Status: Active Post Day vs Rest / Skip Day -->
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Theme / Content Angle</label>
-            <input id="calModalThemeInput" type="text" placeholder="e.g. Architectural Deep Dive" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+            <span class="font-bold text-slate-800 block text-xs">Day Schedule Type</span>
+            <span class="text-[10px] text-slate-500">Choose whether to publish automation actions or take a scheduled rest day</span>
           </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Target Topic / Keyword</label>
-            <input id="calModalTopicInput" type="text" placeholder="e.g. Serverless Event Sourcing" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCalModalStatusPost" onclick="setCalModalDayType(false)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-pen-nib text-[10px]"></i> Post Day
+            </button>
+            <button type="button" id="btnCalModalStatusRest" onclick="setCalModalDayType(true)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shadow-xs transition flex items-center gap-1 cursor-pointer">
+              <span>☕</span> Rest / Skip Day
+            </button>
           </div>
         </div>
+
+        <!-- Time Slot & Target Topic -->
+        <div id="calModalActiveSettings" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Publish Time Slot</label>
+              <select id="calModalTimeSlotSelect" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+                <option value="08:00 AM UTC">08:00 AM UTC (Default)</option>
+                <option value="09:30 AM UTC">09:30 AM UTC (Peak Morning)</option>
+                <option value="12:00 PM UTC">12:00 PM UTC (Midday)</option>
+                <option value="03:30 PM UTC">03:30 PM UTC (Afternoon)</option>
+                <option value="06:00 PM UTC">06:00 PM UTC (Evening Peak)</option>
+                <option value="08:30 PM UTC">08:30 PM UTC (Night)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Theme / Angle</label>
+              <input id="calModalThemeInput" type="text" placeholder="e.g. Architectural Deep Dive" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Target Keyword / Topic</label>
+              <input id="calModalTopicInput" type="text" placeholder="e.g. Serverless Event Sourcing" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+            </div>
+          </div>
+
+          <!-- Actions Checklist for this Day -->
+          <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100/70 space-y-1.5">
+            <span class="text-[10px] font-bold text-blue-900 uppercase tracking-wider block">Enabled Actions for this Day</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-700 font-semibold">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="calDayActPost" checked class="rounded text-blue-600 accent-blue-600">
+                <span>Post</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="calDayActComments" checked class="rounded text-blue-600 accent-blue-600">
+                <span>3 Comments</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="calDayActConnects" checked class="rounded text-blue-600 accent-blue-600">
+                <span>3 Invites</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="calDayActQuote" class="rounded text-blue-600 accent-blue-600">
+                <span>Quote Repost</span>
+              </label>
+            </div>
+          </div>
 
         <!-- Post Content Textarea -->
         <div>
@@ -1486,6 +1546,18 @@
             <input type="checkbox" id="calModalAutoPilotCheck" class="sr-only peer">
             <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
           </label>
+        </div>
+
+        </div> <!-- /calModalActiveSettings -->
+
+        <!-- Rest Day Banner (Shown when Rest Day is active) -->
+        <div id="calModalRestBanner" class="p-6 rounded-2xl bg-slate-100/80 border border-slate-200 text-center space-y-2 hidden">
+          <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-base mx-auto">
+            ☕
+          </div>
+          <h4 class="font-extrabold text-slate-800 text-sm">Scheduled Rest / Skip Day</h4>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">No content or automation will execute on this day. Great for weekends or recovery periods.</p>
+          <button type="button" onclick="setCalModalDayType(false)" class="text-xs font-bold text-blue-600 hover:underline">Switch to Active Post Day</button>
         </div>
 
       </div>
@@ -3102,6 +3174,32 @@
     // ------------------------------------------
     // 30-Day Content Calendar Grid & Modals
     // ------------------------------------------
+    let isCurrentModalRestDay = false;
+
+    function setCalModalDayType(isRest) {
+      isCurrentModalRestDay = isRest;
+      const activeBox = document.getElementById('calModalActiveSettings');
+      const restBox = document.getElementById('calModalRestBanner');
+      const btnPost = document.getElementById('btnCalModalStatusPost');
+      const btnRest = document.getElementById('btnCalModalStatusRest');
+
+      if (isRest) {
+        activeBox.classList.add('hidden');
+        restBox.classList.remove('hidden');
+        btnRest.classList.add('bg-slate-800', 'text-white');
+        btnRest.classList.remove('bg-white', 'text-slate-600');
+        btnPost.classList.remove('bg-blue-600', 'text-white');
+        btnPost.classList.add('bg-white', 'text-slate-600');
+      } else {
+        activeBox.classList.remove('hidden');
+        restBox.classList.add('hidden');
+        btnPost.classList.add('bg-blue-600', 'text-white');
+        btnPost.classList.remove('bg-white', 'text-slate-600');
+        btnRest.classList.remove('bg-slate-800', 'text-white');
+        btnRest.classList.add('bg-white', 'text-slate-600');
+      }
+    }
+
     function renderMonthlyCalendarGrid(calendar) {
       if (calendar && Object.keys(calendar).length > 0) {
         monthlyCalendarData = calendar;
@@ -3112,6 +3210,7 @@
 
       const dayKeys = Object.keys(monthlyCalendarData);
       let autoPilotCount = 0;
+      let activeDaysCount = 0;
 
       // If no calendar data exists yet, render prompt state
       if (dayKeys.length === 0) {
@@ -3122,10 +3221,10 @@
             </div>
             <div class="max-w-md mx-auto space-y-1">
               <h4 class="font-extrabold text-slate-800 text-base">No 30-Day Calendar Generated Yet</h4>
-              <p class="text-xs text-slate-500">Plan and automate your entire month of high-converting B2B content in 1 click using Gemini 3.5 Flash.</p>
+              <p class="text-xs text-slate-500">Plan and customize your entire month of content, rest days, times, and actions.</p>
             </div>
             <button type="button" onclick="promptGenerateCalendar()" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/30 transition inline-flex items-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Generate 30-Day Calendar with Gemini AI
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Generate 30 Days with Gemini AI
             </button>
           </div>
         `;
@@ -3142,58 +3241,99 @@
           topic: 'Cloud & Tech Innovations',
           post_text: 'Consistency builds authority in B2B tech.',
           hashtags: ['#Tech', '#Growth'],
-          is_auto_pilot: false
+          is_auto_pilot: false,
+          is_rest_day: (i % 7 === 6 || i % 7 === 0), // Default weekends rest
+          time_slot: '08:00 AM UTC'
         };
 
-        if (d.is_auto_pilot) autoPilotCount++;
-
+        const isRest = d.is_rest_day === true;
         const isAuto = d.is_auto_pilot === true;
-        const postSnippet = (d.post_text || '').replace(/[\r\n]+/g, ' ').slice(0, 95) + ((d.post_text || '').length > 95 ? '...' : '');
-        const theme = d.theme || 'Insight';
+        const timeSlot = d.time_slot || '08:00 AM UTC';
 
-        cardsHtml += `
-          <div onclick="openCalendarDayModal(${i})" class="group glass-card rounded-2xl p-4 border border-white hover:border-indigo-300 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-2.5 relative">
-            
-            <!-- Top bar -->
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-black text-[11px] flex items-center justify-center border border-indigo-100">
+        if (!isRest) {
+          activeDaysCount++;
+          if (isAuto) autoPilotCount++;
+        }
+
+        if (isRest) {
+          // Sleek Muted Rest Day Card
+          cardsHtml += `
+            <div onclick="openCalendarDayModal(${i})" class="group glass-card rounded-2xl p-4 border border-dashed border-slate-300 bg-slate-50/70 hover:bg-white hover:border-slate-400 shadow-2xs transition cursor-pointer flex flex-col justify-between space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-600 font-black text-[11px] flex items-center justify-center">
                   D${i}
                 </span>
-                <span class="text-[10px] font-bold text-slate-700 truncate max-w-[90px]">${theme}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-200 text-slate-700 flex items-center gap-1">
+                  ☕ Rest / Skip Day
+                </span>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isAuto ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'} flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full ${isAuto ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}"></span>
-                ${isAuto ? 'Auto-Pilot' : 'Review'}
-              </span>
+              <p class="text-[11px] text-slate-400 italic font-medium leading-relaxed">
+                Scheduled day off. Automation engine pauses on this day.
+              </p>
+              <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-blue-600 font-bold transition">
+                <span>Paused</span>
+                <span>Configure <i class="fa-solid fa-chevron-right text-[8px]"></i></span>
+              </div>
             </div>
+          `;
+        } else {
+          // Active Content Day Card
+          const postSnippet = (d.post_text || '').replace(/[\r\n]+/g, ' ').slice(0, 90) + ((d.post_text || '').length > 90 ? '...' : '');
+          const theme = d.theme || 'Insight';
 
-            <!-- Hook preview -->
-            <p class="text-[11px] text-slate-600 line-clamp-3 leading-snug font-medium">
-              ${postSnippet}
-            </p>
+          cardsHtml += `
+            <div onclick="openCalendarDayModal(${i})" class="group glass-card rounded-2xl p-4 border border-white hover:border-indigo-300 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-2.5 relative">
+              
+              <!-- Top bar -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-black text-[11px] flex items-center justify-center border border-indigo-100">
+                    D${i}
+                  </span>
+                  <span class="text-[10px] font-bold text-slate-700 truncate max-w-[85px]">${theme}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isAuto ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'} flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full ${isAuto ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}"></span>
+                  ${isAuto ? 'Auto-Pilot' : 'Review'}
+                </span>
+              </div>
 
-            <!-- Bottom Actions -->
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-indigo-600 transition">
-              <span class="truncate max-w-[120px] font-mono text-[9px] text-slate-400">${d.topic || 'Architecture'}</span>
-              <span class="font-bold flex items-center gap-1">
-                Edit <i class="fa-solid fa-chevron-right text-[8px]"></i>
-              </span>
+              <!-- Time Slot pill & Action tags -->
+              <div class="flex items-center gap-1.5 text-[9px] text-slate-500 font-semibold">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 flex items-center gap-1">
+                  <i class="fa-regular fa-clock text-[8px] text-blue-600"></i> ${timeSlot.replace(' UTC', '')}
+                </span>
+                <span class="text-slate-400">•</span>
+                <span class="text-blue-600 truncate max-w-[100px]">Post + Comments</span>
+              </div>
+
+              <!-- Hook preview -->
+              <p class="text-[11px] text-slate-600 line-clamp-3 leading-snug font-medium">
+                ${postSnippet}
+              </p>
+
+              <!-- Bottom Actions -->
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-indigo-600 transition">
+                <span class="truncate max-w-[120px] font-mono text-[9px] text-slate-400">${d.topic || 'Architecture'}</span>
+                <span class="font-bold flex items-center gap-1">
+                  Manage <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                </span>
+              </div>
+
             </div>
-
-          </div>
-        `;
+          `;
+        }
       }
 
       grid.innerHTML = cardsHtml;
 
       const statusPill = document.getElementById('calendarStatusPill');
       if (statusPill) {
-        statusPill.textContent = `${autoPilotCount}/30 Days on Auto-Pilot`;
+        statusPill.textContent = `${activeDaysCount} Active Posts (${autoPilotCount} Auto-Pilot)`;
       }
       const countBadge = document.getElementById('calendarCountBadge');
       if (countBadge) {
-        countBadge.textContent = `${dayKeys.length}/30 Days`;
+        countBadge.textContent = `${activeDaysCount}/30 Days Active`;
       }
     }
 
@@ -3205,16 +3345,25 @@
         topic: 'Cloud Scalability',
         post_text: '',
         hashtags: ['#Cloud', '#Architecture', '#DevOps'],
-        is_auto_pilot: false
+        is_auto_pilot: false,
+        is_rest_day: false,
+        time_slot: '08:00 AM UTC'
       };
 
       document.getElementById('calModalDayBadge').textContent = dayNum;
-      document.getElementById('calModalDayTitle').textContent = `Day ${dayNum}: Scheduled Content`;
+      document.getElementById('calModalDayTitle').textContent = `Day ${dayNum}: Manage Schedule & Content`;
       document.getElementById('calModalThemeInput').value = d.theme || '';
       document.getElementById('calModalTopicInput').value = d.topic || '';
       document.getElementById('calModalPostText').value = d.post_text || '';
       document.getElementById('calModalHashtags').value = Array.isArray(d.hashtags) ? d.hashtags.join(' ') : (d.hashtags || '');
       document.getElementById('calModalAutoPilotCheck').checked = d.is_auto_pilot === true;
+
+      // Time slot
+      const timeSlotSelect = document.getElementById('calModalTimeSlotSelect');
+      if (timeSlotSelect) timeSlotSelect.value = d.time_slot || '08:00 AM UTC';
+
+      // Set Day Type (Post vs Rest)
+      setCalModalDayType(d.is_rest_day === true);
 
       updateCalModalCharCount();
       toggleCalendarDayModal(true);
@@ -3244,14 +3393,25 @@
       const rawTags = document.getElementById('calModalHashtags').value.trim();
       const hashtags = rawTags.split(/[\s,]+/).map(t => t.startsWith('#') ? t : `#${t}`).filter(t => t.length > 1);
       const is_auto_pilot = document.getElementById('calModalAutoPilotCheck').checked;
+      const time_slot = document.getElementById('calModalTimeSlotSelect').value;
+
+      const enabled_actions = {
+        post: document.getElementById('calDayActPost') ? document.getElementById('calDayActPost').checked : true,
+        comments: document.getElementById('calDayActComments') ? document.getElementById('calDayActComments').checked : true,
+        connects: document.getElementById('calDayActConnects') ? document.getElementById('calDayActConnects').checked : true,
+        quote: document.getElementById('calDayActQuote') ? document.getElementById('calDayActQuote').checked : false
+      };
 
       const dayPayload = {
         day: dayNum,
-        theme,
+        is_rest_day: isCurrentModalRestDay,
+        time_slot,
+        theme: isCurrentModalRestDay ? 'Rest Day' : theme,
         topic,
-        post_text,
+        post_text: isCurrentModalRestDay ? '' : post_text,
         hashtags,
-        is_auto_pilot
+        is_auto_pilot,
+        enabled_actions
       };
 
       try {
@@ -3269,12 +3429,79 @@
           monthlyCalendarData[String(dayNum)] = dayPayload;
           renderMonthlyCalendarGrid(monthlyCalendarData);
           toggleCalendarDayModal(false);
-          showToast(`Day ${dayNum} plan saved to monthly calendar!`);
+          showToast(`Day ${dayNum} settings successfully saved!`);
         } else {
           showToast(resp.error || 'Failed to save calendar day', true);
         }
       } catch (e) {
         showToast('Error: ' + e.message, true);
+      }
+    }
+
+    // Bulk Management: Skip Weekends
+    async function bulkSkipWeekends() {
+      showToast('Marking all weekend days (Sat & Sun) as Rest Days...');
+      for (let i = 1; i <= 30; i++) {
+        // Assume standard week: Day 6, 7, 13, 14, 20, 21, 27, 28 are weekends
+        if (i % 7 === 6 || i % 7 === 0) {
+          if (!monthlyCalendarData[String(i)]) {
+            monthlyCalendarData[String(i)] = { day: i };
+          }
+          monthlyCalendarData[String(i)].is_rest_day = true;
+          monthlyCalendarData[String(i)].theme = "Rest Day";
+        }
+      }
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast('Weekends set to Rest Days! Syncing to cloud...');
+      syncMonthlyCalendarToCloud();
+    }
+
+    // Bulk Management: Post Every Day
+    async function bulkPostEveryDay() {
+      for (let i = 1; i <= 30; i++) {
+        if (!monthlyCalendarData[String(i)]) {
+          monthlyCalendarData[String(i)] = { day: i };
+        }
+        monthlyCalendarData[String(i)].is_rest_day = false;
+      }
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast('All 30 days set to Active Post Days!');
+      syncMonthlyCalendarToCloud();
+    }
+
+    // Bulk Management: Set Time Slots
+    async function bulkSetTimeSlots() {
+      const chosenTime = prompt('Enter default publish time slot for all days (e.g. 08:00 AM UTC, 09:30 AM UTC, 06:00 PM UTC):', '08:00 AM UTC');
+      if (!chosenTime) return;
+
+      for (let i = 1; i <= 30; i++) {
+        if (!monthlyCalendarData[String(i)]) {
+          monthlyCalendarData[String(i)] = { day: i };
+        }
+        monthlyCalendarData[String(i)].time_slot = chosenTime.trim();
+      }
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast(`All days updated to publish at ${chosenTime.trim()}!`);
+      syncMonthlyCalendarToCloud();
+    }
+
+    async function syncMonthlyCalendarToCloud() {
+      try {
+        const dayKeys = Object.keys(monthlyCalendarData);
+        for (const k of dayKeys) {
+          await fetchWithAuth('/api/dashboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'save_calendar_day',
+              day: k,
+              day_data: monthlyCalendarData[k]
+            })
+          });
+        }
+        showToast('Monthly calendar updated in Redis cloud!');
+      } catch (e) {
+        console.error('Calendar sync error:', e);
       }
     }
 

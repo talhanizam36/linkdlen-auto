@@ -17,6 +17,31 @@ SLACK_WEBHOOK_URL = os.environ.get("SLACK_WEBHOOK_URL")
 CRON_SECRET = os.environ.get("CRON_SECRET")
 
 
+GH_PAT = os.environ.get("GH_PAT")
+GH_REPO = os.environ.get("GH_REPO", "talhanizam36/linkdlen-auto")
+
+def trigger_github_workflow(action_id: str) -> dict:
+    if not GH_PAT or not GH_REPO:
+        logger.warning("Missing GH_PAT or GH_REPO; skipping auto-pilot GitHub Actions trigger.")
+        return {}
+    url = f"https://api.github.com/repos/{GH_REPO}/dispatches"
+    headers = {
+        "Authorization": f"Bearer {GH_PAT}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+    }
+    payload = {
+        "event_type": "execute_linkedin_actions",
+        "client_payload": {"action_id": action_id}
+    }
+    try:
+        r = requests.post(url, headers=headers, json=payload, timeout=8)
+        return {"status_code": r.status_code}
+    except Exception as e:
+        logger.warning(f"Could not dispatch workflow: {e}")
+        return {}
+
+
 def get_redis_client():
     if not UPSTASH_REDIS_REST_URL or not UPSTASH_REDIS_REST_TOKEN:
         raise ValueError("Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN environment variable.")
@@ -226,10 +251,35 @@ def handle_cron_execution(headers: dict) -> tuple[int, dict]:
             cal_dict = json.loads(raw_cal)
             if day_num in cal_dict:
                 planned_day = cal_dict[day_num]
-                day_title = planned_day.get("title", f"Day {day_num}")
+                day_title = planned_day.get("theme", planned_day.get("title", f"Day {day_num}"))
+
+                # Check if Day is designated as Rest / Skip Day by user
+                if planned_day.get("is_rest_day") or planned_day.get("is_skip_day"):
+                    logger.info(f"Day {day_num} is designated as a REST/SKIP DAY in the monthly calendar. Skipping automated execution.")
+                    return 200, {
+                        "status": "Skipped",
+                        "day_num": day_num,
+                        "message": f"Day {day_num} is configured as a rest/skip day in the monthly calendar."
+                    }
+
                 logger.info(f"Found pre-scheduled content for Day {day_num} ('{day_title}'). Using planned batch!")
-                content_data = planned_day.get("data")
-                is_auto_pilot = bool(planned_day.get("auto_pilot", False))
+                if planned_day.get("post_text"):
+                    content_data = {
+                        "post": planned_day.get("post_text", ""),
+                        "quote_repost": planned_day.get("quote_repost", ""),
+                        "comments": planned_day.get("comments", [
+                            "Great perspective on this architectural shift.",
+                            "What tradeoffs did your team observe during implementation?",
+                            "Monitoring and tracing are non-negotiable here."
+                        ]),
+                        "connects": planned_day.get("connects", [
+                            "Hi {first_name}, saw your insights on cloud infrastructure and wanted to connect!"
+                        ])
+                    }
+                else:
+                    content_data = planned_day.get("data")
+
+                is_auto_pilot = bool(planned_day.get("is_auto_pilot") or planned_day.get("auto_pilot", False))
         except Exception as e:
             logger.warning(f"Could not load monthly calendar for today: {e}")
 
@@ -257,6 +307,10 @@ def handle_cron_execution(headers: dict) -> tuple[int, dict]:
         logger.warning(f"Could not push to linkedin_actions_history: {e}")
 
     logger.info(f"Stored action {action_id} in Upstash Redis (Status: {record['status']}).")
+
+    if is_auto_pilot:
+        logger.info(f"Auto-pilot enabled for Day {day_num}. Dispatched GitHub Actions cloud runner!")
+        trigger_github_workflow(action_id)
 
     if not SLACK_WEBHOOK_URL:
         raise ValueError("Missing SLACK_WEBHOOK_URL environment variable.")
