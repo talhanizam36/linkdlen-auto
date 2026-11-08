@@ -1,307 +1,580 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LinkedIn AI Automation Agent — Command Center</title>
+  <title>LinkedIn Cloud Automation Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
           colors: {
-            brand: { 500: '#0A66C2', 600: '#004182' },
-            dark: { 800: '#111827', 900: '#0B0F17', 950: '#06090E' }
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            },
+            canvas: '#dce8f8'
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(28, 68, 140, 0.08), 0 4px 12px -2px rgba(28, 68, 140, 0.04)',
+            'card': '0 12px 36px -4px rgba(37, 99, 235, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.03)',
+            'floating': '0 25px 60px -15px rgba(30, 58, 138, 0.15)',
           }
         }
       }
     }
   </script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .glass { background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    .glow:focus { box-shadow: 0 0 15px rgba(10, 102, 194, 0.35); border-color: #0A66C2; }
+    body {
+      background: radial-gradient(circle at 15% 20%, #bde1ff 0%, #e2eeff 35%, #fbe8df 75%, #e0effe 100%);
+      background-attachment: fixed;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-window {
+      background: rgba(246, 250, 255, 0.78);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+    .glass-input {
+      background: rgba(241, 246, 254, 0.7);
+      border: 1px solid rgba(220, 232, 248, 0.85);
+    }
+    .glass-input:focus {
+      background: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
   </style>
 </head>
-<body class="bg-dark-950 text-gray-100 min-h-screen">
+<body class="p-3 sm:p-6 lg:p-8 min-h-screen flex items-center justify-center text-slate-800">
 
-  <!-- Header -->
-  <header class="border-b border-gray-800 bg-dark-900/80 sticky top-0 z-50 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-blue-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
-          <i class="fa-brands fa-linkedin-in text-xl"></i>
-        </div>
-        <div>
-          <h1 class="font-bold text-lg leading-tight flex items-center gap-2">
-            LinkedIn Automation Hub
-            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Production Ready</span>
-          </h1>
-          <p class="text-xs text-gray-400">Serverless Vercel • Upstash Redis • Gemini 3.5 • Playwright Stealth</p>
-        </div>
-      </div>
+  <!-- Main Floating App Window (Matches uploaded reference design) -->
+  <div class="glass-window w-full max-w-[1520px] rounded-[36px] shadow-floating border border-white/80 overflow-hidden flex flex-col min-h-[920px]">
 
-      <div class="flex items-center gap-3">
-        <button onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 transition flex items-center gap-2">
-          <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i> Refresh
-        </button>
-        <button onclick="generateNewBatch()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/30 transition flex items-center gap-2">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Generate New Batch
-        </button>
-      </div>
-    </div>
-  </header>
+    <div class="flex flex-1 overflow-hidden">
 
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-
-    <!-- LinkedIn Account Connection Card -->
-    <div class="glass rounded-3xl p-6 sm:p-7 border border-brand-500/30 bg-gradient-to-r from-dark-900 via-blue-950/20 to-dark-900 shadow-xl">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-lg">
-              <i class="fa-brands fa-linkedin"></i>
-            </div>
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              LinkedIn Account Connection
-              <span id="linkedinStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Checking Status...
-              </span>
-            </h2>
+      <!-- Extreme Left Mini-Dock (Avatar + Main Icon) -->
+      <aside class="w-16 sm:w-20 bg-white/40 border-r border-white/60 flex flex-col items-center py-6 justify-between shrink-0">
+        <div class="flex flex-col items-center gap-6">
+          <!-- Profile Avatar with badge -->
+          <div class="relative cursor-pointer group">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80" alt="Avatar" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-md">
+            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </div>
-          <p class="text-xs text-gray-300">
-            Connect your LinkedIn profile so the Playwright engine can post, quote-repost, comment, and send invites on your behalf.
-          </p>
-        </div>
 
-        <!-- 1-Click Cookie Save Form -->
-        <div class="flex items-center gap-2 w-full md:w-auto">
-          <input id="linkedinCookieInput" type="password" placeholder="Paste your li_at session cookie here (AQED...)" class="w-full md:w-80 px-3.5 py-2 text-xs rounded-xl glass border border-gray-700 text-gray-100 glow outline-none font-mono">
-          <button onclick="saveLinkedInCookie()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white shadow-lg shadow-blue-600/20 whitespace-nowrap transition flex items-center gap-2">
-            <i class="fa-solid fa-link"></i> Link Profile
+          <div class="w-8 h-[1px] bg-slate-300/60 my-1"></div>
+
+          <!-- Dock Icons -->
+          <button class="w-10 h-10 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center transition hover:scale-105">
+            <i class="fa-solid fa-shapes text-sm"></i>
+          </button>
+          <button onclick="refreshData()" title="Sync Data" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition">
+            <i id="dockRefresh" class="fa-solid fa-arrows-rotate text-sm"></i>
+          </button>
+          <a href="https://github.com/talhanizam36/linkdlen-auto" target="_blank" title="GitHub Actions" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-slate-900 flex items-center justify-center transition">
+            <i class="fa-brands fa-github text-base"></i>
+          </a>
+          <button onclick="generateNewBatch()" title="Generate with Gemini" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-purple-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
           </button>
         </div>
-      </div>
 
-      <!-- Quick 15s Guide Accordion -->
-      <div class="mt-4 pt-4 border-t border-gray-800 text-xs text-gray-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-circle-info text-blue-400"></i>
-          <span><b>How to get your cookie in 15 seconds:</b> Open LinkedIn in Chrome &rarr; Press <kbd class="px-1.5 py-0.5 bg-gray-800 rounded border border-gray-700 text-[10px]">F12</kbd> &rarr; Application tab &rarr; Cookies &rarr; Copy <code class="text-blue-300">li_at</code> value.</span>
-        </div>
-        <span class="text-[11px] text-gray-500 italic">*Stored encrypted in your private GitHub Secrets.</span>
-      </div>
-    </div>
-
-    <!-- Status & Anti-Detection Bar -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div class="glass p-4 rounded-2xl flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl">
-          <i class="fa-solid fa-clock"></i>
-        </div>
-        <div>
-          <p class="text-xs text-gray-400">Daily Schedule</p>
-          <p class="font-bold text-sm text-gray-200">08:00 AM UTC (Daily)</p>
-          <span class="text-[10px] text-emerald-400">Vercel Cron Active</span>
-        </div>
-      </div>
-
-      <div class="glass p-4 rounded-2xl flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-xl">
-          <i class="fa-solid fa-brain"></i>
-        </div>
-        <div>
-          <p class="text-xs text-gray-400">AI Engine</p>
-          <p class="font-bold text-sm text-gray-200">Gemini 3.5 Flash-Lite</p>
-          <span class="text-[10px] text-purple-300">Fast JSON Mode</span>
-        </div>
-      </div>
-
-      <div class="glass p-4 rounded-2xl flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div>
-          <p class="text-xs text-gray-400">Anti-Bot Shield</p>
-          <p class="font-bold text-sm text-emerald-400">Playwright Stealth</p>
-          <span class="text-[10px] text-gray-400">Human typing & delays</span>
-        </div>
-      </div>
-
-      <div class="glass p-4 rounded-2xl flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl">
-          <i class="fa-brands fa-slack"></i>
-        </div>
-        <div>
-          <p class="text-xs text-gray-400">Approval Channel</p>
-          <p class="font-bold text-sm text-gray-200">Slack Interactive</p>
-          <span class="text-[10px] text-emerald-400">Human-In-The-Loop</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Active Batch Editor Section -->
-    <div class="glass rounded-3xl p-6 sm:p-8 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-800">
-        <div>
-          <div class="flex items-center gap-3">
-            <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-sliders text-blue-400"></i> Active Batch Editor
-            </h2>
-            <span id="batchStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              PENDING APPROVAL
-            </span>
+        <!-- Left Dock Bottom Messages Avatars -->
+        <div class="flex flex-col items-center gap-3">
+          <span class="text-[9px] font-bold tracking-wider text-slate-400 uppercase">Bot</span>
+          <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-brand-600 to-blue-500 text-white flex items-center justify-center text-xs shadow-sm">
+            <i class="fa-brands fa-linkedin-in text-[10px]"></i>
           </div>
-          <p class="text-xs text-gray-400 mt-1">
-            Action ID: <code id="batchActionId" class="text-blue-400 font-mono">Loading...</code> • Edit any text below before approving.
-          </p>
         </div>
+      </aside>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="saveDraftChanges()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition flex items-center gap-2">
-            <i class="fa-solid fa-floppy-disk"></i> Save Draft
-          </button>
-          <button onclick="rejectBatch()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition flex items-center gap-2">
-            <i class="fa-solid fa-xmark"></i> Reject
-          </button>
-          <button onclick="approveBatch()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
-            <i class="fa-solid fa-check"></i> Approve & Execute Now
-          </button>
-        </div>
-      </div>
-
-      <!-- 4 Action Blocks -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        <!-- 1. Daily Post Draft -->
-        <div class="space-y-2 lg:col-span-2">
-          <div class="flex items-center justify-between">
-            <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
-              <i class="fa-solid fa-pen-nib text-blue-400"></i> 1. Daily Thought Leadership Post
-            </label>
-            <span id="postCharCount" class="text-xs text-gray-400 font-mono">0 chars</span>
-          </div>
-          <textarea id="editPost" rows="7" class="w-full glass rounded-xl p-4 text-sm text-gray-100 glow outline-none border border-gray-700 font-sans leading-relaxed resize-y" placeholder="Post draft will appear here..."></textarea>
-        </div>
-
-        <!-- 2. Quote-Repost Commentary -->
-        <div class="space-y-2 lg:col-span-2">
-          <div class="flex items-center justify-between">
-            <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
-              <i class="fa-solid fa-repeat text-indigo-400"></i> 2. Quote-Repost Commentary (Your perspective on industry news)
-            </label>
-            <span id="quoteCharCount" class="text-xs text-gray-400 font-mono">0 chars</span>
-          </div>
-          <textarea id="editQuote" rows="3" class="w-full glass rounded-xl p-4 text-sm text-gray-100 glow outline-none border border-gray-700 font-sans resize-y" placeholder="Quote commentary will appear here..."></textarea>
-        </div>
-
-        <!-- 3. Comments (3) -->
-        <div class="space-y-3">
-          <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
-            <i class="fa-solid fa-comments text-amber-400"></i> 3. Auto-Comments for Industry Posts
-          </label>
-          <div class="space-y-2">
-            <div>
-              <span class="text-[10px] text-gray-400 font-medium">Comment #1</span>
-              <textarea id="editComment1" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+      <!-- Secondary Left Sidebar Navigation (Matches screenshot sidebar tree) -->
+      <aside class="w-64 bg-white/50 border-r border-white/60 p-6 flex flex-col justify-between hidden md:flex shrink-0">
+        <div class="space-y-6">
+          <!-- Logo Brand -->
+          <div class="flex items-center gap-3 pl-1">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H6.5v-7H9v7zM7.7 8.7c-.8 0-1.4-.6-1.4-1.4s.6-1.4 1.4-1.4 1.4.6 1.4 1.4-.6 1.4-1.4 1.4zM18 17h-2.4v-3.7c0-.9-.3-1.5-1.1-1.5-.6 0-1 .4-1.1.8-.1.2-.1.4-.1.6V17H11v-7h2.3v1c.3-.5 1-1.2 2.2-1.2 1.6 0 2.5 1 2.5 3.2V17z"/></svg>
             </div>
             <div>
-              <span class="text-[10px] text-gray-400 font-medium">Comment #2</span>
-              <textarea id="editComment2" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
-            </div>
-            <div>
-              <span class="text-[10px] text-gray-400 font-medium">Comment #3</span>
-              <textarea id="editComment3" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+              <h2 class="font-extrabold text-slate-800 text-sm tracking-tight">AutoLink.ai</h2>
+              <p class="text-[10px] text-slate-400 font-medium">B2B Growth Engine</p>
             </div>
           </div>
-        </div>
 
-        <!-- 4. Connection Notes (3) -->
-        <div class="space-y-3">
-          <label class="text-sm font-semibold text-gray-200 flex items-center gap-2">
-            <i class="fa-solid fa-user-plus text-emerald-400"></i> 4. Personalized Connection Notes (Strictly &lt; 300 chars)
-          </label>
-          <div class="space-y-2">
-            <div>
-              <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
-                <span>Prospect Note #1</span>
-                <span id="noteCount1" class="font-mono">0/300</span>
+          <!-- Menu Section: MAIN -->
+          <div class="space-y-1">
+            <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase px-2 mb-2">Main Navigation</p>
+            
+            <div class="space-y-1">
+              <div class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold text-xs shadow-sm shadow-blue-500/20 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <i class="fa-solid fa-table-columns text-xs"></i>
+                  <span>Dashboard</span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-[10px] opacity-80"></i>
               </div>
-              <textarea id="editNote1" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
-                <span>Prospect Note #2</span>
-                <span id="noteCount2" class="font-mono">0/300</span>
+
+              <!-- Sub-tree items matching design -->
+              <div class="pl-7 pr-2 py-1 space-y-1 text-xs">
+                <a href="#activeBatchSection" class="block py-1.5 text-blue-700 font-semibold flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span> Live Batch Review
+                </a>
+                <a href="#historySection" class="block py-1.5 text-slate-500 hover:text-slate-800 transition">
+                  Audit History
+                </a>
+                <a href="#stealthSection" class="block py-1.5 text-slate-500 hover:text-slate-800 transition">
+                  Stealth Shields
+                </a>
               </div>
-              <textarea id="editNote2" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
             </div>
-            <div>
-              <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
-                <span>Prospect Note #3</span>
-                <span id="noteCount3" class="font-mono">0/300</span>
+
+            <a href="#activeBatchSection" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:bg-white/60 text-xs font-semibold transition cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-regular fa-clipboard text-slate-400"></i>
+                <span>Pending Tasks</span>
               </div>
-              <textarea id="editNote3" rows="2" class="w-full glass rounded-lg p-2.5 text-xs text-gray-100 glow outline-none border border-gray-700 font-sans"></textarea>
+              <span id="taskCountBadge" class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+            </a>
+
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:bg-white/60 text-xs font-semibold transition cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-regular fa-bookmark text-slate-400"></i>
+                <span>Content Library</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Contacts/Prospects -->
+          <div class="space-y-3 pt-3">
+            <div class="flex items-center justify-between px-2">
+              <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">Lead Targets</p>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-white/40 transition cursor-pointer">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-slate-700 font-medium truncate">Cloud Founders</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ml-auto"></span>
+              </div>
+              <div class="flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-white/40 transition cursor-pointer">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&auto=format&fit=crop&q=80" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-slate-700 font-medium truncate">DevOps Leads</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ml-auto"></span>
+              </div>
+              <div class="flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-white/40 transition cursor-pointer">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&auto=format&fit=crop&q=80" class="w-6 h-6 rounded-full object-cover">
+                <span class="text-slate-700 font-medium truncate">CTOs & VPs</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ml-auto"></span>
+              </div>
             </div>
           </div>
         </div>
 
+        <!-- Footer status -->
+        <div class="p-3 bg-white/70 rounded-2xl border border-white/90 text-[11px] space-y-1">
+          <div class="flex items-center justify-between font-bold text-slate-700">
+            <span>Playwright Runner</span>
+            <span class="text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Ready</span>
+          </div>
+          <p class="text-[10px] text-slate-400">Headless Chromium on Ubuntu</p>
+        </div>
+      </aside>
+
+      <!-- Center & Right Working Area -->
+      <div class="flex-1 flex flex-col overflow-y-auto">
+
+        <!-- Top Header Bar (Search + Profile Pill) -->
+        <header class="px-6 lg:px-8 py-5 border-b border-white/50 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+          <!-- Search Pill (Matching Reference) -->
+          <div class="relative w-full sm:w-96">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" placeholder="Search drafted posts, comments, or targeted leads..." class="glass-card w-full pl-10 pr-4 py-2.5 rounded-full text-xs text-slate-700 placeholder-slate-400 glow outline-none font-medium shadow-sm">
+          </div>
+
+          <!-- Header Right Profile Badge (Matching Reference) -->
+          <div class="flex items-center gap-4 self-end sm:self-auto">
+            <button class="relative w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-500 hover:text-blue-600 transition shadow-sm">
+              <i class="fa-regular fa-bell text-sm"></i>
+              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+            </button>
+
+            <!-- User Pill Card -->
+            <div class="flex items-center gap-3 glass-card pl-3 pr-4 py-1.5 rounded-full shadow-sm">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+              <div class="text-left">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">Cloud Architect</p>
+                <p class="text-xs font-bold text-slate-800 leading-tight">Talha Nizam</p>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-1"></i>
+            </div>
+          </div>
+        </header>
+
+        <!-- Body Dashboard Workspace -->
+        <div class="p-6 lg:p-8 space-y-6">
+
+          <!-- TOP KPI ROW: Hello Card + Metrics with Sparkline Curves (Matches screenshot) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            
+            <!-- Card 1: Hello User -->
+            <div class="glass-card p-6 rounded-3xl shadow-card flex items-center gap-4 border border-white">
+              <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow-md shadow-blue-500/30">
+                TN
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-base leading-tight">Hello Talha</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Daily LinkedIn batch is ready</p>
+                <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Awaiting your review
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: New Cases / Engagement Trend (With Green Sparkline Curve) -->
+            <div class="glass-card p-6 rounded-3xl shadow-card border border-white flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Posts & Reposts</p>
+                  <p class="text-2xl font-extrabold text-slate-900 mt-1">104</p>
+                </div>
+                <!-- Smooth Green Sparkline Curve SVG -->
+                <svg class="w-28 h-10 overflow-visible" viewBox="0 0 100 35" fill="none">
+                  <path d="M0 25 C20 28, 30 15, 50 20 C70 25, 80 5, 100 2" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <circle cx="100" cy="2" r="3.5" fill="#10b981" />
+                </svg>
+              </div>
+              <div class="flex items-center justify-between text-xs mt-3">
+                <span class="text-slate-400">Trends this month</span>
+                <span class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">+14.88%</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Connection Invites / Lead Pipeline (With Red/Coral Sparkline Curve) -->
+            <div class="glass-card p-6 rounded-3xl shadow-card border border-white flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Prospect Outreach</p>
+                  <p class="text-2xl font-extrabold text-slate-900 mt-1">34</p>
+                </div>
+                <!-- Smooth Red/Coral Sparkline Curve SVG -->
+                <svg class="w-28 h-10 overflow-visible" viewBox="0 0 100 35" fill="none">
+                  <path d="M0 18 C20 10, 35 30, 55 12 C75 -2, 85 28, 100 15" stroke="#ef4444" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <circle cx="100" cy="15" r="3.5" fill="#ef4444" />
+                </svg>
+              </div>
+              <div class="flex items-center justify-between text-xs mt-3">
+                <span class="text-slate-400">Target response rate</span>
+                <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">-5.67%</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- LINKEDIN 1-CLICK CONNECTION BAR (Prominent Glass Bar) -->
+          <div class="glass-card p-5 lg:p-6 rounded-3xl shadow-card border border-blue-200/80 bg-gradient-to-r from-white/90 via-blue-50/50 to-white/90 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-[#0A66C2] text-white flex items-center justify-center text-xl shadow-md shadow-blue-600/25 shrink-0">
+                <i class="fa-brands fa-linkedin-in"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-slate-900 text-sm">LinkedIn Session Connection</h3>
+                  <span id="linkedinBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
+                    Checking...
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Connect your LinkedIn session so the Playwright engine can safely post, comment, and invite on your profile.
+                </p>
+              </div>
+            </div>
+
+            <!-- Paste li_at & Link Form -->
+            <div class="flex items-center gap-2 w-full lg:w-auto">
+              <div class="relative w-full sm:w-80">
+                <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="linkedinCookieInput" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-3 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 font-mono outline-none">
+              </div>
+              <button onclick="saveLinkedInCookie()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/25 transition whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-link text-xs"></i> Connect Profile
+              </button>
+            </div>
+          </div>
+
+          <!-- MAIN WORKSPACE: Left (Cases to be Accepted / Active Batch Table) + Right (Calendar & Task Monitor) -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+            <!-- LEFT 2 COLS: Actions To Be Accepted & Live Editor (Matches Reference list) -->
+            <div class="xl:col-span-2 space-y-6">
+
+              <!-- Card: LIST OF ACTIONS TO BE ACCEPTED (Styled exactly like table in screenshot) -->
+              <div id="activeBatchSection" class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-5">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div class="flex items-center gap-3">
+                    <h3 class="font-extrabold text-slate-800 text-sm tracking-tight uppercase">List of Actions to be Accepted</h3>
+                    <span id="actionIdPill" class="text-[11px] font-mono text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded-md">Loading...</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="generateNewBatch()" class="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1">
+                      <i class="fa-solid fa-rotate"></i> Regenerate AI
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Action Items List Table (Matching Screenshot style) -->
+                <div class="space-y-3">
+                  <!-- Action 1: Post -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition">
+                    <div class="flex items-center gap-3">
+                      <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                      <div>
+                        <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
+                          <i class="fa-solid fa-pen-nib text-blue-600"></i> Daily Thought Leadership Post
+                        </p>
+                        <p id="tablePostPreview" class="text-[11px] text-slate-500 truncate max-w-sm mt-0.5">Loading preview...</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">High Impact</span>
+                      <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar"></i> Today</span>
+                    </div>
+                  </div>
+
+                  <!-- Action 2: Quote Repost -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition">
+                    <div class="flex items-center gap-3">
+                      <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                      <div>
+                        <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
+                          <i class="fa-solid fa-repeat text-indigo-600"></i> Quote-Repost Commentary
+                        </p>
+                        <p id="tableQuotePreview" class="text-[11px] text-slate-500 truncate max-w-sm mt-0.5">Loading quote...</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-200">Medium</span>
+                      <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar"></i> Today</span>
+                    </div>
+                  </div>
+
+                  <!-- Action 3: Comments -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition">
+                    <div class="flex items-center gap-3">
+                      <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                      <div>
+                        <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
+                          <i class="fa-solid fa-comments text-amber-600"></i> 3 Target Feed Comments
+                        </p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">3 engaging comments generated for peer posts</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">Active</span>
+                      <span class="text-xs text-slate-400">3 Posts</span>
+                    </div>
+                  </div>
+
+                  <!-- Action 4: Connection Invites -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3 hover:bg-white hover:shadow-sm transition">
+                    <div class="flex items-center gap-3">
+                      <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer">
+                      <div>
+                        <p class="font-bold text-xs text-slate-800 flex items-center gap-2">
+                          <i class="fa-solid fa-user-plus text-purple-600"></i> 3 Personalized Connection Requests
+                        </p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Custom notes tailored for Tech Founders and CTOs</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600 border border-purple-200">&lt;280 Chars</span>
+                      <span class="text-xs text-slate-400">3 Invites</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Approval Actions CTA Buttons -->
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs text-slate-400">
+                    Status: <span id="batchStatusText" class="font-bold text-amber-600">PENDING APPROVAL</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="saveDraftChanges()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition">
+                      <i class="fa-solid fa-floppy-disk text-slate-400 mr-1"></i> Save Changes
+                    </button>
+                    <button onclick="rejectBatch()" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition">
+                      <i class="fa-solid fa-xmark mr-1"></i> Reject
+                    </button>
+                    <button onclick="approveBatch()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/30 transition flex items-center gap-1.5">
+                      <i class="fa-solid fa-check"></i> Approve & Execute Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card: INLINE EDITOR FOR CONTENT (Where user edits text) -->
+              <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="font-extrabold text-slate-800 text-sm tracking-tight uppercase">Content Editor & Draft Workspace</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Modify any post or comment text below. Changes sync directly to Upstash Redis.</p>
+                  </div>
+                  <span id="postCharPill" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">0 chars</span>
+                </div>
+
+                <!-- Post Textarea -->
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                    <span>1. Daily Post Draft</span>
+                    <span class="text-[10px] text-slate-400 font-normal">Supports hashtags & bullet formatting</span>
+                  </label>
+                  <textarea id="editPost" rows="6" class="glass-input w-full p-3.5 rounded-2xl text-xs text-slate-800 font-sans leading-relaxed outline-none resize-y" placeholder="Post draft..."></textarea>
+                </div>
+
+                <!-- Quote Repost Textarea -->
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-slate-700">2. Quote-Repost Commentary</label>
+                  <textarea id="editQuote" rows="2" class="glass-input w-full p-3.5 rounded-2xl text-xs text-slate-800 font-sans outline-none resize-y" placeholder="Quote commentary..."></textarea>
+                </div>
+
+                <!-- 3 Comments Accordion / Fields -->
+                <div class="space-y-2">
+                  <label class="text-xs font-bold text-slate-700">3. Target Post Comments (3)</label>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <textarea id="editComment1" rows="3" placeholder="Comment 1..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                    <textarea id="editComment2" rows="3" placeholder="Comment 2..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                    <textarea id="editComment3" rows="3" placeholder="Comment 3..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                  </div>
+                </div>
+
+                <!-- 3 Connection Notes -->
+                <div class="space-y-2">
+                  <label class="text-xs font-bold text-slate-700">4. Personalized Connection Notes (Must be &lt; 300 characters)</label>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <textarea id="editNote1" rows="3" placeholder="Note 1..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                    <textarea id="editNote2" rows="3" placeholder="Note 2..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                    <textarea id="editNote3" rows="3" placeholder="Note 3..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT 1 COL: MY CALENDAR + TASK MONITOR (Matches Right Sidebar in Reference Screenshot) -->
+            <div class="space-y-6">
+
+              <!-- Card: MY CALENDAR (Exact layout of screenshot right sidebar) -->
+              <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-extrabold text-slate-800 text-xs tracking-wider uppercase">Automation Schedule</h3>
+                  <button class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shadow-sm shadow-blue-500/20">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                  </button>
+                </div>
+
+                <!-- Schedule Timeslot cards -->
+                <div class="space-y-3">
+                  <p class="text-[10px] font-extrabold text-slate-400 tracking-wider uppercase">Daily Schedule</p>
+                  
+                  <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
+                    <span class="text-xs font-bold text-slate-600 w-12 shrink-0">08:00 AM</span>
+                    <div class="border-l-2 border-emerald-500 pl-2.5">
+                      <p class="text-xs font-bold text-slate-800">AI Batch Generation</p>
+                      <p class="text-[10px] text-slate-400">Gemini generates Post & Notes</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
+                    <span class="text-xs font-bold text-slate-600 w-12 shrink-0">08:15 AM</span>
+                    <div class="border-l-2 border-blue-500 pl-2.5">
+                      <p class="text-xs font-bold text-slate-800">Slack Approval Card</p>
+                      <p class="text-[10px] text-slate-400">Interactive buttons delivered</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
+                    <span class="text-xs font-bold text-slate-600 w-12 shrink-0">On Demand</span>
+                    <div class="border-l-2 border-amber-500 pl-2.5">
+                      <p class="text-xs font-bold text-slate-800">Playwright Execution</p>
+                      <p class="text-[10px] text-slate-400">5-15 min human-paced intervals</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card: ANTI-BOT SAFETY SHIELD (Guarantees safety requested by user) -->
+              <div id="stealthSection" class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-extrabold text-slate-800 text-xs tracking-wider uppercase flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> Anti-Bot Shield Status
+                  </h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">100% Stealth</span>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-600 font-medium">Human Typing Jitter</span>
+                    <span class="font-bold text-emerald-600">25–60ms / char</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-600 font-medium">Action Cool-down</span>
+                    <span class="font-bold text-emerald-600">5–15 Mins</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-600 font-medium">Webdriver Masking</span>
+                    <span class="font-bold text-emerald-600">Enabled</span>
+                  </div>
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-600 font-medium">Daily Quota Safe Limit</span>
+                    <span class="font-bold text-blue-600">Max 8 Actions / Day</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card: AUDIT HISTORY -->
+              <div id="historySection" class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-3">
+                <h3 class="font-extrabold text-slate-800 text-xs tracking-wider uppercase">Audit History</h3>
+                <div id="historyItemsContainer" class="space-y-2 text-xs">
+                  <p class="text-slate-400 text-center py-4">Loading history...</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
       </div>
+
     </div>
 
-    <!-- Anti-Bot Safety Explanation -->
-    <div class="glass rounded-3xl p-6 sm:p-8 space-y-4 border border-blue-500/20 bg-gradient-to-br from-dark-900 to-blue-950/20">
-      <h3 class="text-base font-bold text-white flex items-center gap-2">
-        <i class="fa-solid fa-user-shield text-blue-400"></i> Why Your LinkedIn Account Stays 100% Safe (Anti-Detection Architecture)
-      </h3>
-      <p class="text-xs text-gray-300 leading-relaxed">
-        LinkedIn bans accounts that exhibit robotic spike patterns (sending 100 invites in a minute or instant pastes). Our Playwright runner employs 5 layers of human stealth:
-      </p>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs">
-        <div class="bg-dark-900/60 p-3.5 rounded-xl border border-gray-800">
-          <p class="font-semibold text-emerald-400 mb-1"><i class="fa-solid fa-keyboard mr-1"></i> Human Typing Simulation</p>
-          <p class="text-gray-400">Never pastes in bulk. Types character-by-character with randomized latency (25–60ms per keystroke) and thought pauses.</p>
-        </div>
-        <div class="bg-dark-900/60 p-3.5 rounded-xl border border-gray-800">
-          <p class="font-semibold text-blue-400 mb-1"><i class="fa-solid fa-hourglass-half mr-1"></i> 5–15 Min Inter-Action Delays</p>
-          <p class="text-gray-400">Never rushes. Waits randomized 5 to 15 minutes between publishing, quote-reposting, and sending invites.</p>
-        </div>
-        <div class="bg-dark-900/60 p-3.5 rounded-xl border border-gray-800">
-          <p class="font-semibold text-purple-400 mb-1"><i class="fa-solid fa-mask mr-1"></i> Chromium Stealth Masking</p>
-          <p class="text-gray-400">Disables <code>navigator.webdriver</code>, mimics real desktop 1280x800 Chrome, and uses your genuine session cookie.</p>
-        </div>
-      </div>
-    </div>
+  </div>
 
-    <!-- Batch History Table -->
-    <div class="glass rounded-3xl p-6 space-y-4">
-      <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
-        <i class="fa-solid fa-list-check text-gray-400"></i> Recent Execution History
-      </h3>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs text-gray-300">
-          <thead class="text-gray-400 uppercase border-b border-gray-800 text-[10px]">
-            <tr>
-              <th class="py-3 px-4">Action ID</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4">Post Preview</th>
-              <th class="py-3 px-4">Created Time</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody" class="divide-y divide-gray-800">
-            <tr><td colspan="4" class="py-4 text-center text-gray-500">Loading history...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Notification Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold hidden transition-all duration-300 z-50"></div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-8 right-8 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden transition-all duration-300 z-50"></div>
 
   <script>
     let currentBatchData = null;
@@ -309,48 +582,50 @@
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
-      toast.className = `fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-2xl text-xs font-semibold transition-all duration-300 z-50 ${isError ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}`;
+      toast.className = `fixed bottom-8 right-8 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold transition-all duration-300 z-50 ${isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`;
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 4000);
     }
 
     async function refreshData() {
-      const icon = document.getElementById('refreshIcon');
-      icon.classList.add('fa-spin');
+      const dockIcon = document.getElementById('dockRefresh');
+      dockIcon.classList.add('fa-spin');
       try {
         const res = await fetch('/api/dashboard');
         const data = await res.json();
+        
         if (data.current_batch) {
           loadBatchIntoUI(data.current_batch);
         }
         updateLinkedInStatus(data.integrations?.linkedin_connected);
         renderHistory(data.history || []);
+        showToast('Dashboard synchronized with Upstash Redis');
       } catch (err) {
-        showToast('Failed to fetch dashboard data: ' + err.message, true);
+        showToast('Sync error: ' + err.message, true);
       } finally {
-        icon.classList.remove('fa-spin');
+        dockIcon.classList.remove('fa-spin');
       }
     }
 
     function updateLinkedInStatus(isConnected) {
-      const badge = document.getElementById('linkedinStatusBadge');
+      const badge = document.getElementById('linkedinBadge');
       if (isConnected) {
         badge.textContent = 'CONNECTED';
-        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
-        document.getElementById('linkedinCookieInput').placeholder = 'Cookie is active! (Paste new to update)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200';
+        document.getElementById('linkedinCookieInput').placeholder = 'Active Session Connected (Paste new to rotate)';
       } else {
         badge.textContent = 'NOT CONNECTED (PASTE LI_AT)';
-        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200';
       }
     }
 
     async function saveLinkedInCookie() {
       const cookieVal = document.getElementById('linkedinCookieInput').value.trim();
       if (!cookieVal) {
-        showToast('Please paste your li_at cookie first!', true);
+        showToast('Please paste your li_at session cookie!', true);
         return;
       }
-      showToast('Saving cookie to GitHub Secrets...');
+      showToast('Saving to GitHub Repository Secrets...');
       try {
         const res = await fetch('/api/dashboard', {
           method: 'POST',
@@ -359,33 +634,32 @@
         });
         const data = await res.json();
         if (data.success) {
-          showToast('✅ LinkedIn Account successfully linked!');
+          showToast('✅ LinkedIn Profile successfully linked!');
           document.getElementById('linkedinCookieInput').value = '';
           updateLinkedInStatus(true);
         } else {
-          showToast(data.error || 'Failed to save cookie', true);
+          showToast(data.error || 'Failed to link cookie', true);
         }
       } catch (e) {
-        showToast('Error saving cookie: ' + e.message, true);
+        showToast('Error: ' + e.message, true);
       }
     }
 
     function loadBatchIntoUI(batch) {
       currentBatchData = batch;
-      document.getElementById('batchActionId').textContent = batch.action_id;
-      const statusBadge = document.getElementById('batchStatusBadge');
-      statusBadge.textContent = batch.status;
-      if (batch.status === 'APPROVED') {
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
-      } else if (batch.status === 'REJECTED') {
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20';
-      } else {
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20';
-      }
+      document.getElementById('actionIdPill').textContent = batch.action_id;
+      
+      const statusText = document.getElementById('batchStatusText');
+      statusText.textContent = batch.status;
+      statusText.className = batch.status === 'APPROVED' ? 'font-bold text-emerald-600' :
+                             batch.status === 'REJECTED' ? 'font-bold text-rose-600' : 'font-bold text-amber-600';
 
       const d = batch.data || {};
       document.getElementById('editPost').value = d.post || '';
+      document.getElementById('tablePostPreview').textContent = d.post || 'No post content';
+
       document.getElementById('editQuote').value = d.quote_repost || '';
+      document.getElementById('tableQuotePreview').textContent = d.quote_repost || 'No quote content';
 
       const comments = d.comments || ['', '', ''];
       document.getElementById('editComment1').value = comments[0] || '';
@@ -402,37 +676,28 @@
 
     function updateCounts() {
       const postText = document.getElementById('editPost').value;
-      document.getElementById('postCharCount').textContent = `${postText.length} chars (~${postText.split(/\s+/).filter(Boolean).length} words)`;
-      document.getElementById('quoteCharCount').textContent = `${document.getElementById('editQuote').value.length} chars`;
-
-      [1, 2, 3].forEach(i => {
-        const len = document.getElementById(`editNote${i}`).value.length;
-        const countEl = document.getElementById(`noteCount${i}`);
-        countEl.textContent = `${len}/300 chars`;
-        countEl.className = len > 280 ? 'font-mono text-rose-400 font-bold' : 'font-mono text-gray-400';
-      });
+      document.getElementById('postCharPill').textContent = `${postText.length} chars (~${postText.split(/\s+/).filter(Boolean).length} words)`;
     }
 
-    document.querySelectorAll('textarea').forEach(el => el.addEventListener('input', updateCounts));
+    document.getElementById('editPost').addEventListener('input', updateCounts);
 
     function renderHistory(items) {
-      const tbody = document.getElementById('historyTableBody');
+      const container = document.getElementById('historyItemsContainer');
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-gray-500">No actions recorded yet.</td></tr>';
+        container.innerHTML = '<p class="text-slate-400 text-center py-4">No recent executions.</p>';
         return;
       }
-      tbody.innerHTML = items.map(item => `
-        <tr class="hover:bg-gray-800/40 transition">
-          <td class="py-3 px-4 font-mono text-blue-400">${item.action_id}</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-              item.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-400' :
-              item.status === 'REJECTED' ? 'bg-rose-500/10 text-rose-400' : 'bg-amber-500/10 text-amber-400'
-            }">${item.status}</span>
-          </td>
-          <td class="py-3 px-4 text-gray-300 max-w-xs truncate">${item.post_preview || '—'}</td>
-          <td class="py-3 px-4 text-gray-500">${item.created_iso || '—'}</td>
-        </tr>
+      container.innerHTML = items.slice(0, 5).map(item => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+          <div class="truncate max-w-[140px]">
+            <p class="font-mono text-[10px] text-blue-600 font-bold">${item.action_id}</p>
+            <p class="text-[10px] text-slate-400 truncate">${item.post_preview || 'Action batch'}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md text-[9px] font-bold ${
+            item.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600' :
+            item.status === 'REJECTED' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
+          }">${item.status}</span>
+        </div>
       `).join('');
     }
 
@@ -465,7 +730,8 @@
         });
         const resp = await res.json();
         if (resp.success) {
-          showToast('Draft changes saved successfully!');
+          showToast('Draft edits saved to Upstash Redis!');
+          refreshData();
         } else {
           showToast(resp.error || 'Failed to save', true);
         }
@@ -477,6 +743,7 @@
     async function approveBatch() {
       if (!currentBatchData) return;
       await saveDraftChanges();
+      showToast('Dispatching Playwright Runner to GitHub Actions...');
       try {
         const res = await fetch('/api/dashboard', {
           method: 'POST',
@@ -485,7 +752,7 @@
         });
         const resp = await res.json();
         if (resp.success) {
-          showToast('Approved! Playwright runner dispatched to GitHub Actions.');
+          showToast('🚀 Approved! Playwright Runner triggered on GitHub Actions.');
           refreshData();
         } else {
           showToast(resp.error || 'Approve error', true);
@@ -514,7 +781,7 @@
     }
 
     async function generateNewBatch() {
-      showToast('Generating fresh batch with Gemini AI...');
+      showToast('Gemini AI generating fresh LinkedIn batch...');
       try {
         const res = await fetch('/api/dashboard', {
           method: 'POST',
@@ -523,7 +790,7 @@
         });
         const resp = await res.json();
         if (resp.success) {
-          showToast('New batch generated successfully!');
+          showToast('✨ Fresh batch generated by Gemini 3.5!');
           refreshData();
         } else {
           showToast(resp.error || 'Generation error', true);
