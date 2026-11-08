@@ -2,10 +2,16 @@ import os
 import json
 import time
 import uuid
+import base64
 import logging
 from http.server import BaseHTTPRequestHandler
 import requests
 from upstash_redis import Redis
+
+try:
+    from nacl import encoding, public
+except ImportError:
+    public = None
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -22,6 +28,55 @@ def get_redis_client():
     if not UPSTASH_REDIS_REST_URL or not UPSTASH_REDIS_REST_TOKEN:
         raise ValueError("Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN.")
     return Redis(url=UPSTASH_REDIS_REST_URL, token=UPSTASH_REDIS_REST_TOKEN)
+
+
+def is_linkedin_connected() -> bool:
+    if not GH_PAT or not GH_REPO:
+        return False
+    try:
+        url = f"https://api.github.com/repos/{GH_REPO}/actions/secrets"
+        headers = {"Authorization": f"Bearer {GH_PAT}", "Accept": "application/vnd.github+json"}
+        r = requests.get(url, headers=headers, timeout=6)
+        if r.status_code == 200:
+            names = [s.get("name") for s in r.json().get("secrets", [])]
+            return "LINKEDIN_LI_AT_COOKIE" in names
+    except Exception as e:
+        logger.warning(f"Could not check GitHub secrets: {e}")
+    return False
+
+
+def save_github_secret(secret_name: str, secret_value: str) -> bool:
+    if not GH_PAT or not GH_REPO:
+        raise ValueError("Missing GH_PAT or GH_REPO for GitHub secret update.")
+    if not public:
+        raise RuntimeError("PyNaCl library not available for secret encryption.")
+
+    headers = {"Authorization": f"Bearer {GH_PAT}", "Accept": "application/vnd.github+json"}
+
+    # Get public key
+    pk_url = f"https://api.github.com/repos/{GH_REPO}/actions/secrets/public-key"
+    r = requests.get(pk_url, headers=headers, timeout=8)
+    if r.status_code != 200:
+        raise RuntimeError(f"Failed to fetch GitHub public key: {r.status_code} - {r.text}")
+
+    pk_data = r.json()
+    key_id = pk_data["key_id"]
+    public_key_b64 = pk_data["key"]
+
+    # Encrypt
+    pk = public.PublicKey(public_key_b64.encode("utf-8"), encoding.Base64Encoder())
+    sealed_box = public.SealedBox(pk)
+    encrypted = sealed_box.encrypt(secret_value.strip().encode("utf-8"))
+    encrypted_b64 = base64.b64encode(encrypted).decode("utf-8")
+
+    # Put secret
+    put_url = f"https://api.github.com/repos/{GH_REPO}/actions/secrets/{secret_name}"
+    put_resp = requests.put(put_url, headers=headers, json={"encrypted_value": encrypted_b64, "key_id": key_id}, timeout=8)
+
+    if put_resp.status_code not in [201, 204]:
+        raise RuntimeError(f"Failed to set GitHub secret {secret_name}: {put_resp.status_code} - {put_resp.text}")
+
+    return True
 
 
 def trigger_github_workflow(action_id: str) -> dict:
@@ -113,7 +168,6 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        """Returns dashboard state: current pending batch, recent history, and integrations status."""
         try:
             redis = get_redis_client()
             history_ids = redis.lrange("linkedin_actions_history", 0, 15) or []
@@ -135,7 +189,6 @@ class handler(BaseHTTPRequestHandler):
                     if item.get("status") in ["PENDING", "APPROVED"] and not current_batch:
                         current_batch = item
 
-            # If no pending batch found in history, find the very latest item
             if not current_batch and history_ids:
                 latest_raw = redis.get(history_ids[0])
                 if latest_raw:
@@ -150,6 +203,7 @@ class handler(BaseHTTPRequestHandler):
                     "redis": bool(UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN),
                     "slack": bool(SLACK_WEBHOOK_URL),
                     "github": bool(GH_PAT and GH_REPO),
+                    "linkedin_connected": is_linkedin_connected(),
                     "repo": GH_REPO
                 },
                 "schedule": {
@@ -174,7 +228,6 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
 
     def do_POST(self):
-        """Handles actions: save_draft, approve, reject, generate_new."""
         try:
             content_length = int(self.headers.get("Content-Length", 0))
             raw_body = self.rfile.read(content_length).decode("utf-8")
@@ -183,6 +236,30 @@ class handler(BaseHTTPRequestHandler):
             action_type = body.get("action")
             action_id = body.get("action_id")
             redis = get_redis_client()
+
+            # Handle direct LinkedIn Cookie Linking from Dashboard!
+            if action_type == "save_linkedin_cookie":
+                cookie_val = body.get("cookie_value", "").strip()
+                if not cookie_val:
+                    self.send_response(400)
+                    self._send_cors()
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "cookie_value cannot be empty"}).encode("utf-8"))
+                    return
+
+                logger.info("Dashboard requested saving LINKEDIN_LI_AT_COOKIE to GitHub Secrets...")
+                save_github_secret("LINKEDIN_LI_AT_COOKIE", cookie_val)
+
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "LinkedIn Session Cookie successfully saved & linked to GitHub Actions Secrets!"
+                }).encode("utf-8"))
+                return
 
             if action_type == "generate_new":
                 logger.info("Dashboard requested fresh Gemini content generation...")
