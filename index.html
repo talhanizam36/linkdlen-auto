@@ -617,19 +617,20 @@
                     <textarea id="editQuote" rows="2" class="glass-input w-full p-3.5 rounded-2xl text-xs text-slate-800 font-sans outline-none resize-y" placeholder="Quote commentary..."></textarea>
                   </div>
 
-                  <!-- Direct Target Post URL Option -->
-                  <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-100/80 space-y-2">
+                  <!-- Direct Target Post URL Option (Strictly Optional) -->
+                  <div class="p-3.5 rounded-2xl bg-indigo-50/40 border border-indigo-100/70 space-y-2">
                     <div class="flex items-center justify-between">
                       <label class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-bullseye text-indigo-600"></i> Direct Target Post URL (Optional)
+                        <i class="fa-solid fa-bullseye text-indigo-600"></i> Target Specific Post Link
+                        <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">100% Optional</span>
                       </label>
-                      <span class="text-[10px] text-indigo-600 font-bold bg-indigo-100/70 px-2 py-0.5 rounded-md">Precision Engagement</span>
+                      <span class="text-[10px] text-slate-400 font-normal">Leave empty for auto feed search</span>
                     </div>
                     <div class="relative">
                       <i class="fa-solid fa-link absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 text-xs"></i>
-                      <input id="targetPostUrlInput" type="url" placeholder="https://www.linkedin.com/posts/... (Overrides feed search)" class="glass-input w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-indigo-300 outline-none">
+                      <input id="targetPostUrlInput" type="url" placeholder="Optional: Paste post link (or leave completely blank for auto feed search)" class="glass-input w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none">
                     </div>
-                    <p class="text-[10px] text-slate-500">Paste any specific viral post or prospect's link — Playwright bot will navigate straight to this URL to drop your comment or quote-repost.</p>
+                    <p class="text-[10px] text-slate-400">💡 <b>Note:</b> Ye option 100% optional hai. Agar aap kisi specific post par engage karna chahte hain to link daalein, warna khali chhor dein — bot feed me automatic relevant posts search kar lega.</p>
                   </div>
 
                   <div class="space-y-2">
@@ -2382,14 +2383,6 @@
         const resp = await res.json();
         if (resp.success) {
           showToast(isDryRun ? '✅ Simulation dispatched! Verify steps safely in logs.' : '🎉 Approved! Playwright Runner triggered on GitHub Actions.');
-          refreshData();
-        } else {
-          showToast(resp.error || 'Approve error', true);
-        }
-      } catch (e) {
-        showToast('Approve error: ' + e.message, true);
-      }
-    }
           refreshData();
         } else {
           showToast(resp.error || 'Approve error', true);
