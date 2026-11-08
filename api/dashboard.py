@@ -370,7 +370,11 @@ class handler(BaseHTTPRequestHandler):
             raw_cal = redis.get("linkedin_monthly_calendar")
             monthly_calendar = json.loads(raw_cal) if raw_cal else {}
 
+            raw_crm = redis.get("linkedin_prospect_crm")
+            crm_leads = json.loads(raw_crm) if raw_crm else []
+
             data = {
+                "crm": crm_leads,
                 "status": "online",
                 "current_batch": current_batch,
                 "history": history_items,
@@ -544,6 +548,61 @@ class handler(BaseHTTPRequestHandler):
                     "success": True,
                     "message": f"Day {day_num} successfully updated in monthly calendar!",
                     "day_data": day_data
+                }).encode("utf-8"))
+                return
+
+            # Generate 3-Variation Viral Opening Hooks (Lean < 100 tokens)
+            if action_type == "generate_viral_hooks":
+                topic_query = body.get("topic", "").strip()
+                hooks_data = generate_viral_hooks(topic=topic_query)
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "hooks": hooks_data
+                }).encode("utf-8"))
+                return
+
+            # Smart Lead CRM - Save / Log contacted prospect
+            if action_type == "save_crm_prospect":
+                prospect = body.get("prospect", {})
+                raw_crm = redis.get("linkedin_prospect_crm")
+                crm_list = json.loads(raw_crm) if raw_crm else []
+                # Check duplicate by name or profile_url
+                target_url = prospect.get("profile_url", "").strip().lower()
+                target_name = prospect.get("name", "").strip().lower()
+                exists = any(
+                    (target_url and l.get("profile_url", "").strip().lower() == target_url) or
+                    (target_name and l.get("name", "").strip().lower() == target_name)
+                    for l in crm_list
+                )
+                if not exists and (target_name or target_url):
+                    crm_list.insert(0, prospect)
+                    redis.set("linkedin_prospect_crm", json.dumps(crm_list))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "Prospect logged to CRM" if not exists else "Prospect already in CRM",
+                    "crm": crm_list
+                }).encode("utf-8"))
+                return
+
+            # Smart Lead CRM - Clear or Reset list
+            if action_type == "clear_crm_prospects":
+                redis.set("linkedin_prospect_crm", json.dumps([]))
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "message": "Lead CRM history cleared",
+                    "crm": []
                 }).encode("utf-8"))
                 return
 

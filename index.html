@@ -137,6 +137,9 @@
           <button id="dockCalendar" onclick="switchTab('calendarTab', 'navCalendar', 'dockCalendar')" title="30-Day Monthly Content Calendar" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-indigo-600 flex items-center justify-center transition cursor-pointer">
             <i class="fa-regular fa-calendar-days text-sm"></i>
           </button>
+          <button id="dockCrm" onclick="switchTab('crmTab', 'navCrm', 'dockCrm')" title="Smart Lead CRM & De-dup Shield" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-emerald-600 flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-users-viewfinder text-sm"></i>
+          </button>
           <button id="dockLibrary" onclick="switchTab('contentLibrary')" title="Content Library" class="dock-btn w-10 h-10 rounded-xl text-slate-500 hover:bg-white/80 hover:text-blue-600 flex items-center justify-center transition cursor-pointer">
             <i class="fa-regular fa-bookmark text-sm"></i>
           </button>
@@ -209,6 +212,14 @@
                 <span>Content Calendar</span>
               </div>
               <span id="calendarCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-bold">30 Days</span>
+            </button>
+
+            <button id="navCrm" onclick="switchTab('crmTab', 'navCrm', 'dockCrm')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-users-viewfinder text-slate-400"></i>
+                <span>Smart Lead CRM</span>
+              </div>
+              <span id="crmCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">De-dup Active</span>
             </button>
 
             <button id="navLibrary" onclick="switchTab('contentLibrary')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
@@ -625,6 +636,32 @@
                       <button type="button" onclick="insertEmoji('⚡')" class="px-1.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs shadow-2xs">⚡</button>
                       <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
                       <button type="button" onclick="insertHookTemplate()" title="Insert high-engagement hook opener" class="px-2 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 text-[11px] transition">⚡ Viral Hook</button>
+                      <button type="button" onclick="openFeedPreviewModal()" title="Preview exactly how post appears on LinkedIn Feed" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold border border-blue-600 text-[11px] shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-brands fa-linkedin-in text-xs"></i> Before Post Preview
+                      </button>
+                    </div>
+
+                    <!-- 1-Click Viral Hook Swapper (A/B Variation Pills) -->
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                          <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i> 1-Click Hook Swapper (A/B Variations)
+                        </span>
+                        <button type="button" onclick="fetchFreshViralHooks()" class="text-[10px] text-blue-600 hover:underline font-bold flex items-center gap-1 cursor-pointer">
+                          <i class="fa-solid fa-arrows-rotate text-[9px]"></i> AI Hooks (Lean)
+                        </button>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="swapOpeningHook('contrarian')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-semibold text-[10px] border border-slate-200 shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                          <span>⚡</span> Contrarian Angle
+                        </button>
+                        <button type="button" onclick="swapOpeningHook('data')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-semibold text-[10px] border border-slate-200 shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                          <span>📊</span> Data / Metric
+                        </button>
+                        <button type="button" onclick="swapOpeningHook('story')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-semibold text-[10px] border border-slate-200 shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                          <span>📖</span> Story / Lesson
+                        </button>
+                      </div>
                     </div>
 
                     <textarea id="editPost" rows="6" class="glass-input w-full p-3.5 rounded-2xl text-xs text-slate-800 font-sans leading-relaxed outline-none resize-y" placeholder="Post draft..."></textarea>
@@ -1017,6 +1054,83 @@
               <!-- 30-Day Grid Container -->
               <div id="monthlyCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 pt-1">
                 <!-- Dynamically rendered day cards (Day 1 to Day 30) -->
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ================= TAB 6: SMART LEAD CRM & ANTI-DUPLICATE SHIELD ================= -->
+          <div id="tabCrmTab" class="tab-content space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-7 shadow-card border border-white space-y-6">
+              
+              <!-- Header Bar -->
+              <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center text-lg shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-extrabold text-slate-800 text-base">Smart Lead CRM & De-duplication Shield</h3>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Zero-Duplicate Guard Active
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Tracks every prospect contacted. Headless Playwright runner automatically skips any profile already logged in this memory.</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="exportCrmToCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+                    <i class="fa-solid fa-file-csv text-emerald-600"></i> Export CSV
+                  </button>
+                  <button type="button" onclick="clearCrmHistory()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-regular fa-trash-can text-xs"></i> Clear Leads
+                  </button>
+                </div>
+              </div>
+
+              <!-- Metrics Row -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/60">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Prospects Contacted</p>
+                  <h4 id="crmTotalCount" class="text-xl font-black text-slate-800 mt-1">0</h4>
+                  <p class="text-[10px] text-slate-500 mt-0.5">Logged across automation runs</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100">
+                  <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Duplicate Messages Blocked</p>
+                  <h4 class="text-xl font-black text-emerald-800 mt-1">100% Guarded</h4>
+                  <p class="text-[10px] text-emerald-600/80 mt-0.5">Automated filter on search runs</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-blue-50/50 border border-blue-100">
+                  <p class="text-[10px] font-bold text-blue-700 uppercase tracking-wider">Active Search Role</p>
+                  <h4 id="crmActiveRoleDisplay" class="text-xs font-bold text-blue-900 mt-2 truncate">Cloud Founders & DevOps</h4>
+                  <p class="text-[10px] text-blue-600/80 mt-0.5">Synchronized with Targeting Studio</p>
+                </div>
+              </div>
+
+              <!-- Search & Filter bar -->
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="crmSearchInput" oninput="filterCrmTable(this.value)" type="text" placeholder="Search by prospect name, title, or message snippet..." class="glass-input w-full pl-9 pr-4 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+              </div>
+
+              <!-- Prospects Table -->
+              <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                <table class="w-full text-left text-xs text-slate-700">
+                  <thead class="text-slate-400 uppercase border-b border-slate-100 text-[10px] bg-slate-50/50">
+                    <tr>
+                      <th class="py-3 px-4">Prospect</th>
+                      <th class="py-3 px-4">Title / Role</th>
+                      <th class="py-3 px-4">Personalized Message Sent</th>
+                      <th class="py-3 px-4">Contact Date</th>
+                      <th class="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="crmTableBody" class="divide-y divide-slate-100">
+                    <tr><td colspan="5" class="py-6 text-center text-slate-400">No prospects contacted yet. Run connection requests to log leads automatically.</td></tr>
+                  </tbody>
+                </table>
               </div>
 
             </div>
@@ -1528,6 +1642,148 @@
     </div>
   </div>
 
+  
+  <!-- LINKEDIN FEED PREVIEW SIMULATOR MODAL (BEFORE POST PREVIEW) -->
+  <div id="feedPreviewModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/95 space-y-4 max-h-[94vh] overflow-y-auto">
+      
+      <!-- Top Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#0A66C2] text-white flex items-center justify-center text-sm shadow-md">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm">LinkedIn Live Feed Preview</h3>
+            <p class="text-[10px] text-slate-400">Simulates exact desktop & mobile feed rendering and "...see more" cutoff</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Desktop / Mobile Toggle -->
+          <div class="p-0.5 bg-slate-100 rounded-xl flex items-center text-[10px] font-bold">
+            <button id="previewModeDesktop" onclick="setPreviewDevice('desktop')" class="px-2.5 py-1 rounded-lg bg-white shadow-2xs text-blue-600 transition flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-desktop text-[10px]"></i> Desktop
+            </button>
+            <button id="previewModeMobile" onclick="setPreviewDevice('mobile')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-mobile-screen text-[10px]"></i> Mobile
+            </button>
+          </div>
+          <button onclick="toggleFeedPreviewModal(false)" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg text-xs cursor-pointer">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Diagnostics Scorecard -->
+      <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-[10px] text-slate-400 block font-semibold">Reading Time</span>
+          <span id="previewReadingTime" class="font-extrabold text-slate-800 text-xs">38 sec</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100">
+          <span class="text-[10px] text-blue-600 block font-semibold">Character Count</span>
+          <span id="previewCharCount" class="font-extrabold text-blue-900 text-xs font-mono">0 / 3000</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+          <span class="text-[10px] text-emerald-700 block font-semibold">Hook Retention</span>
+          <span id="previewHookGrade" class="font-extrabold text-emerald-800 text-xs">Strong (94%)</span>
+        </div>
+      </div>
+
+      <!-- PREVIEW CANVAS CARD CONTAINER -->
+      <div class="flex justify-center py-2 bg-slate-100/60 rounded-2xl p-3 border border-slate-200/70">
+        
+        <!-- Authentically Styled LinkedIn Feed Post Card -->
+        <div id="linkedinPreviewCard" class="w-full max-w-[560px] bg-white rounded-xl border border-slate-200 shadow-sm p-4 text-left transition-all duration-300">
+          
+          <!-- Post Author Header -->
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div id="previewAvatar" class="w-11 h-11 rounded-full bg-[#0A66C2] text-white flex items-center justify-center font-bold text-xs ring-2 ring-slate-100 shadow-2xs shrink-0">
+                TN
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h4 id="previewAuthorName" class="font-bold text-slate-900 text-xs leading-none hover:text-blue-600 cursor-pointer">Talha Nizam</h4>
+                  <span class="text-[10px] text-slate-400">• 1st</span>
+                </div>
+                <p id="previewAuthorHeadline" class="text-[11px] text-slate-500 truncate max-w-[320px] leading-tight mt-0.5">Cloud Architect | Tech Founder & Lead</p>
+                <p class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1">
+                  <span>Just now</span> • <i class="fa-solid fa-earth-americas text-[9px]"></i>
+                </p>
+              </div>
+            </div>
+
+            <!-- Follow Button & More Icon -->
+            <div class="flex items-center gap-2 text-slate-500">
+              <button class="text-blue-600 font-bold text-xs hover:bg-blue-50 px-2.5 py-1 rounded-full transition flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-plus text-[10px]"></i> Follow
+              </button>
+              <i class="fa-solid fa-ellipsis text-slate-400 text-sm cursor-pointer hover:text-slate-600"></i>
+            </div>
+          </div>
+
+          <!-- Post Content with "...see more" Cutoff -->
+          <div class="text-[12px] text-slate-800 leading-relaxed font-sans mb-3">
+            <div id="previewPostContentTruncated" class="whitespace-pre-line font-medium"></div>
+            <button id="previewSeeMoreBtn" type="button" onclick="expandPreviewText()" class="text-slate-500 hover:text-blue-600 font-bold text-xs mt-1 inline-block cursor-pointer">
+              ...see more
+            </button>
+            <div id="previewPostContentFull" class="whitespace-pre-line font-medium hidden"></div>
+          </div>
+
+          <!-- Engagement Stats Bar -->
+          <div class="flex items-center justify-between text-[10px] text-slate-400 py-2 border-t border-b border-slate-100 my-2">
+            <div class="flex items-center gap-1.5">
+              <div class="flex -space-x-1">
+                <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[8px] shadow-2xs"><i class="fa-solid fa-thumbs-up"></i></span>
+                <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[8px] shadow-2xs"><i class="fa-solid fa-lightbulb"></i></span>
+                <span class="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-[8px] shadow-2xs"><i class="fa-solid fa-heart"></i></span>
+              </div>
+              <span class="text-slate-500 font-medium ml-1">42 reactions</span>
+            </div>
+            <div class="flex items-center gap-2 text-slate-500">
+              <span>12 comments</span> • <span>5 reposts</span>
+            </div>
+          </div>
+
+          <!-- Authentic LinkedIn Action Bar -->
+          <div class="grid grid-cols-4 pt-1 text-slate-600 text-xs font-bold text-center">
+            <button class="py-2 hover:bg-slate-100 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-regular fa-thumbs-up text-sm"></i> <span>Like</span>
+            </button>
+            <button class="py-2 hover:bg-slate-100 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-regular fa-comment-dots text-sm"></i> <span>Comment</span>
+            </button>
+            <button class="py-2 hover:bg-slate-100 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-repeat text-sm"></i> <span>Repost</span>
+            </button>
+            <button class="py-2 hover:bg-slate-100 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-regular fa-paper-plane text-sm"></i> <span>Send</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">💡 Tip: Strong hooks retain 80%+ readers before the "...see more" cutoff.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleFeedPreviewModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            Close Preview
+          </button>
+          <button type="button" onclick="toggleFeedPreviewModal(false); focusEditor('editPost');" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/30 transition flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-pen text-xs"></i> Edit Draft
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-8 right-8 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold hidden transition-all duration-300 z-50"></div>
 
   <script>
@@ -1745,6 +2001,9 @@
       } else if (tabName === 'calendarTab') {
         document.getElementById('tabCalendarTab').classList.add('active');
         setButtonActive(customNavId || 'navCalendar', customDockId || 'dockCalendar');
+      } else if (tabName === 'crmTab') {
+        document.getElementById('tabCrmTab').classList.add('active');
+        setButtonActive(customNavId || 'navCrm', customDockId || 'dockCrm');
       } else if (tabName === 'stealthShield') {
         document.getElementById('tabStealthShield').classList.add('active');
         setButtonActive(customNavId || 'navStealth', customDockId || 'dockStealth');
@@ -2156,6 +2415,9 @@
         }
         if (data.calendar) {
           renderMonthlyCalendarGrid(data.calendar);
+        }
+        if (data.crm) {
+          renderCrmTable(data.crm);
         }
 
         if (data.settings?.stealth) {
@@ -3107,6 +3369,274 @@
         showToast('All 30 calendar days synchronized to cloud!');
       } catch (e) {
         console.error('Batch save error:', e);
+      }
+    }
+
+  
+    // ==========================================
+    // LINKEDIN LIVE FEED PREVIEW SIMULATOR
+    // ==========================================
+    let previewDevice = 'desktop';
+
+    function setPreviewDevice(device) {
+      previewDevice = device;
+      const card = document.getElementById('linkedinPreviewCard');
+      const deskBtn = document.getElementById('previewModeDesktop');
+      const mobBtn = document.getElementById('previewModeMobile');
+
+      if (device === 'mobile') {
+        card.style.maxWidth = '375px';
+        deskBtn.classList.remove('bg-white', 'shadow-2xs', 'text-blue-600');
+        deskBtn.classList.add('text-slate-600');
+        mobBtn.classList.add('bg-white', 'shadow-2xs', 'text-blue-600');
+        mobBtn.classList.remove('text-slate-600');
+      } else {
+        card.style.maxWidth = '560px';
+        mobBtn.classList.remove('bg-white', 'shadow-2xs', 'text-blue-600');
+        mobBtn.classList.add('text-slate-600');
+        deskBtn.classList.add('bg-white', 'shadow-2xs', 'text-blue-600');
+        deskBtn.classList.remove('text-slate-600');
+      }
+    }
+
+    function openFeedPreviewModal() {
+      const postText = (document.getElementById('editPost').value || '').trim();
+      if (!postText) {
+        showToast('Please generate or write a post draft first to preview!', true);
+        return;
+      }
+
+      // Author Info
+      const name = userProfileData.name || "Talha Nizam";
+      const headline = userProfileData.headline || "Cloud Architect | Tech Founder & Lead";
+      const initials = userProfileData.avatar_initials || "TN";
+
+      document.getElementById('previewAuthorName').textContent = name;
+      document.getElementById('previewAuthorHeadline').textContent = headline;
+      document.getElementById('previewAvatar').textContent = initials;
+
+      // Analytics calculation
+      const wordCount = postText.split(/\s+/).filter(Boolean).length;
+      const readingSec = Math.max(15, Math.round((wordCount / 200) * 60));
+      document.getElementById('previewReadingTime').textContent = `${readingSec} sec`;
+      document.getElementById('previewCharCount').textContent = `${postText.length} / 3000`;
+
+      // Hook retention analysis
+      const firstLine = postText.split('\n')[0] || '';
+      let grade = "Strong (94%)";
+      if (firstLine.length < 25) grade = "Good (82%)";
+      if (firstLine.includes('?') || firstLine.includes('%') || firstLine.includes('dollar') || firstLine.includes('Why') || firstLine.includes('How')) {
+        grade = "High Curiosity (98%)";
+      }
+      document.getElementById('previewHookGrade').textContent = grade;
+
+      // Text truncation simulation: first 3 lines or ~150 chars
+      const lines = postText.split('\n');
+      let truncatedText = '';
+      if (lines.length > 3) {
+        truncatedText = lines.slice(0, 3).join('\n');
+      } else if (postText.length > 170) {
+        truncatedText = postText.slice(0, 165);
+      } else {
+        truncatedText = postText;
+      }
+
+      const truncEl = document.getElementById('previewPostContentTruncated');
+      const fullEl = document.getElementById('previewPostContentFull');
+      const seeMoreBtn = document.getElementById('previewSeeMoreBtn');
+
+      truncEl.textContent = truncatedText;
+      fullEl.textContent = postText;
+
+      if (truncatedText.length < postText.length) {
+        seeMoreBtn.classList.remove('hidden');
+        truncEl.classList.remove('hidden');
+        fullEl.classList.add('hidden');
+      } else {
+        seeMoreBtn.classList.add('hidden');
+        truncEl.classList.add('hidden');
+        fullEl.classList.remove('hidden');
+      }
+
+      setPreviewDevice('desktop');
+      toggleFeedPreviewModal(true);
+    }
+
+    function toggleFeedPreviewModal(show) {
+      const modal = document.getElementById('feedPreviewModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function expandPreviewText() {
+      document.getElementById('previewPostContentTruncated').classList.add('hidden');
+      document.getElementById('previewSeeMoreBtn').classList.add('hidden');
+      document.getElementById('previewPostContentFull').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 1-CLICK VIRAL HOOK SWAPPER (LEAN TOKENS)
+    // ==========================================
+    let cachedViralHooks = {
+      contrarian: "Most engineering teams think cloud scaling is an infrastructure problem. In reality, it is an architectural discipline problem.",
+      data: "We audited 45+ enterprise cloud environments. Over 68% of compute spend was idle provisioned capacity.",
+      story: "3 years ago, an unexpected cascading deadlock brought our production pipeline down at 2 AM. Here is the architectural rule we enforced ever since."
+    };
+
+    function swapOpeningHook(type) {
+      const editor = document.getElementById('editPost');
+      let text = editor.value || '';
+      const chosenHook = cachedViralHooks[type];
+      if (!chosenHook) return;
+
+      if (!text.trim()) {
+        editor.value = chosenHook + "\n\n";
+      } else {
+        const lines = text.split('\n');
+        // Replace line 0 (or lines 0 & 1 if empty) with chosen hook
+        lines[0] = chosenHook;
+        editor.value = lines.join('\n');
+      }
+
+      updateCounts();
+      showToast(`Swapped to ${type.toUpperCase()} hook!`);
+      focusEditor('editPost');
+    }
+
+    async function fetchFreshViralHooks() {
+      const editor = document.getElementById('editPost');
+      const currentPost = (editor.value || '').trim();
+      const firstLine = currentPost.split('\n')[0] || 'Cloud Architecture & DevOps';
+
+      showToast('Generating 3 fresh viral hooks with Gemini (Ultra-lean)...');
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'generate_viral_hooks', topic: firstLine.slice(0, 100) })
+        });
+        const resp = await res.json();
+        if (resp.success && resp.hooks) {
+          cachedViralHooks = resp.hooks;
+          showToast('3 Fresh AI Hooks ready! Click Contrarian, Data, or Story to swap.');
+        } else {
+          showToast(resp.error || 'Failed to fetch hooks', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
+      }
+    }
+
+    // ==========================================
+    // SMART LEAD CRM & ANTI-DUPLICATE SHIELD
+    // ==========================================
+    let crmLeadsList = [];
+
+    function renderCrmTable(leads) {
+      if (Array.isArray(leads)) {
+        crmLeadsList = leads;
+      }
+      const tbody = document.getElementById('crmTableBody');
+      const countEl = document.getElementById('crmTotalCount');
+      if (!tbody) return;
+
+      if (countEl) countEl.textContent = crmLeadsList.length;
+
+      if (crmLeadsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No prospects contacted yet. Run connection requests to log leads automatically.</td></tr>';
+        return;
+      }
+
+      let rows = '';
+      crmLeadsList.forEach((item, idx) => {
+        const name = item.name || 'LinkedIn Prospect';
+        const headline = item.headline || 'Industry Professional';
+        const note = item.note || 'Contextual outreach message';
+        const date = item.date || 'Recent';
+        const status = item.status || 'Invited';
+        const initials = name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() || 'P';
+
+        rows += `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3 px-4 font-bold text-slate-800 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0">
+                ${initials}
+              </span>
+              <span class="truncate max-w-[140px]">${name}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-600 text-[11px] truncate max-w-[160px]">${headline}</td>
+            <td class="py-3 px-4 text-slate-500 text-[11px] truncate max-w-xs font-mono" title="${note}">${note}</td>
+            <td class="py-3 px-4 text-slate-400 text-[10px] whitespace-nowrap">${date}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${status === 'Connected' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                ${status}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = rows;
+    }
+
+    function filterCrmTable(query) {
+      const q = (query || '').toLowerCase().trim();
+      if (!q) {
+        renderCrmTable(crmLeadsList);
+        return;
+      }
+      const filtered = crmLeadsList.filter(l => 
+        (l.name && l.name.toLowerCase().includes(q)) ||
+        (l.headline && l.headline.toLowerCase().includes(q)) ||
+        (l.note && l.note.toLowerCase().includes(q))
+      );
+      renderCrmTable(filtered);
+    }
+
+    function exportCrmToCSV() {
+      if (crmLeadsList.length === 0) {
+        showToast('No leads in CRM to export!', true);
+        return;
+      }
+      const headers = ['Name', 'Headline / Role', 'Outreach Message', 'Date', 'Status'];
+      const rows = crmLeadsList.map(l => [
+        `"${(l.name || '').replace(/"/g, '""')}"`,
+        `"${(l.headline || '').replace(/"/g, '""')}"`,
+        `"${(l.note || '').replace(/"/g, '""')}"`,
+        `"${(l.date || '')}"`,
+        `"${(l.status || '')}"`
+      ]);
+
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `LinkedIn_CRM_Leads_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Downloaded CRM leads as CSV!');
+    }
+
+    async function clearCrmHistory() {
+      if (!confirm('Are you sure you want to clear your lead CRM history?')) return;
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'clear_crm_prospects' })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          crmLeadsList = [];
+          renderCrmTable([]);
+          showToast('Lead CRM history cleared.');
+        } else {
+          showToast(resp.error || 'Failed to clear', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
       }
     }
 

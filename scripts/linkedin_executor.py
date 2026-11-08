@@ -395,7 +395,7 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
 
 
 # ACTION 4: Contextual Personalized Connection Requests
-def execute_connection_requests(page: Page, connect_notes: List[str], logs: List[str], search_query: str = "cloud architect OR tech founder OR engineering manager", cooldown_sec: int = 400, dry_run: bool = False, max_connects: int = 3):
+def execute_connection_requests(page: Page, connect_notes: List[str], logs: List[str], search_query: str = "cloud architect OR tech founder OR engineering manager", cooldown_sec: int = 400, dry_run: bool = False, max_connects: int = 3, redis: Optional[Redis] = None):
     logger.info(f"--- [Action 4/4] Sending Personalized Connection Requests (Target: {search_query}, Max: {max_connects}) ---")
     logs.append(f"Action 4 (Connects): Initiated with query '{search_query}' (Cap: {max_connects})")
 
@@ -423,6 +423,19 @@ def execute_connection_requests(page: Page, connect_notes: List[str], logs: List
                     lead_title = lines[1]
             except Exception:
                 pass
+
+        # Anti-Duplicate De-duplication CRM check
+        if redis and lead_name:
+            try:
+                raw_crm = redis.get("linkedin_prospect_crm")
+                crm_list = json.loads(raw_crm) if raw_crm else []
+                existing_names = {l.get("name", "").strip().lower() for l in crm_list if l.get("name")}
+                if lead_name.strip().lower() in existing_names:
+                    logger.info(f"Prospect '{lead_name}' already contacted in CRM; skipping to prevent duplicate outreach.")
+                    logs.append(f"Action 4 (Connect #{idx + 1}): Skipped duplicate '{lead_name}'")
+                    continue
+            except Exception as e:
+                logger.warning(f"CRM duplicate check warning: {e}")
 
         # Generate on-the-fly personalized invite note referencing their real name & title
         actual_note = generate_contextual_note(lead_name, lead_title, fallback_note)
@@ -468,6 +481,22 @@ def execute_connection_requests(page: Page, connect_notes: List[str], logs: List
                     send_btn.click()
                     human_sleep(3, 5, "send invitation")
                     logs.append(f"Action 4 (Connect #{idx + 1}): Sent to {lead_name}")
+
+                    # Record in CRM
+                    if redis and lead_name:
+                        try:
+                            raw_crm = redis.get("linkedin_prospect_crm")
+                            crm_list = json.loads(raw_crm) if raw_crm else []
+                            crm_list.insert(0, {
+                                "name": lead_name,
+                                "headline": lead_title or search_query,
+                                "note": actual_note,
+                                "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+                                "status": "Invited"
+                            })
+                            redis.set("linkedin_prospect_crm", json.dumps(crm_list[:200]))
+                        except Exception as e:
+                            logger.warning(f"CRM record error: {e}")
                     logger.info(f"✅ Connection invite #{idx + 1} sent to {lead_name}!")
 
         except Exception as conn_err:
@@ -628,7 +657,7 @@ def run():
                 execution_logs.append("Action 3 (Comments): Skipped by user toggle")
 
             if connects and enabled_actions.get("connects", True):
-                execute_connection_requests(page, connects, execution_logs, search_query=search_query, cooldown_sec=cooldown_sec, dry_run=is_dry_run, max_connects=max_connects)
+                execute_connection_requests(page, connects, execution_logs, search_query=search_query, cooldown_sec=cooldown_sec, dry_run=is_dry_run, max_connects=max_connects, redis=redis)
             else:
                 logger.info("Connect notes skipped (disabled by user or empty).")
                 execution_logs.append("Action 4 (Connects): Skipped by user toggle")
