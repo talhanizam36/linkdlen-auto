@@ -10,7 +10,6 @@ from upstash_redis import Redis
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-# Initialize Gemini Client
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 UPSTASH_REDIS_REST_URL = os.environ.get("UPSTASH_REDIS_REST_URL")
 UPSTASH_REDIS_REST_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN")
@@ -29,7 +28,6 @@ def generate_linkedin_content():
     if not GEMINI_API_KEY:
         raise ValueError("Missing GEMINI_API_KEY environment variable.")
 
-    # Try modern google-genai first, fall back to google-generativeai
     prompt = """You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
 Generate a comprehensive daily LinkedIn automation batch consisting of 4 distinct actions:
 
@@ -48,39 +46,35 @@ The JSON must adhere to this exact structure:
 }
 """
 
-    raw_text = ""
-    # List of models in order of priority (gemini-flash-latest confirmed active on this key)
-    models_to_try = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-1.5-pro"]
-    
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
+    raw_text = None
+    last_error = None
+
     for model_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json"
+            }
+        }
         try:
-            from google import genai
-            client = genai.Client(api_key=GEMINI_API_KEY)
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-            )
-            raw_text = response.text
-            if raw_text:
-                logger.info(f"Successfully generated content using model: {model_name}")
+            logger.info(f"Generating content using Gemini model: {model_name}...")
+            resp = requests.post(url, json=payload, timeout=30)
+            if resp.status_code == 200:
+                result_json = resp.json()
+                raw_text = result_json["candidates"][0]["content"]["parts"][0]["text"]
+                logger.info(f"Successfully received response from {model_name}.")
                 break
-        except Exception as e:
-            logger.info(f"Failed with google.genai {model_name} ({e}), trying legacy SDK fallback...")
-            try:
-                import google.generativeai as legacy_genai
-                legacy_genai.configure(api_key=GEMINI_API_KEY)
-                model = legacy_genai.GenerativeModel(model_name)
-                response = model.generate_content(prompt)
-                raw_text = response.text
-                if raw_text:
-                    logger.info(f"Successfully generated content with legacy SDK: {model_name}")
-                    break
-            except Exception as legacy_err:
-                logger.warning(f"Model {model_name} failed on legacy SDK: {legacy_err}")
-                continue
+            else:
+                logger.warning(f"Model {model_name} returned HTTP {resp.status_code}: {resp.text}")
+                last_error = f"HTTP {resp.status_code}: {resp.text}"
+        except Exception as ex:
+            logger.warning(f"Model {model_name} failed with error: {ex}")
+            last_error = str(ex)
 
     if not raw_text:
-        raise RuntimeError("Failed to generate content from any Gemini model.")
+        raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
 
     # Clean markdown fences if any were included
     clean_text = raw_text.strip()
@@ -115,7 +109,6 @@ def build_slack_block_kit(action_id: str, content_data: dict) -> dict:
         post_preview = post_preview[:497] + "..."
 
     quote_preview = content_data["quote_repost"]
-
     comments_formatted = "\n".join([f"• *#{i+1}:* {c}" for i, c in enumerate(content_data["comments"][:3])])
     connects_formatted = "\n".join([f"• *#{i+1}:* _{n}_ ({len(n)} chars)" for i, n in enumerate(content_data["connects"][:3])])
 
@@ -202,20 +195,16 @@ def build_slack_block_kit(action_id: str, content_data: dict) -> dict:
 
 
 def handle_cron_execution(headers: dict) -> tuple[int, dict]:
-    """Core logic to generate content, store in Upstash Redis, and send Slack notification."""
     # Optional Vercel Cron Secret validation
     if CRON_SECRET:
         auth_header = headers.get("Authorization") or headers.get("authorization", "")
-        expected_auth = f"Bearer {CRON_SECRET}"
-        if auth_header != expected_auth:
+        if auth_header != f"Bearer {CRON_SECRET}":
             logger.warning("Unauthorized cron invocation attempt.")
             return 401, {"error": "Unauthorized: invalid or missing CRON_SECRET"}
 
-    # Step 1: Generate AI Content
     logger.info("Generating daily LinkedIn automation content via Gemini...")
     content_data = generate_linkedin_content()
 
-    # Step 2: Save to Upstash Redis
     action_id = f"action_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     record = {
         "action_id": action_id,
@@ -235,7 +224,6 @@ def handle_cron_execution(headers: dict) -> tuple[int, dict]:
 
     logger.info(f"Stored action {action_id} in Upstash Redis with status PENDING.")
 
-    # Step 3: Send Slack Interactive Message
     if not SLACK_WEBHOOK_URL:
         raise ValueError("Missing SLACK_WEBHOOK_URL environment variable.")
 
@@ -268,5 +256,4 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
 
     def do_POST(self):
-        # Support POST for manual testing
         self.do_GET()
