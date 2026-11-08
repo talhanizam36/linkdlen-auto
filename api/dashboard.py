@@ -286,6 +286,70 @@ Return ONLY a valid JSON object with a single key "days" containing the array of
     return cal_dict
 
 
+def generate_viral_hooks(topic: str = "") -> dict:
+    if not GEMINI_API_KEY:
+        return {
+            "contrarian": f"Most engineering teams think '{topic or 'tech scaling'}' is an infrastructure problem. In reality, it is an architectural discipline problem.",
+            "data": f"We audited over 40 cloud architectures this quarter. 68% of compute spend was idle provisioned capacity.",
+            "story": f"3 years ago, a silent deadlock brought our core pipeline to a complete halt at 2 AM. Here is what it taught me about decoupling."
+        }
+
+    prompt = f"""Generate 3 distinct, high-converting LinkedIn post opening hooks for the topic: '{topic or "Cloud Architecture & Tech Leadership"}'.
+Requirements:
+1. 'contrarian': A bold pattern-interrupt hook that challenges common consensus. (1-2 punchy lines)
+2. 'data': A data/metrics-driven hook quoting a surprising percentage or cost metric. (1-2 punchy lines)
+3. 'story': A narrative story or personal engineering lesson hook. (1-2 punchy lines)
+
+Output strictly a JSON object:
+{{
+  "contrarian": "...",
+  "data": "...",
+  "story": "..."
+}}
+"""
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
+    raw_text = None
+    last_error = None
+
+    for model_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 300}
+        }
+        try:
+            resp = requests.post(url, json=payload, timeout=15)
+            if resp.status_code == 200:
+                raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                break
+            else:
+                last_error = f"HTTP {resp.status_code}: {resp.text}"
+        except Exception as ex:
+            last_error = str(ex)
+
+    fallback = {
+        "contrarian": f"Most engineering teams think '{topic or 'tech scaling'}' is an infrastructure problem. In reality, it is an architectural discipline problem.",
+        "data": f"We audited over 40 cloud architectures this quarter. 68% of compute spend was idle provisioned capacity.",
+        "story": f"3 years ago, a silent deadlock brought our core pipeline to a complete halt at 2 AM. Here is what it taught me about decoupling."
+    }
+
+    if not raw_text:
+        return fallback
+
+    clean = raw_text.strip()
+    if clean.startswith("```"):
+        lines = clean.splitlines()
+        if lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].startswith("```"):
+            lines = lines[:-1]
+        clean = "\n".join(lines).strip()
+    try:
+        return json.loads(clean)
+    except Exception:
+        return fallback
+
+
 class handler(BaseHTTPRequestHandler):
     def _send_cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
