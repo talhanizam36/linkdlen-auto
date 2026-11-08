@@ -161,7 +161,7 @@ def verify_authentication(page: Page):
 
 
 # ACTION 1: Post Generation
-def execute_post_creation(page: Page, post_content: str, logs: List[str]):
+def execute_post_creation(page: Page, post_content: str, logs: List[str], dry_run: bool = False):
     logger.info("--- [Action 1/4] Publishing Daily Thought Leadership Post ---")
     logs.append("Action 1 (Post): Initiated")
 
@@ -197,7 +197,7 @@ def execute_post_creation(page: Page, post_content: str, logs: List[str]):
     post_btn_selector = "button.share-actions__primary-action, button:has-text('Post')"
     page.wait_for_selector(post_btn_selector, timeout=8000)
 
-    if DRY_RUN:
+    if dry_run:
         logger.info("[DRY RUN] Simulating post submission. Text was filled successfully. Canceling modal...")
         close_btn = page.locator("button[aria-label='Dismiss'], button[aria-label='Close']").first
         if close_btn.is_visible():
@@ -214,28 +214,34 @@ def execute_post_creation(page: Page, post_content: str, logs: List[str]):
         logs.append("Action 1 (Post): Published successfully")
         logger.info("✅ Daily Post successfully published to LinkedIn!")
 
-    human_sleep(300, 900, "post-to-repost interval")
+    human_sleep(180, 400, "post-to-repost interval")
 
 
 # ACTION 2: Quote-Repost High-Value Content
-def execute_quote_repost(page: Page, commentary: str, logs: List[str]):
+def execute_quote_repost(page: Page, commentary: str, logs: List[str], target_post_url: str = "", dry_run: bool = False):
     logger.info("--- [Action 2/4] Quote-Reposting High-Value Content ---")
-    logs.append("Action 2 (Quote Repost): Initiated")
+    logs.append(f"Action 2 (Quote Repost): Initiated{' (Target URL: ' + target_post_url + ')' if target_post_url else ''}")
 
-    page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded")
-    human_sleep(4, 7, "feed scrolling")
-
-    page.evaluate("window.scrollBy(0, 700)")
-    human_sleep(2, 4, "feed scrolled")
+    if target_post_url and "linkedin.com" in target_post_url:
+        logger.info(f"Navigating directly to targeted quote post: {target_post_url}")
+        page.goto(target_post_url, wait_until="domcontentloaded")
+        human_sleep(4, 6, "target post loaded")
+    else:
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded")
+        human_sleep(4, 7, "feed scrolling")
+        page.evaluate("window.scrollBy(0, 700)")
+        human_sleep(2, 4, "feed scrolled")
 
     repost_btn = page.locator("button[aria-label*='Repost'], button:has-text('Repost')").first
     if not repost_btn.is_visible():
-        page.evaluate("window.scrollBy(0, 1000)")
+        page.evaluate("window.scrollBy(0, 800)")
         human_sleep(2, 4)
         repost_btn = page.locator("button[aria-label*='Repost'], button:has-text('Repost')").first
 
     if not repost_btn.is_visible():
-        raise RuntimeError("Could not find any suitable post on the feed to quote-repost.")
+        logger.warning("Could not find Repost button on target. Skipping quote-repost gracefully.")
+        logs.append("Action 2 (Quote Repost): Skipped - Repost button not available on target post")
+        return
 
     logger.info("Clicking Repost button...")
     repost_btn.click()
@@ -255,7 +261,7 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str]):
     human_sleep(2, 4, "quote commentary typed")
 
     post_btn_selector = "button.share-actions__primary-action, button:has-text('Post')"
-    if DRY_RUN:
+    if dry_run:
         logger.info("[DRY RUN] Simulating Quote Repost submission. Dismissing dialog...")
         dismiss = page.locator("button[aria-label='Dismiss'], button[aria-label='Close']").first
         if dismiss.is_visible():
@@ -272,26 +278,70 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str]):
         logs.append("Action 2 (Quote Repost): Published successfully")
         logger.info("✅ High-value content successfully quote-reposted!")
 
-    human_sleep(300, 900, "repost-to-comments interval")
+    human_sleep(180, 450, "repost-to-comments interval")
 
 
 # ACTION 3: Context-Aware Auto-Commenting on Target Posts
-def execute_comments(page: Page, comments: List[str], logs: List[str], comment_strategy: str = "dynamic", cooldown_sec: int = 400):
-    logger.info(f"--- [Action 3/4] Auto-Commenting on Feed Posts (Strategy: {comment_strategy}) ---")
+def execute_comments(page: Page, comments: List[str], logs: List[str], comment_strategy: str = "dynamic", cooldown_sec: int = 400, target_post_url: str = "", dry_run: bool = False, max_comments: int = 3):
+    logger.info(f"--- [Action 3/4] Auto-Commenting on Target Posts (Strategy: {comment_strategy}, Max: {max_comments}) ---")
     logs.append(f"Action 3 (Comments): Initiated (Strategy: {comment_strategy})")
 
+    # If user provided a specific post URL, prioritize direct engagement on that URL!
+    if target_post_url and "linkedin.com" in target_post_url:
+        logger.info(f"Directing Comment to targeted post URL: {target_post_url}")
+        page.goto(target_post_url, wait_until="domcontentloaded")
+        human_sleep(4, 6, "targeted post loaded")
+
+        post_text = ""
+        try:
+            author_card = page.locator("div.feed-shared-update-v2, main, div.update-components-text").first
+            if author_card.is_visible():
+                post_text = author_card.inner_text()
+        except Exception:
+            pass
+
+        comment_text = generate_contextual_comment(post_text, comments[0]) if comment_strategy == "dynamic" else comments[0]
+
+        try:
+            comment_btn = page.locator("button[aria-label*='Comment'], button:has-text('Comment')").first
+            if comment_btn.is_visible():
+                comment_btn.click()
+                human_sleep(2, 3)
+
+            comment_input = page.locator("div.comments-comment-box__editor div[role='textbox'], div[role='textbox'][aria-label*='comment'], div.ql-editor[data-placeholder*='comment']").first
+            comment_input.wait_for(state="visible", timeout=8000)
+
+            logger.info(f"Typing direct comment: '{comment_text[:45]}...'")
+            type_humanlike(page, "div.comments-comment-box__editor div[role='textbox']", comment_text, delay_range=(15, 30))
+            human_sleep(1.5, 3)
+
+            submit_btn = page.locator("button.comments-comment-box__submit-button, button:has-text('Comment')").filter(has_text="Comment").first
+            if dry_run:
+                logger.info("[DRY RUN] Direct comment simulated on target URL.")
+                comment_input.fill("")
+                logs.append(f"Action 3 (Comment): DRY RUN simulated on targeted post")
+            else:
+                if submit_btn.is_visible() and submit_btn.is_enabled():
+                    submit_btn.click()
+                    human_sleep(3, 5)
+                    logs.append("Action 3 (Comment): Direct comment successfully published on target post URL")
+                    logger.info("✅ Direct comment posted to target URL!")
+        except Exception as e:
+            logger.error(f"Failed direct comment: {e}")
+            logs.append(f"Action 3 (Comment): Direct comment failed - {e}")
+        return
+
+    # Fallback: Feed scrolling comments
     page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded")
     human_sleep(4, 6, "feed ready for comments")
 
-    for idx, fallback_comment in enumerate(comments[:3]):
+    for idx, fallback_comment in enumerate(comments[:max_comments]):
         logger.info(f"Targeting post for Comment #{idx + 1}...")
         scroll_amount = 800 * (idx + 1)
         page.evaluate(f"window.scrollBy(0, {scroll_amount})")
         human_sleep(2, 4, f"scroll post #{idx + 1}")
 
-        # Choose between dynamic real-time AI reaction vs strict pre-approved draft
         if comment_strategy == "dynamic":
-            # Extract real live post text to make the comment 100% relevant
             post_elements = page.locator("div.feed-shared-update-v2, div[data-urn*='activity']")
             real_post_text = ""
             if post_elements.count() > idx:
@@ -321,7 +371,7 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
 
             submit_btn = page.locator("button.comments-comment-box__submit-button, button:has-text('Comment')").filter(has_text="Comment").first
 
-            if DRY_RUN:
+            if dry_run:
                 logger.info(f"[DRY RUN] Comment #{idx + 1} simulated. Clearing text...")
                 comment_input.fill("")
                 logs.append(f"Action 3 (Comment #{idx + 1}): DRY RUN simulated")
@@ -336,7 +386,7 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
             logger.error(f"Failed to post comment #{idx + 1}: {comment_err}")
             logs.append(f"Action 3 (Comment #{idx + 1}): Failed - {comment_err}")
 
-        if idx < 2:
+        if idx < (max_comments - 1):
             pause_time = min(cooldown_sec, 600)
             human_sleep(pause_time * 0.8, pause_time * 1.2, f"inter-comment interval #{idx + 1}")
 
@@ -345,16 +395,16 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
 
 
 # ACTION 4: Contextual Personalized Connection Requests
-def execute_connection_requests(page: Page, connect_notes: List[str], logs: List[str], search_query: str = "cloud architect OR tech founder OR engineering manager", cooldown_sec: int = 400):
-    logger.info(f"--- [Action 4/4] Sending Personalized Connection Requests (Target: {search_query}) ---")
-    logs.append(f"Action 4 (Connects): Initiated with query '{search_query}'")
+def execute_connection_requests(page: Page, connect_notes: List[str], logs: List[str], search_query: str = "cloud architect OR tech founder OR engineering manager", cooldown_sec: int = 400, dry_run: bool = False, max_connects: int = 3):
+    logger.info(f"--- [Action 4/4] Sending Personalized Connection Requests (Target: {search_query}, Max: {max_connects}) ---")
+    logs.append(f"Action 4 (Connects): Initiated with query '{search_query}' (Cap: {max_connects})")
 
     search_url = f"https://www.linkedin.com/search/results/people/?keywords={requests.utils.quote(search_query)}&origin=GLOBAL_SEARCH_HEADER"
     logger.info(f"Navigating to targeted people search: {search_url}")
     page.goto(search_url, wait_until="domcontentloaded")
     human_sleep(4, 7, "search results loaded")
 
-    for idx, fallback_note in enumerate(connect_notes[:3]):
+    for idx, fallback_note in enumerate(connect_notes[:max_connects]):
         logger.info(f"Finding prospect #{idx + 1} for connection request...")
         page.evaluate(f"window.scrollBy(0, {400 * (idx + 1)})")
         human_sleep(2, 3)
@@ -407,7 +457,7 @@ def execute_connection_requests(page: Page, connect_notes: List[str], logs: List
 
             send_btn = page.locator("button:has-text('Send'), button[aria-label='Send invitation'], button[aria-label='Send now']").first
 
-            if DRY_RUN:
+            if dry_run:
                 logger.info(f"[DRY RUN] Connection invite #{idx + 1} note simulated. Dismissing modal...")
                 close_btn = page.locator("button[aria-label='Dismiss'], button[aria-label='Close']").first
                 if close_btn.is_visible():
@@ -424,8 +474,8 @@ def execute_connection_requests(page: Page, connect_notes: List[str], logs: List
             logger.error(f"Failed to send connection invite #{idx + 1}: {conn_err}")
             logs.append(f"Action 4 (Connect #{idx + 1}): Failed - {conn_err}")
 
-        if idx < 2:
-            human_sleep(300, 600, f"inter-connect interval #{idx + 1}")
+        if idx < (max_connects - 1):
+            human_sleep(cooldown_sec * 0.7, cooldown_sec * 1.2, f"inter-connect interval #{idx + 1}")
 
 
 def run():
@@ -498,6 +548,21 @@ def run():
         cooldown_mins = int(stealth_settings.get("cooldown_mins", 10))
         cooldown_sec = cooldown_mins * 60
         comment_strategy = stealth_settings.get("comment_strategy", "dynamic")
+        safety_tier = stealth_settings.get("safety_tier", "growth")
+
+        # Configure dynamic safety caps based on chosen safety tier
+        if safety_tier == "warmup":
+            max_comments = 1
+            max_connects = 3
+            cooldown_sec = max(cooldown_sec, 600)  # at least 10m pause
+        elif safety_tier == "power":
+            max_comments = 3
+            max_connects = 8
+            cooldown_sec = max(cooldown_sec, 180)  # at least 3m pause
+        else:  # growth tier
+            max_comments = 3
+            max_connects = 5
+            cooldown_sec = max(cooldown_sec, 300)  # at least 5m pause
 
         raw_persona = redis.get("linkedin_selected_persona")
         selected_persona = raw_persona.decode("utf-8") if isinstance(raw_persona, bytes) else (raw_persona or "Cloud Founders")
@@ -518,9 +583,15 @@ def run():
         else:
             search_query = persona_map.get(selected_persona, "cloud architect OR tech founder OR engineering manager")
 
+        # Execution flags & Target Post URL
+        is_dry_run = DRY_RUN or bool(action_record.get("dry_run", False))
+        target_post_url = action_record.get("target_post_url", "").strip()
+
         enabled_actions = action_record.get("enabled_actions", {"post": True, "quote_repost": True, "comments": True, "connects": True})
         logger.info(f"Targeting Persona: {selected_persona} (Query: '{search_query}')")
-        logger.info(f"Comment Strategy: {comment_strategy} | Cooldown: {cooldown_mins}m")
+        logger.info(f"Safety Tier: {safety_tier.upper()} | Cooldown: {cooldown_sec // 60}m | Mode: {'DRY RUN SIMULATION' if is_dry_run else 'LIVE'}")
+        if target_post_url:
+            logger.info(f"Direct Target Post URL provided: {target_post_url}")
         logger.info(f"Enabled Actions Map: {enabled_actions}")
 
         page = context.new_page()
@@ -529,25 +600,25 @@ def run():
             verify_authentication(page)
 
             if post_text and enabled_actions.get("post", True):
-                execute_post_creation(page, post_text, execution_logs)
+                execute_post_creation(page, post_text, execution_logs, dry_run=is_dry_run)
             else:
                 logger.info("Post creation skipped (disabled by user or empty).")
                 execution_logs.append("Action 1 (Post): Skipped by user toggle")
 
             if quote_text and enabled_actions.get("quote_repost", True):
-                execute_quote_repost(page, quote_text, execution_logs)
+                execute_quote_repost(page, quote_text, execution_logs, target_post_url=target_post_url, dry_run=is_dry_run)
             else:
                 logger.info("Quote-repost skipped (disabled by user or empty).")
                 execution_logs.append("Action 2 (Quote Repost): Skipped by user toggle")
 
             if comments and enabled_actions.get("comments", True):
-                execute_comments(page, comments, execution_logs, comment_strategy=comment_strategy, cooldown_sec=cooldown_sec)
+                execute_comments(page, comments, execution_logs, comment_strategy=comment_strategy, cooldown_sec=cooldown_sec, target_post_url=target_post_url, dry_run=is_dry_run, max_comments=max_comments)
             else:
                 logger.info("Comments skipped (disabled by user or empty).")
                 execution_logs.append("Action 3 (Comments): Skipped by user toggle")
 
             if connects and enabled_actions.get("connects", True):
-                execute_connection_requests(page, connects, execution_logs, search_query=search_query, cooldown_sec=cooldown_sec)
+                execute_connection_requests(page, connects, execution_logs, search_query=search_query, cooldown_sec=cooldown_sec, dry_run=is_dry_run, max_connects=max_connects)
             else:
                 logger.info("Connect notes skipped (disabled by user or empty).")
                 execution_logs.append("Action 4 (Connects): Skipped by user toggle")

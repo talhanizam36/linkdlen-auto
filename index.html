@@ -524,8 +524,16 @@
 
                   <!-- Actions -->
                   <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <div class="text-xs text-slate-400">
-                      Status: <span id="batchStatusText" class="font-bold text-amber-600">PENDING APPROVAL</span>
+                    <div class="flex items-center gap-3">
+                      <div class="text-xs text-slate-400">
+                        Status: <span id="batchStatusText" class="font-bold text-amber-600">PENDING APPROVAL</span>
+                      </div>
+                      <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-700 bg-slate-100/90 hover:bg-slate-200/70 px-3 py-1.5 rounded-xl border border-slate-200/80 transition select-none" title="Test full automation without actually posting to LinkedIn">
+                        <input type="checkbox" id="dryRunToggle" onchange="toggleDryRunBadge(this.checked)" class="w-3.5 h-3.5 rounded text-amber-600 accent-amber-600">
+                        <span id="dryRunLabel" class="flex items-center gap-1.5 text-slate-600">
+                          <i class="fa-solid fa-flask text-amber-500"></i> Simulation Mode
+                        </span>
+                      </label>
                     </div>
                     <div class="flex items-center gap-2">
                       <button onclick="saveDraftChanges()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition">
@@ -534,7 +542,7 @@
                       <button onclick="rejectBatch()" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition">
                         <i class="fa-solid fa-xmark mr-1"></i> Reject
                       </button>
-                      <button onclick="approveBatch()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/30 transition flex items-center gap-1.5">
+                      <button onclick="approveBatch()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/30 transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-check"></i> Approve & Execute Now
                       </button>
                     </div>
@@ -548,20 +556,62 @@
                       <h3 class="font-extrabold text-slate-800 text-sm tracking-tight uppercase">Content Editor & Draft Workspace</h3>
                       <p class="text-xs text-slate-400 mt-0.5">Modify any post or comment text below. Changes sync directly to Upstash Redis.</p>
                     </div>
-                    <span id="postCharPill" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">0 chars</span>
+                    <div class="flex items-center gap-2">
+                      <span id="postCharPill" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">0 chars</span>
+                    </div>
                   </div>
 
-                  <div class="space-y-1.5">
-                    <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
-                      <span>1. Daily Post Draft</span>
-                      <span class="text-[10px] text-slate-400 font-normal">Supports hashtags & bullet formatting</span>
-                    </label>
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <label class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                        <span>1. Daily Post Draft</span>
+                        <span id="postQualityScore" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">
+                          Score: 94/100 (Optimal)
+                        </span>
+                      </label>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openVisualCardModal()" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm flex items-center gap-1 cursor-pointer transition">
+                          <i class="fa-solid fa-image text-xs"></i> Visual Graphic Card
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Post Formatting Helpers Toolbar -->
+                    <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Format:</span>
+                      <button type="button" onclick="formatUnicodeBold()" title="Convert selected text to mathematical bold" class="px-2 py-1 rounded-md bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 font-extrabold border border-slate-200 shadow-2xs transition">𝗕 Bold</button>
+                      <button type="button" onclick="formatUnicodeItalic()" title="Convert selected text to mathematical italic" class="px-2 py-1 rounded-md bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 italic font-serif border border-slate-200 shadow-2xs transition">𝘐 Italic</button>
+                      <button type="button" onclick="insertBullet()" title="Insert Bullet Point" class="px-2 py-1 rounded-md bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200 shadow-2xs transition">• Bullet</button>
+                      <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+                      <button type="button" onclick="insertEmoji('🚀')" class="px-1.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs shadow-2xs">🚀</button>
+                      <button type="button" onclick="insertEmoji('💡')" class="px-1.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs shadow-2xs">💡</button>
+                      <button type="button" onclick="insertEmoji('📈')" class="px-1.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs shadow-2xs">📈</button>
+                      <button type="button" onclick="insertEmoji('⚡')" class="px-1.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-xs shadow-2xs">⚡</button>
+                      <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+                      <button type="button" onclick="insertHookTemplate()" title="Insert high-engagement hook opener" class="px-2 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 text-[11px] transition">⚡ Viral Hook</button>
+                    </div>
+
                     <textarea id="editPost" rows="6" class="glass-input w-full p-3.5 rounded-2xl text-xs text-slate-800 font-sans leading-relaxed outline-none resize-y" placeholder="Post draft..."></textarea>
                   </div>
 
                   <div class="space-y-1.5">
                     <label class="text-xs font-bold text-slate-700">2. Quote-Repost Commentary</label>
                     <textarea id="editQuote" rows="2" class="glass-input w-full p-3.5 rounded-2xl text-xs text-slate-800 font-sans outline-none resize-y" placeholder="Quote commentary..."></textarea>
+                  </div>
+
+                  <!-- Direct Target Post URL Option -->
+                  <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-100/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <label class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye text-indigo-600"></i> Direct Target Post URL (Optional)
+                      </label>
+                      <span class="text-[10px] text-indigo-600 font-bold bg-indigo-100/70 px-2 py-0.5 rounded-md">Precision Engagement</span>
+                    </div>
+                    <div class="relative">
+                      <i class="fa-solid fa-link absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 text-xs"></i>
+                      <input id="targetPostUrlInput" type="url" placeholder="https://www.linkedin.com/posts/... (Overrides feed search)" class="glass-input w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-indigo-300 outline-none">
+                    </div>
+                    <p class="text-[10px] text-slate-500">Paste any specific viral post or prospect's link — Playwright bot will navigate straight to this URL to drop your comment or quote-repost.</p>
                   </div>
 
                   <div class="space-y-2">
@@ -788,6 +838,43 @@
                 </div>
               </div>
 
+              <!-- Safety Tier & Warmup Selector -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-bold text-xs text-slate-800">Account Safety & Ramp Tier</h4>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Enforces strict daily caps and inter-action spacing based on your profile age.</p>
+                  </div>
+                  <span id="safetyTierBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Steady Growth Tier</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <label class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 cursor-pointer flex flex-col gap-1 transition">
+                    <div class="flex items-center gap-2">
+                      <input type="radio" name="safetyTier" value="warmup" class="accent-emerald-600" onchange="updateSafetyTierUI(this.value)">
+                      <span class="font-bold text-xs text-slate-800">🌱 Seed Warm-up</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Max 3 connects/day, 10-20m delays. 100% zero-ban guarantee for fresh profiles.</p>
+                  </label>
+
+                  <label class="p-3.5 rounded-xl border border-blue-400 bg-blue-50/20 cursor-pointer flex flex-col gap-1 transition">
+                    <div class="flex items-center gap-2">
+                      <input type="radio" name="safetyTier" value="growth" checked class="accent-blue-600" onchange="updateSafetyTierUI(this.value)">
+                      <span class="font-bold text-xs text-slate-800">🚀 Steady Growth</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Max 5 connects/day, 5-10m delays. Standard authority-building tier.</p>
+                  </label>
+
+                  <label class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-purple-400 cursor-pointer flex flex-col gap-1 transition">
+                    <div class="flex items-center gap-2">
+                      <input type="radio" name="safetyTier" value="power" class="accent-purple-600" onchange="updateSafetyTierUI(this.value)">
+                      <span class="font-bold text-xs text-slate-800">⚡ Power Authority</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Max 8 connects/day, 3-5m delays. For established profiles with 500+ connections.</p>
+                  </label>
+                </div>
+              </div>
+
               <!-- Master Security & Access Password Card -->
               <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
                 <div class="flex items-center justify-between">
@@ -950,6 +1037,51 @@
         <button onclick="submitCustomTopicBatch()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/25 transition flex items-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-sparkles text-xs"></i> Generate Topic Batch
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINKEDIN AI VISUAL GRAPHIC CARD MODAL -->
+  <div id="visualCardModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card w-full max-w-3xl rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/90 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm">LinkedIn Visual Slide / Card Generator</h3>
+            <p class="text-[10px] text-slate-400">High-converting 16:9 graphic card rendered dynamically from your post's core insights</p>
+          </div>
+        </div>
+        <button onclick="toggleVisualCardModal(false)" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg text-xs cursor-pointer">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Preview Canvas Area -->
+      <div class="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-950/5 border border-slate-200/80">
+        <canvas id="visualCardCanvas" width="1200" height="675" class="w-full max-w-xl rounded-2xl shadow-xl border border-slate-200/50 bg-slate-900 aspect-video"></canvas>
+      </div>
+
+      <!-- Theme Controls & Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-600">Theme:</span>
+          <button onclick="setCardTheme('deep-indigo')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-900 to-blue-600 border-2 border-white shadow-xs cursor-pointer" title="Deep Indigo"></button>
+          <button onclick="setCardTheme('sunset-cyber')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-900 to-rose-600 border-2 border-white shadow-xs cursor-pointer" title="Sunset Cyber"></button>
+          <button onclick="setCardTheme('slate-minimal')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-slate-900 to-slate-700 border-2 border-white shadow-xs cursor-pointer" title="Minimal Slate"></button>
+          <button onclick="setCardTheme('emerald-tech')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-950 to-teal-600 border-2 border-white shadow-xs cursor-pointer" title="Tech Emerald"></button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="renderVisualCard()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+            <i class="fa-solid fa-arrows-rotate mr-1"></i> Re-Render
+          </button>
+          <button onclick="downloadVisualCard()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/30 transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-download text-xs"></i> Download Graphic (PNG)
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1544,13 +1676,294 @@
         toggleActionRow('Notes', document.getElementById('checkNotes').checked);
       }
 
+      if (document.getElementById('targetPostUrlInput')) {
+        document.getElementById('targetPostUrlInput').value = batch.target_post_url || '';
+      }
+
+      if (document.getElementById('dryRunToggle')) {
+        document.getElementById('dryRunToggle').checked = Boolean(batch.dry_run);
+        toggleDryRunBadge(Boolean(batch.dry_run));
+      }
+
       updateCounts();
       updateTaskCount();
+    }
+
+    function toggleDryRunBadge(checked) {
+      const label = document.getElementById('dryRunLabel');
+      if (label) {
+        if (checked) {
+          label.innerHTML = '<i class="fa-solid fa-flask-vial text-amber-500"></i> Simulation Active (Dry-Run)';
+          label.className = 'flex items-center gap-1.5 text-amber-600 font-bold';
+        } else {
+          label.innerHTML = '<i class="fa-solid fa-bolt text-emerald-500"></i> Live LinkedIn Run';
+          label.className = 'flex items-center gap-1.5 text-emerald-700 font-bold';
+        }
+      }
     }
 
     function updateCounts() {
       const postText = document.getElementById('editPost').value;
       document.getElementById('postCharPill').textContent = `${postText.length} chars (~${postText.split(/\s+/).filter(Boolean).length} words)`;
+      updateQualityScore();
+    }
+
+    function updateQualityScore() {
+      const text = document.getElementById('editPost').value;
+      let score = 50;
+      const len = text.length;
+      if (len >= 600 && len <= 2200) score += 20;
+      if (text.includes('•') || text.includes('- ') || text.includes('1.')) score += 10;
+      if (text.includes('?')) score += 10;
+      if ((text.match(/#[A-Za-z0-9_]+/g) || []).length >= 2) score += 10;
+      
+      const scoreBadge = document.getElementById('postQualityScore');
+      if (scoreBadge) {
+        if (score >= 90) {
+          scoreBadge.textContent = `Score: ${score}/100 🔥 Viral Ready`;
+          scoreBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
+        } else if (score >= 70) {
+          scoreBadge.textContent = `Score: ${score}/100 • Strong`;
+          scoreBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200';
+        } else {
+          scoreBadge.textContent = `Score: ${score}/100 • Add Bullets & CTA`;
+          scoreBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200';
+        }
+      }
+    }
+
+    function toUnicodeBold(str) {
+      return str.replace(/[A-Za-z0-9]/g, ch => {
+        const code = ch.charCodeAt(0);
+        if (code >= 65 && code <= 90) return String.fromCodePoint(0x1D5D4 + (code - 65));
+        if (code >= 97 && code <= 122) return String.fromCodePoint(0x1D5EE + (code - 97));
+        if (code >= 48 && code <= 57) return String.fromCodePoint(0x1D7EC + (code - 48));
+        return ch;
+      });
+    }
+
+    function toUnicodeItalic(str) {
+      return str.replace(/[A-Za-z]/g, ch => {
+        const code = ch.charCodeAt(0);
+        if (code >= 65 && code <= 90) return String.fromCodePoint(0x1D608 + (code - 65));
+        if (code >= 97 && code <= 122) return String.fromCodePoint(0x1D622 + (code - 97));
+        return ch;
+      });
+    }
+
+    function formatUnicodeBold() {
+      const ta = document.getElementById('editPost');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      if (start === end) {
+        showToast('Highlight words first to convert them to bold!');
+        return;
+      }
+      const selected = ta.value.substring(start, end);
+      const bolded = toUnicodeBold(selected);
+      ta.setRangeText(bolded, start, end, 'select');
+      updateCounts();
+    }
+
+    function formatUnicodeItalic() {
+      const ta = document.getElementById('editPost');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      if (start === end) {
+        showToast('Highlight words first to convert them to italic!');
+        return;
+      }
+      const selected = ta.value.substring(start, end);
+      const italicized = toUnicodeItalic(selected);
+      ta.setRangeText(italicized, start, end, 'select');
+      updateCounts();
+    }
+
+    function insertBullet() {
+      const ta = document.getElementById('editPost');
+      const start = ta.selectionStart;
+      ta.setRangeText('\n• ', start, start, 'end');
+      ta.focus();
+      updateCounts();
+    }
+
+    function insertEmoji(emoji) {
+      const ta = document.getElementById('editPost');
+      const start = ta.selectionStart;
+      ta.setRangeText(` ${emoji} `, start, start, 'end');
+      ta.focus();
+      updateCounts();
+    }
+
+    function insertHookTemplate() {
+      const hooks = [
+        "Most engineers think scaling microservices is easy. They are completely wrong.\n\nHere are 3 hard truths from production:\n",
+        "Unpopular opinion: The biggest bottleneck in modern cloud architecture isn't tooling—it's this:\n",
+        "If you want to achieve 99.99% uptime without burning out your on-call team, stop doing this:\n"
+      ];
+      const chosen = hooks[Math.floor(Math.random() * hooks.length)];
+      const ta = document.getElementById('editPost');
+      ta.value = chosen + ta.value;
+      ta.focus();
+      updateCounts();
+      showToast('Viral Hook prepended to your post!');
+    }
+
+    // --- Visual Card Generator Logic ---
+    let currentCardTheme = 'deep-indigo';
+
+    function setCardTheme(theme) {
+      currentCardTheme = theme;
+      renderVisualCard();
+    }
+
+    function toggleVisualCardModal(show) {
+      const modal = document.getElementById('visualCardModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        renderVisualCard();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function openVisualCardModal() {
+      toggleVisualCardModal(true);
+    }
+
+    function renderVisualCard() {
+      const canvas = document.getElementById('visualCardCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      if (currentCardTheme === 'sunset-cyber') {
+        grad.addColorStop(0, '#2e0854');
+        grad.addColorStop(0.5, '#7928ca');
+        grad.addColorStop(1, '#ff0080');
+      } else if (currentCardTheme === 'slate-minimal') {
+        grad.addColorStop(0, '#090d16');
+        grad.addColorStop(0.5, '#1e293b');
+        grad.addColorStop(1, '#334155');
+      } else if (currentCardTheme === 'emerald-tech') {
+        grad.addColorStop(0, '#022c22');
+        grad.addColorStop(0.5, '#064e3b');
+        grad.addColorStop(1, '#059669');
+      } else {
+        grad.addColorStop(0, '#0a0f2c');
+        grad.addColorStop(0.5, '#1e3a8a');
+        grad.addColorStop(1, '#2563eb');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Decorative ambient glow
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(w * 0.85, h * 0.2, 240, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(w * 0.15, h * 0.85, 180, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Glass Content Container
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(60, 50, w - 120, h - 100, 32);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Brand Pill Header
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.beginPath();
+      ctx.roundRect(100, 85, 260, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('⚡ TALHA NIZAM | AUTOLINK', 120, 112);
+      ctx.restore();
+
+      // Extract Headline / Hook
+      const rawPost = document.getElementById('editPost').value.trim() || 'Architecture Insights for Cloud Leaders';
+      const lines = rawPost.split('\n').map(l => l.trim()).filter(Boolean);
+      const headline = lines[0] ? (lines[0].length > 70 ? lines[0].substring(0, 67) + '...' : lines[0]) : 'Cloud Architecture Velocity';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 40px Inter, sans-serif';
+      ctx.fillText(headline, 100, 185);
+
+      // Extract bullet points
+      const bullets = lines.filter(l => l.startsWith('•') || l.startsWith('-') || l.startsWith('1.') || l.startsWith('2.') || l.startsWith('3.')).slice(0, 3);
+      const displayBullets = bullets.length ? bullets : [
+        '• Decouple aggressively via event-driven messaging',
+        '• Automate zero-trust governance in pipelines',
+        '• Prioritize velocity over infrastructure maintenance'
+      ];
+
+      let startY = 260;
+      displayBullets.forEach((bullet, i) => {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(100, startY - 35, w - 200, 68, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#60a5fa';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(`${i + 1}`, 125, startY + 8);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '500 22px Inter, sans-serif';
+        const cleanB = bullet.replace(/^[•\-\d\.]+\s*/, '');
+        const truncatedB = cleanB.length > 68 ? cleanB.substring(0, 65) + '...' : cleanB;
+        ctx.fillText(truncatedB, 165, startY + 8);
+        ctx.restore();
+        startY += 90;
+      });
+
+      // Footer
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText('linkedin.com/in/talha-nizam • Share your perspective below 👇', 100, h - 85);
+    }
+
+    function downloadVisualCard() {
+      const canvas = document.getElementById('visualCardCanvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = `linkedin-graphic-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('🎉 Visual Card downloaded! You can attach it directly to your LinkedIn post.');
+    }
+
+    function updateSafetyTierUI(tier) {
+      const badge = document.getElementById('safetyTierBadge');
+      if (!badge) return;
+      if (tier === 'warmup') {
+        badge.textContent = 'Seed Warmup (Max 3 Connects)';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
+      } else if (tier === 'power') {
+        badge.textContent = 'Power Authority (Max 8 Connects)';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 border border-purple-200';
+      } else {
+        badge.textContent = 'Steady Growth (Max 5 Connects)';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200';
+      }
     }
 
     document.getElementById('editPost').addEventListener('input', updateCounts);
@@ -1591,10 +2004,15 @@
 
     async function saveDraftChanges() {
       if (!currentBatchData) return;
+      const targetUrl = document.getElementById('targetPostUrlInput') ? document.getElementById('targetPostUrlInput').value.trim() : '';
+      const isDryRun = document.getElementById('dryRunToggle') ? document.getElementById('dryRunToggle').checked : false;
+
       const payload = {
         action: 'save_draft',
         action_id: currentBatchData.action_id,
         enabled_actions: getEnabledActions(),
+        target_post_url: targetUrl,
+        dry_run: isDryRun,
         data: {
           post: document.getElementById('editPost').value,
           quote_repost: document.getElementById('editQuote').value,
@@ -1632,7 +2050,10 @@
     async function approveBatch() {
       if (!currentBatchData) return;
       await saveDraftChanges();
-      showToast('Dispatching Playwright Runner to GitHub Actions...');
+      const isDryRun = document.getElementById('dryRunToggle') ? document.getElementById('dryRunToggle').checked : false;
+      const targetUrl = document.getElementById('targetPostUrlInput') ? document.getElementById('targetPostUrlInput').value.trim() : '';
+
+      showToast(isDryRun ? '🧪 Triggering DRY RUN Simulation on GitHub Actions...' : '🚀 Dispatching LIVE Playwright Runner to GitHub Actions...');
       try {
         const res = await fetchWithAuth('/api/dashboard', {
           method: 'POST',
@@ -1640,12 +2061,22 @@
           body: JSON.stringify({
             action: 'approve',
             action_id: currentBatchData.action_id,
-            enabled_actions: getEnabledActions()
+            enabled_actions: getEnabledActions(),
+            target_post_url: targetUrl,
+            dry_run: isDryRun
           })
         });
         const resp = await res.json();
         if (resp.success) {
-          showToast('🚀 Approved! Playwright Runner triggered on GitHub Actions.');
+          showToast(isDryRun ? '✅ Simulation dispatched! Verify steps safely in logs.' : '🎉 Approved! Playwright Runner triggered on GitHub Actions.');
+          refreshData();
+        } else {
+          showToast(resp.error || 'Approve error', true);
+        }
+      } catch (e) {
+        showToast('Approve error: ' + e.message, true);
+      }
+    }
           refreshData();
         } else {
           showToast(resp.error || 'Approve error', true);

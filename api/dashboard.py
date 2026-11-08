@@ -540,6 +540,10 @@ class handler(BaseHTTPRequestHandler):
                 record["data"]["connects"] = updated_data.get("connects", record["data"].get("connects", []))
                 if "enabled_actions" in body:
                     record["enabled_actions"] = body["enabled_actions"]
+                if "target_post_url" in body:
+                    record["target_post_url"] = body["target_post_url"].strip()
+                if "dry_run" in body:
+                    record["dry_run"] = bool(body["dry_run"])
                 record["edited_at"] = time.time()
                 redis.set(action_id, json.dumps(record))
 
@@ -556,6 +560,10 @@ class handler(BaseHTTPRequestHandler):
                 record["approved_at"] = time.time()
                 if "enabled_actions" in body:
                     record["enabled_actions"] = body["enabled_actions"]
+                if "target_post_url" in body:
+                    record["target_post_url"] = body["target_post_url"].strip()
+                if "dry_run" in body:
+                    record["dry_run"] = bool(body["dry_run"])
                 redis.set(action_id, json.dumps(record))
                 trigger_github_workflow(action_id)
 
