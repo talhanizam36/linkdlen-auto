@@ -1033,11 +1033,14 @@
                   <button type="button" onclick="promptGenerateCalendar()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-600/25 transition flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Generate 30 Days (AI)
                   </button>
+                  <button type="button" id="headerBtnPauseAll" onclick="bulkPauseAllDays()" title="Pause and stop publishing on all 30 days" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-pause text-xs"></i> Pause All Days
+                  </button>
+                  <button type="button" id="headerBtnResumeAll" onclick="bulkResumeAllDays()" title="Activate and resume publishing on all 30 days" class="px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-play text-xs"></i> Resume All
+                  </button>
                   <button type="button" onclick="bulkSkipWeekends()" title="Mark all Saturdays & Sundays as Rest / Skip Days" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
                     <span>☕</span> Skip Weekends
-                  </button>
-                  <button type="button" onclick="bulkPostEveryDay()" title="Set all 30 days active for publishing" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
-                    <i class="fa-regular fa-calendar-check text-emerald-600"></i> Post Every Day
                   </button>
                   <button type="button" onclick="bulkSetTimeSlots()" title="Set preferred daily publish time across all 30 days" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-regular fa-clock text-blue-600"></i> Set Times
@@ -1046,6 +1049,46 @@
                     <i class="fa-solid fa-bolt text-amber-500"></i> Toggle Auto-Pilot
                   </button>
                 </div>
+              </div>
+
+              <!-- Master Calendar Kill Switch & Status Bar -->
+              <div id="calendarMasterStatusBar" class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 to-teal-50/80 border border-emerald-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+                <div class="flex items-center gap-3">
+                  <div id="masterCalStatusIconBox" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-sm shrink-0">
+                    <i class="fa-solid fa-play"></i>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-slate-800">Master Calendar Engine:</span>
+                      <span id="masterCalStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        RUNNING (ACTIVE)
+                      </span>
+                    </div>
+                    <p id="masterCalStatusDesc" class="text-[11px] text-slate-500 mt-0.5">
+                      Scheduled posts will automatically publish on their scheduled day and time.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-auto">
+                  <button type="button" id="btnMasterCalToggle" onclick="toggleMasterCalendarPause()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <i class="fa-solid fa-pause text-xs"></i> Pause Entire Calendar (Stop Posts)
+                  </button>
+                </div>
+              </div>
+
+              <!-- When Paused: Prominent Alert Banner -->
+              <div id="calendarPausedAlertBanner" class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm hidden">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">⏸️</span>
+                  <div>
+                    <h4 class="font-extrabold text-xs">Calendar Automation is Currently PAUSED (Stopped)</h4>
+                    <p class="text-[11px] text-amber-700 mt-0.5">Cloud cron and scheduled runners are frozen. Zero posts will publish to LinkedIn until you click Resume.</p>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleMasterCalendarPause('ACTIVE')" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                  <i class="fa-solid fa-play text-xs"></i> Resume Calendar
+                </button>
               </div>
 
               <!-- Calendar Month Legend & Filter -->
@@ -3200,6 +3243,127 @@
       }
     }
 
+    let masterCalendarStatus = 'ACTIVE';
+
+    function renderMasterCalendarStatus(status) {
+      if (status) masterCalendarStatus = status.toUpperCase();
+      const isPaused = masterCalendarStatus === 'PAUSED';
+
+      const bar = document.getElementById('calendarMasterStatusBar');
+      const iconBox = document.getElementById('masterCalStatusIconBox');
+      const badge = document.getElementById('masterCalStatusBadge');
+      const desc = document.getElementById('masterCalStatusDesc');
+      const btn = document.getElementById('btnMasterCalToggle');
+      const alertBanner = document.getElementById('calendarPausedAlertBanner');
+
+      if (!bar) return;
+
+      if (isPaused) {
+        bar.className = 'p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs';
+        iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base shadow-sm shrink-0';
+        iconBox.innerHTML = '<i class="fa-solid fa-pause"></i>';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300';
+        badge.textContent = 'PAUSED (STOPPED)';
+        desc.textContent = 'Calendar execution is currently stopped. No scheduled posts will publish.';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+        btn.innerHTML = '<i class="fa-solid fa-play text-xs"></i> Resume Calendar';
+        if (alertBanner) alertBanner.classList.remove('hidden');
+      } else {
+        bar.className = 'p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 to-teal-50/80 border border-emerald-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs';
+        iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-sm shrink-0';
+        iconBox.innerHTML = '<i class="fa-solid fa-play"></i>';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200';
+        badge.textContent = 'RUNNING (ACTIVE)';
+        desc.textContent = 'Scheduled posts will automatically publish on their scheduled day and time.';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+        btn.innerHTML = '<i class="fa-solid fa-pause text-xs"></i> Pause Entire Calendar (Stop Posts)';
+        if (alertBanner) alertBanner.classList.add('hidden');
+      }
+    }
+
+    async function toggleMasterCalendarPause(forcedStatus) {
+      const target = forcedStatus || (masterCalendarStatus === 'PAUSED' ? 'ACTIVE' : 'PAUSED');
+      showToast(target === 'PAUSED' ? 'Pausing entire calendar automation...' : 'Resuming calendar automation...');
+      try {
+        const res = await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'set_calendar_status', status: target })
+        });
+        const resp = await res.json();
+        if (resp.success) {
+          masterCalendarStatus = target;
+          renderMasterCalendarStatus(target);
+          showToast(target === 'PAUSED' ? 'Calendar PAUSED: All scheduled posts stopped.' : 'Calendar RESUMED: Automation is now active!');
+        } else {
+          showToast(resp.error || 'Failed to update calendar status', true);
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, true);
+      }
+    }
+
+    // Direct 1-click Pause/Resume toggle for individual day
+    async function quickToggleDayPause(dayNum) {
+      if (!monthlyCalendarData[String(dayNum)]) {
+        monthlyCalendarData[String(dayNum)] = { day: dayNum, is_rest_day: false };
+      }
+      const curRest = monthlyCalendarData[String(dayNum)].is_rest_day === true;
+      const nextRest = !curRest;
+      monthlyCalendarData[String(dayNum)].is_rest_day = nextRest;
+      if (nextRest) {
+        monthlyCalendarData[String(dayNum)].theme = 'Rest Day';
+      }
+
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast(nextRest ? `Day ${dayNum} PAUSED (Marked as Rest Day)` : `Day ${dayNum} RESUMED (Active Post Day)`);
+
+      try {
+        await fetchWithAuth('/api/dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save_calendar_day',
+            day: dayNum,
+            day_data: monthlyCalendarData[String(dayNum)]
+          })
+        });
+      } catch (e) {
+        console.error('Quick toggle day save error:', e);
+      }
+    }
+
+    async function bulkPauseAllDays() {
+      if (!confirm('Are you sure you want to PAUSE all 30 days of the calendar? No scheduled posts will run.')) return;
+      showToast('Pausing all 30 days...');
+      for (let i = 1; i <= 30; i++) {
+        if (!monthlyCalendarData[String(i)]) {
+          monthlyCalendarData[String(i)] = { day: i };
+        }
+        monthlyCalendarData[String(i)].is_rest_day = true;
+        monthlyCalendarData[String(i)].theme = 'Rest Day';
+      }
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast('All 30 days marked as Paused / Rest Days! Syncing to cloud...');
+      syncMonthlyCalendarToCloud();
+    }
+
+    async function bulkResumeAllDays() {
+      showToast('Resuming all 30 days...');
+      for (let i = 1; i <= 30; i++) {
+        if (!monthlyCalendarData[String(i)]) {
+          monthlyCalendarData[String(i)] = { day: i };
+        }
+        monthlyCalendarData[String(i)].is_rest_day = false;
+        if (monthlyCalendarData[String(i)].theme === 'Rest Day') {
+          monthlyCalendarData[String(i)].theme = 'Thought Leadership';
+        }
+      }
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      showToast('All 30 days RESUMED! Syncing to cloud...');
+      syncMonthlyCalendarToCloud();
+    }
+
     function renderMonthlyCalendarGrid(calendar) {
       if (calendar && Object.keys(calendar).length > 0) {
         monthlyCalendarData = calendar;
@@ -3270,9 +3434,11 @@
               <p class="text-[11px] text-slate-400 italic font-medium leading-relaxed">
                 Scheduled day off. Automation engine pauses on this day.
               </p>
-              <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-blue-600 font-bold transition">
-                <span>Paused</span>
-                <span>Configure <i class="fa-solid fa-chevron-right text-[8px]"></i></span>
+              <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400">
+                <button type="button" onclick="event.stopPropagation(); quickToggleDayPause(${i})" class="px-2 py-0.5 rounded-md font-bold text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer flex items-center gap-1" title="Resume this day">
+                  <i class="fa-solid fa-play text-[8px]"></i> Resume
+                </button>
+                <span class="font-bold text-slate-500 group-hover:text-blue-600 transition">Configure <i class="fa-solid fa-chevron-right text-[8px]"></i></span>
               </div>
             </div>
           `;
@@ -3313,9 +3479,11 @@
               </p>
 
               <!-- Bottom Actions -->
-              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-indigo-600 transition">
-                <span class="truncate max-w-[120px] font-mono text-[9px] text-slate-400">${d.topic || 'Architecture'}</span>
-                <span class="font-bold flex items-center gap-1">
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                <button type="button" onclick="event.stopPropagation(); quickToggleDayPause(${i})" class="px-2 py-0.5 rounded-md font-bold text-[9px] bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition cursor-pointer flex items-center gap-1" title="Pause / Stop publishing on this day">
+                  <i class="fa-solid fa-pause text-[8px]"></i> Pause Day
+                </button>
+                <span class="font-bold text-slate-500 group-hover:text-indigo-600 flex items-center gap-1 transition">
                   Manage <i class="fa-solid fa-chevron-right text-[8px]"></i>
                 </span>
               </div>

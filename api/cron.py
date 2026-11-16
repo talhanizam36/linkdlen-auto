@@ -239,6 +239,18 @@ def handle_cron_execution(headers: dict) -> tuple[int, dict]:
 
     redis = get_redis_client()
 
+    # Master Calendar Kill-Switch Check (Global Pause/Stop)
+    try:
+        master_cal_status = redis.get("linkedin_calendar_master_status") or "ACTIVE"
+        if str(master_cal_status).upper() == "PAUSED":
+            logger.info("Calendar automation is globally PAUSED by user. Halting cron execution.")
+            return 200, {
+                "status": "Paused",
+                "message": "Calendar execution is currently paused by the user. Automation halted."
+            }
+    except Exception as e:
+        logger.warning(f"Error checking calendar master status: {e}")
+
     # Check if a 30-day pre-planned schedule exists for today in Redis
     day_num = str(int(time.strftime("%d")))
     content_data = None

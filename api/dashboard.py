@@ -437,7 +437,10 @@ class handler(BaseHTTPRequestHandler):
             raw_crm = redis.get("linkedin_prospect_crm")
             crm_leads = json.loads(raw_crm) if raw_crm else []
 
+            raw_cal_status = redis.get("linkedin_calendar_master_status") or "ACTIVE"
+
             data = {
+                "calendar_status": raw_cal_status,
                 "crm": crm_leads,
                 "status": "online",
                 "current_batch": current_batch,
@@ -682,6 +685,23 @@ class handler(BaseHTTPRequestHandler):
                     "success": True,
                     "message": "LinkedIn profile metadata updated!",
                     "profile": profile_payload
+                }).encode("utf-8"))
+                return
+
+            # Master Calendar Kill-Switch (ACTIVE vs PAUSED)
+            if action_type == "set_calendar_status":
+                new_status = body.get("status", "PAUSED").upper()
+                if new_status not in ["ACTIVE", "PAUSED"]:
+                    new_status = "PAUSED"
+                redis.set("linkedin_calendar_master_status", new_status)
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "success": True,
+                    "status": new_status,
+                    "message": f"Calendar automation is now {new_status}!"
                 }).encode("utf-8"))
                 return
 
