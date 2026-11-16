@@ -2822,6 +2822,26 @@
       toggleVisualCardModal(true);
     }
 
+    function getCanvasWrappedLines(ctx, text, maxWidth) {
+      if (!text) return [];
+      const words = text.split(/\s+/);
+      const lines = [];
+      let currentLine = '';
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const testLine = currentLine ? (currentLine + ' ' + word) : word;
+        const testWidth = ctx.measureText(testLine).width;
+        if (testWidth > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
     function renderVisualCard() {
       const canvas = document.getElementById('visualCardCanvas');
       if (!canvas) return;
@@ -2829,7 +2849,7 @@
       const w = canvas.width;
       const h = canvas.height;
 
-      // Background Gradient
+      // 1. Background Gradient
       const grad = ctx.createLinearGradient(0, 0, w, h);
       if (currentCardTheme === 'sunset-cyber') {
         grad.addColorStop(0, '#2e0854');
@@ -2851,87 +2871,140 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Decorative ambient glow
+      // 2. Decorative ambient glow
       ctx.save();
       ctx.globalAlpha = 0.12;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(w * 0.85, h * 0.2, 240, 0, Math.PI * 2);
+      ctx.arc(w * 0.85, h * 0.2, 260, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(w * 0.15, h * 0.85, 180, 0, Math.PI * 2);
+      ctx.arc(w * 0.12, h * 0.88, 200, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Glass Content Container
+      // 3. Glass Content Container
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(60, 50, w - 120, h - 100, 32);
+      ctx.roundRect(50, 40, w - 100, h - 80, 28);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
-      // Brand Pill Header
+      // 4. Brand Pill Header (Auto-measured width)
+      const authorName = (userProfileData.name || 'TALHA NIZAM').toUpperCase();
+      const brandText = `⚡ ${authorName} | B2B ARCHITECTURE`;
       ctx.save();
+      ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+      const brandWidth = Math.max(280, ctx.measureText(brandText).width + 36);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
       ctx.beginPath();
-      ctx.roundRect(100, 85, 260, 42, 21);
+      ctx.roundRect(80, 65, brandWidth, 36, 18);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px Inter, sans-serif';
-      ctx.fillText('⚡ TALHA NIZAM | AUTOLINK', 120, 112);
+      ctx.fillText(brandText, 98, 89);
       ctx.restore();
 
-      // Extract Headline / Hook
+      // 5. Extract Headline / Hook & Auto-Scale / Wrap cleanly
       const rawPost = document.getElementById('editPost').value.trim() || 'Architecture Insights for Cloud Leaders';
-      const lines = rawPost.split('\n').map(l => l.trim()).filter(Boolean);
-      const headline = lines[0] ? (lines[0].length > 70 ? lines[0].substring(0, 67) + '...' : lines[0]) : 'Cloud Architecture Velocity';
+      const postLines = rawPost.split('\n').map(l => l.trim()).filter(Boolean);
+      let rawHeadline = postLines[0] || 'Cloud Architecture & Engineering Velocity';
+      rawHeadline = rawHeadline.replace(/^[#\*\s]+/, '');
 
+      const maxTextWidth = w - 160; // 1040px width limit
+
+      // Dynamically calculate font size and wrapped lines so headline NEVER cuts off
+      let fontSize = 34;
+      let headlineLines = [];
+      while (fontSize >= 22) {
+        ctx.font = `bold ${fontSize}px Inter, system-ui, sans-serif`;
+        headlineLines = getCanvasWrappedLines(ctx, rawHeadline, maxTextWidth);
+        if (headlineLines.length <= 2) break;
+        fontSize -= 2;
+      }
+      if (headlineLines.length > 2) {
+        headlineLines = headlineLines.slice(0, 2);
+        headlineLines[1] = headlineLines[1].replace(/[\.,\s]+$/, '') + '...';
+      }
+
+      ctx.save();
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 40px Inter, sans-serif';
-      ctx.fillText(headline, 100, 185);
+      ctx.font = `bold ${fontSize}px Inter, system-ui, sans-serif`;
+      const headlineLineHeight = fontSize + 10;
+      let currentY = 145;
+      headlineLines.forEach((line) => {
+        ctx.fillText(line, 80, currentY);
+        currentY += headlineLineHeight;
+      });
+      ctx.restore();
 
-      // Extract bullet points
-      const bullets = lines.filter(l => l.startsWith('•') || l.startsWith('-') || l.startsWith('1.') || l.startsWith('2.') || l.startsWith('3.')).slice(0, 3);
-      const displayBullets = bullets.length ? bullets : [
-        '• Decouple aggressively via event-driven messaging',
-        '• Automate zero-trust governance in pipelines',
-        '• Prioritize velocity over infrastructure maintenance'
+      // 6. Extract Bullet Points / Key Takeaways
+      const extractedBullets = postLines.filter(l => 
+        l.startsWith('•') || l.startsWith('-') || l.startsWith('*') || 
+        /^\d+[\.\)]/.test(l)
+      ).slice(0, 3);
+
+      const bulletsToRender = extractedBullets.length ? extractedBullets : [
+        'Decouple aggressively via event-driven distributed messaging',
+        'Automate zero-trust governance directly inside CI/CD pipelines',
+        'Prioritize developer velocity over bespoke infrastructure'
       ];
 
-      let startY = 260;
-      displayBullets.forEach((bullet, i) => {
+      // Available vertical space for bullet cards
+      const footerY = h - 60;
+      const availableSpace = footerY - currentY - 20;
+      const bulletCardCount = Math.min(3, bulletsToRender.length);
+      const cardHeight = Math.min(74, Math.max(62, Math.floor(availableSpace / bulletCardCount) - 14));
+      const cardGap = 12;
+
+      let bulletY = currentY + 15;
+      bulletsToRender.slice(0, 3).forEach((rawBullet, idx) => {
+        const cleanB = rawBullet.replace(/^[•\-\*\d\.\)]+\s*/, '').trim();
+
+        // Background pill
         ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(100, startY - 35, w - 200, 68, 18);
+        ctx.roundRect(80, bulletY, maxTextWidth, cardHeight, 16);
         ctx.fill();
         ctx.stroke();
 
+        // Number Badge
         ctx.fillStyle = '#60a5fa';
-        ctx.font = 'bold 24px Inter, sans-serif';
-        ctx.fillText(`${i + 1}`, 125, startY + 8);
+        ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+        ctx.fillText(`${idx + 1}`, 105, bulletY + (cardHeight / 2) + 7);
 
+        // Bullet Text - Multi-Line Wrapping inside pill
+        const bulletTextWidth = maxTextWidth - 85;
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '500 22px Inter, sans-serif';
-        const cleanB = bullet.replace(/^[•\-\d\.]+\s*/, '');
-        const truncatedB = cleanB.length > 68 ? cleanB.substring(0, 65) + '...' : cleanB;
-        ctx.fillText(truncatedB, 165, startY + 8);
+        ctx.font = '500 18px Inter, system-ui, sans-serif';
+        const bLines = getCanvasWrappedLines(ctx, cleanB, bulletTextWidth);
+
+        if (bLines.length === 1) {
+          ctx.fillText(bLines[0], 150, bulletY + (cardHeight / 2) + 6);
+        } else {
+          ctx.fillText(bLines[0], 150, bulletY + (cardHeight / 2) - 4);
+          ctx.fillText(bLines[1], 150, bulletY + (cardHeight / 2) + 18);
+        }
         ctx.restore();
-        startY += 90;
+
+        bulletY += cardHeight + cardGap;
       });
 
-      // Footer
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = '600 18px Inter, sans-serif';
-      ctx.fillText('linkedin.com/in/talha-nizam • Share your perspective below 👇', 100, h - 85);
+      // 7. Footer Attribution & Call-to-action
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.font = '600 16px Inter, system-ui, sans-serif';
+      const profileUrl = (userProfileData.profile_url || 'https://linkedin.com/in/talha-nizam').replace(/^https?:\/\//, '');
+      ctx.fillText(`${profileUrl} • Share your perspective in the comments 👇`, 80, footerY);
+      ctx.restore();
     }
-
+    
     function downloadVisualCard() {
       const canvas = document.getElementById('visualCardCanvas');
       if (!canvas) return;
