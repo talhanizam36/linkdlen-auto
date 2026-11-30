@@ -1104,24 +1104,10 @@
                 </div>
 
                 <div class="flex items-center gap-2 self-end sm:self-auto">
-                  <button type="button" id="btnMasterCalToggle" onclick="toggleMasterCalendarPause()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                  <button type="button" id="btnMasterCalToggle" onclick="toggleMasterCalendarPause()" class="px-4 py-2 rounded-full text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                     <i class="fa-solid fa-pause text-xs"></i> Pause Entire Calendar (Stop Posts)
                   </button>
                 </div>
-              </div>
-
-              <!-- When Paused: Prominent Alert Banner -->
-              <div id="calendarPausedAlertBanner" class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm hidden">
-                <div class="flex items-center gap-3">
-                  <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">⏸️</span>
-                  <div>
-                    <h4 class="font-extrabold text-xs">Calendar Automation is Currently PAUSED (Stopped)</h4>
-                    <p class="text-[11px] text-amber-700 mt-0.5">Cloud cron and scheduled runners are frozen. Zero posts will publish to LinkedIn until you click Resume.</p>
-                  </div>
-                </div>
-                <button type="button" onclick="toggleMasterCalendarPause('ACTIVE')" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
-                  <i class="fa-solid fa-play text-xs"></i> Resume Calendar
-                </button>
               </div>
 
               <!-- Calendar Month Legend & Filter -->
@@ -3384,10 +3370,9 @@
         iconBox.innerHTML = '<i class="fa-solid fa-pause"></i>';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300';
         badge.textContent = 'PAUSED (STOPPED)';
-        desc.textContent = 'Calendar execution is currently stopped. No scheduled posts will publish.';
-        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+        desc.textContent = 'Cloud cron and scheduled runners are frozen. Zero posts will publish until you click Resume.';
+        btn.className = 'px-4 py-2 rounded-full text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
         btn.innerHTML = '<i class="fa-solid fa-play text-xs"></i> Resume Calendar';
-        if (alertBanner) alertBanner.classList.remove('hidden');
       } else {
         bar.className = 'p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 to-teal-50/80 border border-emerald-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs';
         iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-sm shrink-0';
@@ -3395,9 +3380,8 @@
         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200';
         badge.textContent = 'RUNNING (ACTIVE)';
         desc.textContent = 'Scheduled posts will automatically publish on their scheduled day and time.';
-        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+        btn.className = 'px-4 py-2 rounded-full text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
         btn.innerHTML = '<i class="fa-solid fa-pause text-xs"></i> Pause Entire Calendar (Stop Posts)';
-        if (alertBanner) alertBanner.classList.add('hidden');
       }
     }
 
