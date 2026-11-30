@@ -576,16 +576,29 @@ def run():
     notify_slack(f"▶️ *LinkedIn Runner Started* for `{action_id}` (Mode: {'DRY RUN' if DRY_RUN else 'LIVE'}).")
 
     with sync_playwright() as p:
-        browser: Browser = p.chromium.launch(
-            headless=True,
-            args=[
+        proxy_server = os.environ.get("PROXY_SERVER", "").strip()
+        proxy_user = os.environ.get("PROXY_USERNAME", "").strip()
+        proxy_pass = os.environ.get("PROXY_PASSWORD", "").strip()
+        launch_kwargs: Dict[str, Any] = {
+            "headless": True,
+            "args": [
                 "--disable-blink-features=AutomationControlled",
                 "--no-sandbox",
                 "--disable-setuid-sandbox",
                 "--disable-dev-shm-usage",
                 "--disable-gpu"
             ]
-        )
+        }
+        if proxy_server:
+            proxy_cfg: Dict[str, str] = {"server": proxy_server}
+            if proxy_user:
+                proxy_cfg["username"] = proxy_user
+            if proxy_pass:
+                proxy_cfg["password"] = proxy_pass
+            launch_kwargs["proxy"] = proxy_cfg
+            logger.info(f"Using Residential Proxy: {proxy_server}")
+
+        browser: Browser = p.chromium.launch(**launch_kwargs)
 
         context: BrowserContext = browser.new_context(
             user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",

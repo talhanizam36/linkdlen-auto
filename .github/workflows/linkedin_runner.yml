@@ -58,6 +58,9 @@ jobs:
           LINKEDIN_LI_AT_COOKIE: ${{ secrets.LINKEDIN_LI_AT_COOKIE }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROXY_SERVER: ${{ secrets.PROXY_SERVER }}
+          PROXY_USERNAME: ${{ secrets.PROXY_USERNAME }}
+          PROXY_PASSWORD: ${{ secrets.PROXY_PASSWORD }}
           ACTION_ID: ${{ github.event.client_payload.action_id || inputs.action_id }}
           DRY_RUN: ${{ github.event.client_payload.dry_run || inputs.dry_run || 'false' }}
           FAST_MODE: ${{ github.event.client_payload.fast_mode || inputs.fast_mode || 'false' }}
