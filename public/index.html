@@ -221,28 +221,28 @@
               <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
             </button>
 
-            <button id="navTasks" onclick="switchTab('dashboard', 'navTasks', 'dockTasks'); scrollToSection('activeBatchSection');" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-zinc-600 hover:bg-zinc-100 font-semibold text-xs transition cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <i class="fa-regular fa-clipboard text-zinc-400"></i>
-                <span>Action Checklist</span>
+            <button id="navTasks" onclick="switchTab('dashboard', 'navTasks', 'dockTasks'); scrollToSection('activeBatchSection');" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-zinc-600 hover:bg-zinc-100 font-semibold text-xs transition cursor-pointer">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i class="fa-regular fa-clipboard text-zinc-400 shrink-0"></i>
+                <span class="whitespace-nowrap truncate">Action Checklist</span>
               </div>
-              <span id="taskCountBadge" class="px-2 py-0.5 rounded-full bg-[#D6EE47] text-[#18181B] text-[10px] flex items-center justify-center font-extrabold">4/4</span>
+              <span id="taskCountBadge" class="px-2 py-0.5 rounded-full bg-[#D6EE47] text-[#18181B] text-[10px] font-extrabold whitespace-nowrap shrink-0">4/4</span>
             </button>
 
-            <button id="navCalendar" onclick="switchTab('calendarTab', 'navCalendar', 'dockCalendar')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <i class="fa-regular fa-calendar-days text-slate-400"></i>
-                <span>Content Calendar</span>
+            <button id="navCalendar" onclick="switchTab('calendarTab', 'navCalendar', 'dockCalendar')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-zinc-600 hover:bg-zinc-100 font-semibold text-xs transition cursor-pointer">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i class="fa-regular fa-calendar-days text-zinc-400 shrink-0"></i>
+                <span class="whitespace-nowrap truncate">Content Calendar</span>
               </div>
-              <span id="calendarCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-bold">30 Days</span>
+              <span id="calendarCountBadge" class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[10px] font-bold whitespace-nowrap shrink-0">30/30</span>
             </button>
 
-            <button id="navCrm" onclick="switchTab('crmTab', 'navCrm', 'dockCrm')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-users-viewfinder text-slate-400"></i>
-                <span>Smart Lead CRM</span>
+            <button id="navCrm" onclick="switchTab('crmTab', 'navCrm', 'dockCrm')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-zinc-600 hover:bg-zinc-100 font-semibold text-xs transition cursor-pointer">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i class="fa-solid fa-users-viewfinder text-zinc-400 shrink-0"></i>
+                <span class="whitespace-nowrap truncate">Smart Lead CRM</span>
               </div>
-              <span id="crmCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">De-dup Active</span>
+              <span id="crmCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold whitespace-nowrap shrink-0">De-dup</span>
             </button>
 
             <button id="navLibrary" onclick="switchTab('contentLibrary')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
@@ -3652,7 +3652,7 @@
           </div>
         `;
         const countBadge = document.getElementById('calendarCountBadge');
-        if (countBadge) countBadge.textContent = "0/30 Days";
+        if (countBadge) countBadge.textContent = "0/30";
         return;
       }
 
@@ -3760,7 +3760,7 @@
       }
       const countBadge = document.getElementById('calendarCountBadge');
       if (countBadge) {
-        countBadge.textContent = `${activeDaysCount}/30 Days Active`;
+        countBadge.textContent = `${activeDaysCount}/30`;
       }
     }
 
