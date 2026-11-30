@@ -2354,6 +2354,9 @@
     }
 
     function switchTab(tabName, customNavId, customDockId) {
+      if (tabName) {
+        try { localStorage.setItem('autolink_active_tab', tabName); } catch (e) {}
+      }
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
 
       if (tabName === 'dashboard') {
@@ -3585,6 +3588,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       checkAuthGate();
       updateSidebarVisibility();
+      const savedTab = localStorage.getItem('autolink_active_tab');
+      if (savedTab && savedTab !== 'dashboard') {
+        switchTab(savedTab);
+      }
       if (authToken) {
         refreshData();
       }
