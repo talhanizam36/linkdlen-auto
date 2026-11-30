@@ -1150,8 +1150,19 @@
                 </div>
               </div>
 
-              <!-- 30-Day Grid Container -->
-              <div id="monthlyCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 pt-1">
+              <!-- 7-Column Weekday Header (Monthly Calendar Style) -->
+              <div class="hidden lg:grid grid-cols-7 gap-2.5 px-1 pt-2 text-center text-[10px] font-extrabold text-zinc-400 tracking-widest uppercase">
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span class="text-zinc-300">Sat</span>
+                <span class="text-zinc-300">Sun</span>
+              </div>
+
+              <!-- 30-Day Monthly Grid Container -->
+              <div id="monthlyCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-1">
                 <!-- Dynamically rendered day cards (Day 1 to Day 30) -->
               </div>
 
@@ -3679,74 +3690,55 @@
         }
 
         if (isRest) {
-          // Sleek Muted Rest Day Card
+          // Sleek Muted Rest Day Calendar Cell
           cardsHtml += `
-            <div onclick="openCalendarDayModal(${i})" class="group glass-card rounded-2xl p-4 border border-dashed border-slate-300 bg-slate-50/70 hover:bg-white hover:border-slate-400 shadow-2xs transition cursor-pointer flex flex-col justify-between space-y-2.5">
+            <div onclick="openCalendarDayModal(${i})" class="group rounded-2xl p-3 border border-dashed border-zinc-300 bg-zinc-50/70 hover:bg-white hover:border-zinc-400 transition cursor-pointer flex flex-col justify-between min-h-[140px]">
               <div class="flex items-center justify-between">
-                <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-600 font-black text-[11px] flex items-center justify-center">
-                  D${i}
+                <span class="w-6 h-6 rounded-full bg-zinc-200 text-zinc-600 font-extrabold text-[11px] flex items-center justify-center">
+                  ${i}
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-200 text-slate-700 flex items-center gap-1">
-                  ☕ Rest / Skip Day
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-zinc-200/80 text-zinc-600">
+                  ☕ Off
                 </span>
               </div>
-              <p class="text-[11px] text-slate-400 italic font-medium leading-relaxed">
-                Scheduled day off. Automation engine pauses on this day.
+              <p class="text-[10px] text-zinc-400 italic leading-snug my-2">
+                Rest day. Paused.
               </p>
-              <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400">
-                <button type="button" onclick="event.stopPropagation(); quickToggleDayPause(${i})" class="px-2 py-0.5 rounded-md font-bold text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer flex items-center gap-1" title="Resume this day">
-                  <i class="fa-solid fa-play text-[8px]"></i> Resume
+              <div class="pt-2 border-t border-zinc-200/60 flex items-center justify-between text-[10px]">
+                <button type="button" onclick="event.stopPropagation(); quickToggleDayPause(${i})" class="px-2 py-0.5 rounded-full font-bold text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer" title="Resume this day">
+                  <i class="fa-solid fa-play text-[8px]"></i>
                 </button>
-                <span class="font-bold text-slate-500 group-hover:text-blue-600 transition">Configure <i class="fa-solid fa-chevron-right text-[8px]"></i></span>
+                <span class="font-bold text-zinc-400 group-hover:text-zinc-900 transition text-[9px]">Edit &rarr;</span>
               </div>
             </div>
           `;
         } else {
-          // Active Content Day Card
-          const postSnippet = (d.post_text || '').replace(/[\r\n]+/g, ' ').slice(0, 90) + ((d.post_text || '').length > 90 ? '...' : '');
+          // Active Content Day Calendar Cell
+          const postSnippet = (d.post_text || '').replace(/[\r\n]+/g, ' ').slice(0, 65) + ((d.post_text || '').length > 65 ? '...' : '');
           const theme = d.theme || 'Insight';
 
           cardsHtml += `
-            <div onclick="openCalendarDayModal(${i})" class="group glass-card rounded-2xl p-4 border border-white hover:border-indigo-300 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-2.5 relative">
-              
-              <!-- Top bar -->
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-black text-[11px] flex items-center justify-center border border-indigo-100">
-                    D${i}
-                  </span>
-                  <span class="text-[10px] font-bold text-slate-700 truncate max-w-[85px]">${theme}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isAuto ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'} flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full ${isAuto ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}"></span>
-                  ${isAuto ? 'Auto-Pilot' : 'Review'}
+            <div onclick="openCalendarDayModal(${i})" class="group bg-white rounded-2xl p-3 border border-zinc-200/80 hover:border-[#18181B] shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]">
+              <div class="flex items-center justify-between gap-1">
+                <span class="w-6 h-6 rounded-full ${isAuto ? 'bg-[#D6EE47] text-[#18181B]' : 'bg-[#18181B] text-white'} font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                  ${i}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isAuto ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'} truncate">
+                  ${isAuto ? 'Auto' : 'Review'}
                 </span>
               </div>
 
-              <!-- Time Slot pill & Action tags -->
-              <div class="flex items-center gap-1.5 text-[9px] text-slate-500 font-semibold">
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 flex items-center gap-1">
-                  <i class="fa-regular fa-clock text-[8px] text-blue-600"></i> ${timeSlot.replace(' UTC', '')}
-                </span>
-                <span class="text-slate-400">•</span>
-                <span class="text-blue-600 truncate max-w-[100px]">Post + Comments</span>
+              <div class="my-1.5 space-y-1">
+                <p class="text-[10px] font-extrabold text-zinc-800 truncate">${theme}</p>
+                <p class="text-[10px] text-zinc-500 line-clamp-2 leading-snug">${postSnippet}</p>
               </div>
 
-              <!-- Hook preview -->
-              <p class="text-[11px] text-slate-600 line-clamp-3 leading-snug font-medium">
-                ${postSnippet}
-              </p>
-
-              <!-- Bottom Actions -->
-              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                <button type="button" onclick="event.stopPropagation(); quickToggleDayPause(${i})" class="px-2 py-0.5 rounded-md font-bold text-[9px] bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition cursor-pointer flex items-center gap-1" title="Pause / Stop publishing on this day">
-                  <i class="fa-solid fa-pause text-[8px]"></i> Pause Day
+              <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-[9px]">
+                <span class="text-zinc-400 font-semibold truncate"><i class="fa-regular fa-clock text-[8px]"></i> ${timeSlot.replace(' UTC', '')}</span>
+                <button type="button" onclick="event.stopPropagation(); quickToggleDayPause(${i})" class="w-5 h-5 rounded-full bg-zinc-100 hover:bg-rose-50 text-zinc-500 hover:text-rose-600 flex items-center justify-center transition cursor-pointer shrink-0" title="Pause Day">
+                  <i class="fa-solid fa-pause text-[8px]"></i>
                 </button>
-                <span class="font-bold text-slate-500 group-hover:text-indigo-600 flex items-center gap-1 transition">
-                  Manage <i class="fa-solid fa-chevron-right text-[8px]"></i>
-                </span>
               </div>
-
             </div>
           `;
         }
