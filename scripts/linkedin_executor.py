@@ -283,9 +283,17 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str], target_po
     repost_btn.click()
     human_sleep(2, 3, "wait for repost dropdown menu")
 
-    quote_option = page.locator("div[role='button']:has-text('thoughts'), span:has-text('Repost with your thoughts'), div:has-text('Repost with your thoughts')").first
-    if not quote_option.is_visible():
-        quote_option = page.locator("text='Repost with your thoughts'").first
+    quote_option = page.locator(
+        "div[role='button']:has-text('thoughts'), button:has-text('thoughts'), "
+        "[role='menuitem']:has-text('thoughts'), li:has-text('thoughts'), "
+        "span:has-text('Repost with your thoughts')"
+    ).first
+    try:
+        quote_option.wait_for(state="visible", timeout=5000)
+    except Exception:
+        logger.warning("Could not find 'Repost with your thoughts' option after clicking Repost. Skipping quote-repost gracefully.")
+        logs.append("Action 2 (Quote Repost): Skipped - 'Repost with your thoughts' option not found")
+        return
 
     logger.info("Selecting 'Repost with your thoughts'...")
     quote_option.click()
