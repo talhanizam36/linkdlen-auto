@@ -289,6 +289,18 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str], target_po
         logs.append("Action 2 (Quote Repost): Skipped - Repost button not available on target post")
         return
 
+    try:
+        post_container = repost_btn.locator("xpath=ancestor::div[contains(@class, 'feed-shared-update-v2') or @data-urn][1]")
+        if post_container.count() > 0:
+            post_text_el = post_container.locator("div.feed-shared-update-v2__description, span.break-words").first
+            if post_text_el.count() > 0:
+                extracted_text = post_text_el.inner_text(timeout=3000).strip()
+                if len(extracted_text) >= 30:
+                    logger.info("Generating context-aware quote-repost commentary from target post...")
+                    commentary = generate_context_aware_comment(extracted_text, fallback=commentary)
+    except Exception as ctx_err:
+        logger.debug(f"Could not extract post text for quote-repost context: {ctx_err}")
+
     logger.info("Clicking Repost button...")
     repost_btn.click()
     human_sleep(2, 3, "wait for repost dropdown menu")
