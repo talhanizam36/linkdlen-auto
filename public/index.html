@@ -67,13 +67,29 @@
     .nav-btn.active i {
       color: #D6EE47 !important;
     }
+    .dock-btn.active {
+      background-color: #18181b !important;
+      color: #D6EE47 !important;
+      box-shadow: 0 6px 16px rgba(24, 24, 27, 0.18);
+    }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+    .persona-badge {
+      border-radius: 9999px !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
     .persona-badge.active {
       background-color: #18181b !important;
       border-color: #18181b !important;
-      color: #D6EE47 !important;
+      color: #ffffff !important;
       font-weight: 700 !important;
+      box-shadow: 0 4px 12px rgba(24, 24, 27, 0.15);
+    }
+    .persona-badge.active span:not(.rounded-full) {
+      color: #ffffff !important;
+    }
+    .persona-badge.active .checkmark {
+      color: #D6EE47 !important;
     }
     .action-row.disabled {
       opacity: 0.55;
@@ -2076,8 +2092,8 @@
         }
         const badge = b.querySelector('#taskCountBadge');
         if (badge) {
-          badge.classList.remove('bg-white', 'text-blue-600');
-          badge.classList.add('bg-blue-600', 'text-white');
+          badge.classList.remove('bg-white', 'text-blue-600', 'bg-blue-600', 'text-white');
+          badge.classList.add('bg-[#D6EE47]', 'text-[#18181B]');
         }
       });
 
@@ -2099,8 +2115,8 @@
         }
         const badge = nav.querySelector('#taskCountBadge');
         if (badge) {
-          badge.classList.remove('bg-blue-600', 'text-white');
-          badge.classList.add('bg-white', 'text-blue-600');
+          badge.classList.remove('bg-blue-600', 'text-white', 'bg-white', 'text-blue-600');
+          badge.classList.add('bg-[#D6EE47]', 'text-[#18181B]');
         }
       }
 
