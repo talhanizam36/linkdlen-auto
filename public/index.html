@@ -84,28 +84,28 @@
 <body class="p-3 sm:p-6 lg:p-8 min-h-screen flex items-center justify-center text-slate-800">
 
   <!-- Master Password Access Gate Lock Screen -->
-  <div id="authGate" class="glass-window w-full max-w-md rounded-[32px] p-8 shadow-floating border border-white/90 text-center space-y-6 hidden">
-    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-blue-500/30 text-2xl">
+  <div id="authGate" class="bg-white w-full max-w-md rounded-[32px] p-8 shadow-floating border border-slate-200/70 text-center space-y-6 hidden">
+    <div class="w-16 h-16 rounded-2xl bg-[#18181B] text-[#D6EE47] flex items-center justify-center mx-auto shadow-lg text-2xl">
       <i class="fa-solid fa-lock"></i>
     </div>
     <div>
-      <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">AutoLink.ai Secure Hub</h2>
-      <p class="text-xs text-slate-500 mt-1">Private LinkedIn growth engine. Enter your master password to unlock.</p>
+      <h2 class="text-xl font-extrabold text-zinc-900 tracking-tight">AutoLink.ai Secure Hub</h2>
+      <p class="text-xs text-zinc-500 mt-1">Private LinkedIn growth engine. Enter your master password to unlock.</p>
     </div>
     <form onsubmit="handleLogin(event)" class="space-y-4">
       <div class="relative">
-        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input id="masterPasswordInput" type="password" placeholder="Enter master password..." class="glass-input w-full pl-10 pr-10 py-3 rounded-2xl text-xs font-mono outline-none" required>
-        <button type="button" onclick="togglePasswordVisibility('masterPasswordInput', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+        <input id="masterPasswordInput" type="password" placeholder="Enter master password..." class="glass-input w-full pl-10 pr-10 py-3 rounded-full text-xs font-mono outline-none" required>
+        <button type="button" onclick="togglePasswordVisibility('masterPasswordInput', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs">
           <i class="fa-regular fa-eye"></i>
         </button>
       </div>
       <p id="authErrorMsg" class="text-[11px] text-rose-600 font-bold hidden"></p>
-      <button type="submit" id="unlockBtn" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
-        <i class="fa-solid fa-unlock-keyhole text-xs"></i> Unlock Dashboard
+      <button type="submit" id="unlockBtn" class="w-full py-3 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-unlock-keyhole text-xs text-[#D6EE47]"></i> Unlock Dashboard
       </button>
     </form>
-    <div class="pt-2 text-[10px] text-slate-400 border-t border-slate-100 flex items-center justify-center">
+    <div class="pt-2 text-[10px] text-zinc-400 border-t border-zinc-100 flex items-center justify-center">
       <span>Protected by SHA-256 Auth</span>
     </div>
   </div>
@@ -171,44 +171,44 @@
       </aside>
 
       <!-- 2. Expanded Mode: Full Feature Sidebar Navigation (Shown when sidebar is expanded) -->
-      <aside id="expandedSidebar" class="w-64 bg-white/55 border-r border-white/60 p-6 flex flex-col justify-between shrink-0 transition-all duration-300">
+      <aside id="expandedSidebar" class="w-64 bg-white/85 border-r border-zinc-200/70 p-6 flex flex-col justify-between shrink-0 transition-all duration-300">
         <div class="space-y-6">
           <!-- Logo & Collapse Button -->
           <div class="flex items-center justify-between pl-1">
             <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
-              <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+              <div class="w-9 h-9 rounded-2xl bg-[#18181B] text-[#D6EE47] flex items-center justify-center shadow-sm">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H6.5v-7H9v7zM7.7 8.7c-.8 0-1.4-.6-1.4-1.4s.6-1.4 1.4-1.4 1.4.6 1.4 1.4-.6 1.4-1.4 1.4zM18 17h-2.4v-3.7c0-.9-.3-1.5-1.1-1.5-.6 0-1 .4-1.1.8-.1.2-.1.4-.1.6V17H11v-7h2.3v1c.3-.5 1-1.2 2.2-1.2 1.6 0 2.5 1 2.5 3.2V17z"/></svg>
               </div>
               <div>
-                <h2 class="font-extrabold text-slate-800 text-sm tracking-tight">AutoLink.ai</h2>
-                <p class="text-[10px] text-slate-400 font-medium">B2B Growth Engine</p>
+                <h2 class="font-extrabold text-zinc-900 text-sm tracking-tight">AutoLink.ai</h2>
+                <p class="text-[10px] text-zinc-400 font-semibold">B2B Growth Engine</p>
               </div>
             </div>
 
             <!-- Collapse Button to switch to Icon-Only Dock -->
-            <button onclick="toggleSidebar()" title="Collapse to Icon Bar" class="w-7 h-7 rounded-lg bg-white/70 hover:bg-white text-slate-400 hover:text-slate-700 shadow-sm border border-slate-200/60 flex items-center justify-center transition cursor-pointer">
+            <button onclick="toggleSidebar()" title="Collapse to Icon Bar" class="w-7 h-7 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900 flex items-center justify-center transition cursor-pointer">
               <i class="fa-solid fa-angles-left text-xs"></i>
             </button>
           </div>
 
           <!-- Menu Section -->
           <div class="space-y-1">
-            <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase px-2 mb-2">Main Navigation</p>
+            <p class="text-[10px] font-bold text-zinc-400 tracking-wider uppercase px-3 mb-2">Main Navigation</p>
             
-            <button id="navDashboard" onclick="switchTab('dashboard', 'navDashboard', 'dockDashboard')" class="nav-btn active w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer">
+            <button id="navDashboard" onclick="switchTab('dashboard', 'navDashboard', 'dockDashboard')" class="nav-btn active w-full flex items-center justify-between px-3.5 py-2.5 font-semibold text-xs transition cursor-pointer">
               <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-table-columns text-xs text-white"></i>
+                <i class="fa-solid fa-table-columns text-xs"></i>
                 <span>Dashboard</span>
               </div>
               <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
             </button>
 
-            <button id="navTasks" onclick="switchTab('dashboard', 'navTasks', 'dockTasks'); scrollToSection('activeBatchSection');" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
+            <button id="navTasks" onclick="switchTab('dashboard', 'navTasks', 'dockTasks'); scrollToSection('activeBatchSection');" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-zinc-600 hover:bg-zinc-100 font-semibold text-xs transition cursor-pointer">
               <div class="flex items-center gap-2.5">
-                <i class="fa-regular fa-clipboard text-slate-400"></i>
+                <i class="fa-regular fa-clipboard text-zinc-400"></i>
                 <span>Action Checklist</span>
               </div>
-              <span id="taskCountBadge" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-bold">4/4</span>
+              <span id="taskCountBadge" class="px-2 py-0.5 rounded-full bg-[#D6EE47] text-[#18181B] text-[10px] flex items-center justify-center font-extrabold">4/4</span>
             </button>
 
             <button id="navCalendar" onclick="switchTab('calendarTab', 'navCalendar', 'dockCalendar')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-white/60 font-semibold text-xs transition cursor-pointer">
@@ -393,26 +393,28 @@
           <!-- ================= TAB 1: DASHBOARD ================= -->
           <div id="tabDashboard" class="tab-content active space-y-6">
 
-            <!-- KPI Row -->
+            <!-- KPI Row (Tandeo Bento Grid) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div class="glass-card p-6 rounded-3xl shadow-card flex items-center gap-4 border border-white">
-                <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow-md shadow-blue-500/30">
+              <!-- Card 1: Tandeo Signature Acid-Lime Hero Card -->
+              <div class="bg-[#D6EE47] p-6 rounded-[24px] shadow-card flex items-center gap-4 border border-[#c6df36]">
+                <div class="w-12 h-12 rounded-2xl bg-[#18181B] text-[#D6EE47] font-extrabold flex items-center justify-center text-sm shadow-sm">
                   TN
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 text-base leading-tight">Hello Talha</h3>
-                  <p class="text-xs text-slate-400 mt-0.5">LinkedIn automation batch ready</p>
-                  <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Awaiting Review
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-700">Daily Workspace</p>
+                  <h3 class="font-extrabold text-[#18181B] text-lg leading-tight">Hello Talha</h3>
+                  <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-bold bg-[#18181B] text-white">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#D6EE47] animate-pulse"></span> Awaiting Review
                   </div>
                 </div>
               </div>
 
-              <div class="glass-card p-6 rounded-3xl shadow-card border border-white flex flex-col justify-between">
+              <!-- Card 2: Crisp White KPI Card -->
+              <div class="glass-card p-6 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Posts & Reposts</p>
-                    <p class="text-2xl font-extrabold text-slate-900 mt-1">104</p>
+                    <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Posts & Reposts</p>
+                    <p class="text-3xl font-extrabold text-zinc-900 mt-1 tracking-tight">104</p>
                   </div>
                   <svg class="w-28 h-10 overflow-visible" viewBox="0 0 100 35" fill="none">
                     <path d="M0 25 C20 28, 30 15, 50 20 C70 25, 80 5, 100 2" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
@@ -420,46 +422,47 @@
                   </svg>
                 </div>
                 <div class="flex items-center justify-between text-xs mt-3">
-                  <span class="text-slate-400">Trends this month</span>
-                  <span class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">+14.88%</span>
+                  <span class="text-zinc-400 font-medium">Trends this month</span>
+                  <span class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">+14.88%</span>
                 </div>
               </div>
 
-              <div class="glass-card p-6 rounded-3xl shadow-card border border-white flex flex-col justify-between">
+              <!-- Card 3: Tandeo Signature Deep Charcoal Focal Card -->
+              <div class="bg-[#18181B] text-white p-6 rounded-[24px] shadow-card flex flex-col justify-between border border-zinc-800">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Prospect Outreach</p>
-                    <p class="text-2xl font-extrabold text-slate-900 mt-1">34</p>
+                    <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Prospect Outreach</p>
+                    <p class="text-3xl font-extrabold text-white mt-1 tracking-tight">34</p>
                   </div>
                   <svg class="w-28 h-10 overflow-visible" viewBox="0 0 100 35" fill="none">
-                    <path d="M0 18 C20 10, 35 30, 55 12 C75 -2, 85 28, 100 15" stroke="#ef4444" stroke-width="3" stroke-linecap="round" fill="none"/>
-                    <circle cx="100" cy="15" r="3.5" fill="#ef4444" />
+                    <path d="M0 18 C20 10, 35 30, 55 12 C75 -2, 85 28, 100 15" stroke="#D6EE47" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <circle cx="100" cy="15" r="3.5" fill="#D6EE47" />
                   </svg>
                 </div>
                 <div class="flex items-center justify-between text-xs mt-3">
-                  <span class="text-slate-400">Target response rate</span>
-                  <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">-5.67%</span>
+                  <span class="text-zinc-400 font-medium">Target response rate</span>
+                  <span class="font-bold text-[#18181B] bg-[#D6EE47] px-2.5 py-0.5 rounded-full">-5.67%</span>
                 </div>
               </div>
             </div>
 
             <!-- LINKEDIN 1-CLICK CONNECTION BAR -->
-            <div class="glass-card p-5 lg:p-6 rounded-3xl shadow-card border border-blue-200/80 bg-gradient-to-r from-white/95 via-blue-50/50 to-white/95 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="glass-card p-5 lg:p-6 flex flex-col lg:flex-row items-center justify-between gap-4">
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-[#0A66C2] text-white flex items-center justify-center text-xl shadow-md shadow-blue-600/25 shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#18181B] text-[#D6EE47] flex items-center justify-center text-xl shadow-sm shrink-0">
                   <i class="fa-brands fa-linkedin-in"></i>
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
-                    <h3 class="font-bold text-slate-900 text-sm">LinkedIn Session Connection</h3>
-                    <span id="linkedinBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
+                    <h3 class="font-bold text-zinc-900 text-sm">LinkedIn Session Connection</h3>
+                    <span id="linkedinBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                       Checking...
                     </span>
-                    <button onclick="toggleFlowModal(true)" class="text-blue-600 hover:text-blue-700 text-xs font-bold underline ml-1">
+                    <button onclick="toggleFlowModal(true)" class="text-zinc-600 hover:text-zinc-900 text-xs font-bold underline ml-1">
                       Flow Guide
                     </button>
                   </div>
-                  <p class="text-xs text-slate-500 mt-0.5">
+                  <p class="text-xs text-zinc-500 mt-0.5">
                     Connect your LinkedIn session so the automated Playwright engine can safely post & comment as you.
                   </p>
                 </div>
@@ -467,16 +470,16 @@
 
               <div class="flex flex-col sm:flex-row items-center gap-2 w-full lg:w-auto">
                 <div class="relative w-full sm:w-80">
-                  <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input id="linkedinCookieInput" oninput="validateCookieFormat(this.value)" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-8 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 font-mono outline-none">
+                  <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                  <input id="linkedinCookieInput" oninput="validateCookieFormat(this.value)" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-8 py-2.5 rounded-full text-xs text-zinc-800 placeholder-zinc-400 font-mono outline-none">
                   <span id="cookieCheckIcon" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs"></span>
                 </div>
                 <div class="flex items-center gap-1.5 w-full sm:w-auto">
-                  <button onclick="testCookieFormat()" title="Test Cookie Format" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm transition">
+                  <button onclick="testCookieFormat()" title="Test Cookie Format" class="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50 shadow-sm transition cursor-pointer">
                     <i class="fa-solid fa-vial-circle-check text-xs"></i> Test
                   </button>
-                  <button onclick="saveLinkedInCookie()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/25 transition whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fa-solid fa-link text-xs"></i> Link Profile
+                  <button onclick="saveLinkedInCookie()" class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#18181B] hover:bg-zinc-800 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-link text-xs text-[#D6EE47]"></i> Link Profile
                   </button>
                 </div>
               </div>
