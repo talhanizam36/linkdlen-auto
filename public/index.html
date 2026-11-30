@@ -435,7 +435,7 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Posts & Reposts</p>
-                    <p class="text-3xl font-extrabold text-zinc-900 mt-1 tracking-tight">104</p>
+                    <p id="kpiPostsCount" class="text-3xl font-extrabold text-zinc-900 mt-1 tracking-tight">0</p>
                   </div>
                   <svg class="w-20 h-9 overflow-visible" viewBox="0 0 100 35" fill="none">
                     <path d="M0 25 C20 28, 30 15, 50 20 C70 25, 80 5, 100 2" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
@@ -443,8 +443,8 @@
                   </svg>
                 </div>
                 <div class="flex items-center justify-between text-xs mt-3">
-                  <span class="text-zinc-400 font-medium">This month</span>
-                  <span class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">+14.88%</span>
+                  <span class="text-zinc-400 font-medium">Total runs</span>
+                  <span id="kpiPostsDelta" class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 executed</span>
                 </div>
               </div>
 
@@ -475,7 +475,7 @@
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#18181B] text-[#D6EE47]">Active</span>
                 </div>
                 <div class="my-1">
-                  <p class="text-3xl font-extrabold text-[#18181B] tracking-tight">96%</p>
+                  <p id="kpiStealthScore" class="text-3xl font-extrabold text-[#18181B] tracking-tight">96%</p>
                 </div>
                 <div class="flex items-center justify-between text-xs">
                   <span class="text-zinc-700 font-semibold">Human-paced delays</span>
@@ -2847,6 +2847,21 @@
           renderCrmTable(data.crm);
         }
         renderDashboardSocialWidgets(data.current_batch, data.crm || []);
+
+        // Dynamic KPI Cards
+        const historyArr = data.history || [];
+        const executedRuns = historyArr.filter(h => ['executed', 'completed', 'approved'].includes((h.status || '').toLowerCase())).length;
+        const postsEl = document.getElementById('kpiPostsCount');
+        const postsDeltaEl = document.getElementById('kpiPostsDelta');
+        if (postsEl) postsEl.textContent = executedRuns * 2;
+        if (postsDeltaEl) postsDeltaEl.textContent = `${executedRuns} runs`;
+
+        const stealthEl = document.getElementById('kpiStealthScore');
+        if (stealthEl && data.settings?.stealth) {
+          const jitter = Number(data.settings.stealth.typing_jitter || 45);
+          const score = Math.min(99, Math.max(70, Math.round(80 + (jitter / 60) * 18)));
+          stealthEl.textContent = `${score}%`;
+        }
 
         if (data.settings?.stealth) {
           const st = data.settings.stealth;
