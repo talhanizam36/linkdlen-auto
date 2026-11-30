@@ -1243,6 +1243,51 @@
 
   </div>
 
+  <!-- LIBRARY POST EDITOR POPUP MODAL -->
+  <div id="libraryEditorModal" class="fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-2xl rounded-[28px] p-6 sm:p-7 shadow-2xl border border-zinc-200/80 space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl bg-[#18181B] text-[#D6EE47] flex items-center justify-center text-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-zinc-900 text-base">Post Editor</h3>
+            <p id="libModalSubtitle" class="text-[11px] text-zinc-500">Edit your post below and save directly to today's active draft.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLibraryEditorModal()" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="libModalBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D6EE47] text-[#18181B]">Template</span>
+          <span id="libModalCharCount" class="font-mono text-[11px] font-bold text-zinc-500">0 chars</span>
+        </div>
+        <textarea id="libModalPostText" rows="9" oninput="document.getElementById('libModalCharCount').textContent = this.value.length + ' chars'" class="glass-input w-full p-4 rounded-2xl text-xs text-zinc-800 leading-relaxed outline-none resize-y" placeholder="Write or edit your LinkedIn post..."></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+        <button type="button" onclick="copyLibraryModalPost()" class="px-4 py-2 rounded-full text-xs font-bold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition cursor-pointer">
+          <i class="fa-regular fa-copy mr-1"></i> Copy
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeLibraryEditorModal()" class="px-4 py-2 rounded-full text-xs font-bold text-zinc-600 bg-white border border-zinc-200 hover:bg-zinc-50 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" onclick="applyLibraryModalPost(false)" class="px-4 py-2 rounded-full text-xs font-bold text-[#18181B] bg-[#D6EE47] hover:brightness-95 transition cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Save to Active Draft
+          </button>
+          <button type="button" onclick="applyLibraryModalPost(true)" class="px-5 py-2 rounded-full text-xs font-bold text-white bg-[#18181B] hover:bg-zinc-800 transition cursor-pointer">
+            Save & Go to Dashboard &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CONNECTION FLOW EXPLANATION MODAL -->
   <div id="flowModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="glass-card w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/90 space-y-6 max-h-[90vh] overflow-y-auto">
@@ -2542,16 +2587,56 @@
       });
     }
 
-    function useTemplate(idx) {
-      switchTab('dashboard');
-      if (idx === 0) {
-        document.getElementById('editPost').value = "Most companies adopt serverless for cost savings, but they stay for architectural velocity. True serverless requires an event-driven mental shift.\n\n3 Core Rules:\n• Decouple aggressively via EventBridge\n• Optimize initialization & provisioned concurrency\n• Distributed tracing via OpenTelemetry is non-negotiable\n\n#CloudArchitecture #Serverless #DevOps";
-      } else {
-        document.getElementById('editPost').value = "Traditional perimeter security is dead in cloud-native environments. Zero-trust must be embedded directly into your CI/CD pipeline.\n\nEvery workload must assume breach at the cluster and service level.\n\n#Security #DevOps #CloudNative";
-      }
+    function openLibraryEditorModal(title, badgeText, postText) {
+      const modal = document.getElementById('libraryEditorModal');
+      const textarea = document.getElementById('libModalPostText');
+      const badge = document.getElementById('libModalBadge');
+      const subtitle = document.getElementById('libModalSubtitle');
+      const count = document.getElementById('libModalCharCount');
+      if (!modal || !textarea) return;
+      textarea.value = postText || '';
+      if (badge) badge.textContent = badgeText || 'Draft';
+      if (subtitle) subtitle.textContent = title || 'Edit your post below and save directly to today\'s active draft.';
+      if (count) count.textContent = textarea.value.length + ' chars';
+      modal.classList.remove('hidden');
+    }
+
+    function closeLibraryEditorModal() {
+      const modal = document.getElementById('libraryEditorModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function copyLibraryModalPost() {
+      const textarea = document.getElementById('libModalPostText');
+      if (!textarea) return;
+      navigator.clipboard.writeText(textarea.value);
+      showToast('Post copied to clipboard!');
+    }
+
+    async function applyLibraryModalPost(goToDashboard) {
+      const textarea = document.getElementById('libModalPostText');
+      const editPost = document.getElementById('editPost');
+      if (!textarea || !editPost) return;
+      editPost.value = textarea.value;
       updateCounts();
-      showToast('Template loaded into editor!');
-      focusEditor('editPost');
+      if (typeof saveDraftChanges === 'function' && currentBatchData) {
+        await saveDraftChanges();
+      } else {
+        showToast('Post loaded into active draft!');
+      }
+      closeLibraryEditorModal();
+      if (goToDashboard) {
+        switchTab('dashboard', 'navDashboard', 'dockDashboard');
+        scrollToSection('activeBatchSection');
+      }
+    }
+
+    function useTemplate(idx) {
+      const text = idx === 0
+        ? "Most companies adopt serverless for cost savings, but they stay for architectural velocity. True serverless requires an event-driven mental shift.\n\n3 Core Rules:\n• Decouple aggressively via EventBridge\n• Optimize initialization & provisioned concurrency\n• Distributed tracing via OpenTelemetry is non-negotiable\n\n#CloudArchitecture #Serverless #DevOps"
+        : "Traditional perimeter security is dead in cloud-native environments. Zero-trust must be embedded directly into your CI/CD pipeline.\n\nEvery workload must assume breach at the cluster and service level.\n\n#Security #DevOps #CloudNative";
+      const label = idx === 0 ? 'Cloud Architecture' : 'DevOps & SRE';
+      openLibraryEditorModal('Editing Starter Template', label, text);
     }
 
     async function refreshData() {
@@ -3088,14 +3173,11 @@
     function loadLibraryPostToEditor(idx) {
       const item = cachedLibraryHistory[idx];
       if (!item) return;
-      const postEl = document.getElementById('editPost');
-      if (postEl && item.post_preview) {
-        postEl.value = item.post_preview;
-        updateCounts();
-        switchTab('dashboard', 'navDashboard', 'dockDashboard');
-        scrollToSection('activeBatchSection');
-        showToast('Loaded post into Dashboard Draft Editor!');
-      }
+      openLibraryEditorModal(
+        `Editing Batch: ${item.action_id || 'Saved Post'}`,
+        item.status || 'SAVED',
+        item.post_preview || ''
+      );
     }
 
     function renderHistory(items) {
