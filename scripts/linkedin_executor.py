@@ -138,6 +138,9 @@ def find_target_action(redis: Redis) -> tuple[str, dict]:
 
 
 def verify_authentication(page: Page, redis: Optional[Redis] = None):
+    logger.info("Navigating to https://www.linkedin.com/ ...")
+    page.goto("https://www.linkedin.com/", wait_until="domcontentloaded", timeout=45000)
+    human_sleep(2, 3, "homepage cookies")
     logger.info("Navigating to https://www.linkedin.com/feed/...")
     try:
         page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=45000)
