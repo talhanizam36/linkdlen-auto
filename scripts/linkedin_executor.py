@@ -724,4 +724,8 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    try:
+        run()
+    except Exception as e:
+        logger.exception(f"❌ Fatal runner error: {e}")
+        sys.exit(1)
