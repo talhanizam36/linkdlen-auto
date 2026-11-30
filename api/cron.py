@@ -53,10 +53,10 @@ def generate_linkedin_content():
     if not GEMINI_API_KEY:
         raise ValueError("Missing GEMINI_API_KEY environment variable.")
 
-    prompt = """You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
+    prompt = """You are an elite B2B LinkedIn Thought Leader, Senior Web Developer, and Shopify Expert.
 Generate a comprehensive daily LinkedIn automation batch consisting of 4 distinct actions:
 
-1. "post": A high-impact, professional thought-leadership post (150-250 words) on cutting-edge topics (e.g., Cloud Architecture, Serverless Systems, AI Engineering, DevOps). Include a captivating hook, concise bulleted takeaways, an engaging question call-to-action (CTA), and 3-5 relevant hashtags.
+1. "post": A high-impact, professional thought-leadership post (150-250 words) on cutting-edge topics (e.g., Shopify & Shopify Plus, Custom Liquid Themes, Headless Commerce, Web Performance, React/Next.js, Conversion Rate Optimization). Include a captivating hook, concise bulleted takeaways, an engaging question call-to-action (CTA), and 3-5 relevant hashtags.
 2. "quote_repost": A sharp 2-3 sentence commentary (40-75 words) offering an authoritative, forward-looking perspective to pair with a quote-repost of high-value industry content.
 3. "comments": A list of exactly 3 distinct, insightful, value-adding comments (30-60 words each) suitable for engaging with peers' posts in cloud computing and tech.
 4. "connects": A list of exactly 3 personalized connection request notes (STRICTLY UNDER 280 CHARACTERS each, including spaces) tailored for tech founders, CTOs, and engineering leaders.

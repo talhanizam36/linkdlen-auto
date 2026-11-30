@@ -149,7 +149,7 @@ def generate_fresh_batch(custom_topic: str = "") -> dict:
 
     topic_clause = f"\nCRITICAL SPECIAL FOCUS: The user specifically requested this post topic/theme: '{custom_topic}'. Tailor all post hooks, bullet takeaways, and commentary around this theme.\n" if custom_topic else ""
 
-    prompt = f"""You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
+    prompt = f"""You are an elite B2B LinkedIn Thought Leader, Senior Web Developer, and Shopify Expert.
 Generate a comprehensive daily LinkedIn automation batch consisting of 4 distinct actions:
 {topic_clause}
 1. "post": A high-impact, professional thought-leadership post (150-250 words) on cutting-edge topics (e.g., Cloud Architecture, Serverless Systems, AI Engineering, DevOps). Include a captivating hook, concise bulleted takeaways, an engaging question call-to-action (CTA), and 3-5 relevant hashtags.
@@ -207,9 +207,9 @@ def generate_30_day_calendar(topic_focus: str = "") -> dict:
         raise ValueError("Missing GEMINI_API_KEY environment variable.")
 
     current_month_label = time.strftime("%B %Y", time.gmtime())
-    prompt = f"""You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
+    prompt = f"""You are an elite B2B LinkedIn Thought Leader, Senior Web Developer, and Shopify Expert.
 Generate a comprehensive 30-Day LinkedIn Content Calendar roadmap specifically tailored for {current_month_label}.
-{f"Special Domain Focus: '{topic_focus}'" if topic_focus else "Special Domain Focus: Cloud Architecture, Serverless Systems, AI Engineering, DevOps, and B2B SaaS Growth."}
+{f"Special Domain Focus: '{topic_focus}'" if topic_focus else "Special Domain Focus: Shopify & Shopify Plus, Custom Liquid Themes, Headless Commerce, Web Performance, React/Next.js, and E-Commerce Growth."}
 
 For each day (Day 1 to Day 30), provide:
 - "day": integer (1 to 30)
