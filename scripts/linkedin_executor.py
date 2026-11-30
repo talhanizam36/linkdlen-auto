@@ -613,13 +613,14 @@ def run():
             launch_kwargs["proxy"] = proxy_cfg
             logger.info(f"Using Residential Proxy: {proxy_server}")
 
-        browser: Browser = p.chromium.launch(**launch_kwargs)
+        try:
+            browser: Browser = p.chromium.launch(channel="chrome", **launch_kwargs)
+        except Exception:
+            browser: Browser = p.chromium.launch(**launch_kwargs)
 
         context: BrowserContext = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
             viewport={"width": 1280, "height": 800},
-            locale="en-US",
-            timezone_id="America/New_York"
+            locale="en-US"
         )
 
         context.add_init_script("""
