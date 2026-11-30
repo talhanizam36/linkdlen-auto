@@ -138,9 +138,21 @@ def find_target_action(redis: Redis) -> tuple[str, dict]:
 
 
 def verify_authentication(page: Page, redis: Optional[Redis] = None):
-    logger.info("Navigating to https://www.linkedin.com/ ...")
-    page.goto("https://www.linkedin.com/", wait_until="domcontentloaded", timeout=45000)
-    human_sleep(2, 3, "homepage cookies")
+    logger.info("Navigating to https://www.linkedin.com/login to initialize base cookies...")
+    page.goto("https://www.linkedin.com/login", wait_until="domcontentloaded", timeout=45000)
+    human_sleep(2, 3, "base cookies")
+    if LINKEDIN_LI_AT_COOKIE:
+        page.context.add_cookies([
+            {
+                "name": "li_at",
+                "value": LINKEDIN_LI_AT_COOKIE,
+                "domain": ".linkedin.com",
+                "path": "/",
+                "secure": True,
+                "httpOnly": True,
+                "sameSite": "None"
+            }
+        ])
     logger.info("Navigating to https://www.linkedin.com/feed/...")
     try:
         page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=45000)
@@ -616,18 +628,6 @@ def run():
         Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
         Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
         """)
-
-        context.add_cookies([
-            {
-                "name": "li_at",
-                "value": LINKEDIN_LI_AT_COOKIE,
-                "domain": ".linkedin.com",
-                "path": "/",
-                "secure": True,
-                "httpOnly": True,
-                "sameSite": "None"
-            }
-        ])
 
         # Fetch stealth configuration & active lead persona from Redis
         raw_stealth = redis.get("linkedin_stealth_settings")
