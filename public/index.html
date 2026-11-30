@@ -411,55 +411,75 @@
           <!-- ================= TAB 1: DASHBOARD ================= -->
           <div id="tabDashboard" class="tab-content active space-y-6">
 
-            <!-- KPI Row (Tandeo Bento Grid) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <!-- Card 1: Tandeo Signature Acid-Lime Hero Card -->
-              <div class="bg-[#D6EE47] p-6 rounded-[24px] shadow-card flex items-center gap-4 border border-[#c6df36]">
-                <div class="w-12 h-12 rounded-2xl bg-[#18181B] text-[#D6EE47] font-extrabold flex items-center justify-center text-sm shadow-sm">
-                  TN
+            <!-- 4-Up KPI Row (Tandeo Bento Grid) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <!-- Card 1: Tandeo Signature Deep Charcoal Card -->
+              <div class="bg-[#18181B] text-white p-5 rounded-[24px] shadow-card flex flex-col justify-between border border-zinc-800">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-regular fa-clock text-[#D6EE47]"></i> Daily Batch
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-[#D6EE47] animate-pulse"></span>
                 </div>
-                <div>
-                  <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-700">Daily Workspace</p>
-                  <h3 class="font-extrabold text-[#18181B] text-lg leading-tight">Hello Talha</h3>
-                  <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-bold bg-[#18181B] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#D6EE47] animate-pulse"></span> Awaiting Review
-                  </div>
+                <div class="my-2">
+                  <h3 class="font-extrabold text-white text-2xl tracking-tight">Hello Talha</h3>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">4 actions queued for today</p>
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-800 text-[#D6EE47] w-fit">
+                  Awaiting Review
                 </div>
               </div>
 
               <!-- Card 2: Crisp White KPI Card -->
-              <div class="glass-card p-6 flex flex-col justify-between">
+              <div class="glass-card p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Posts & Reposts</p>
                     <p class="text-3xl font-extrabold text-zinc-900 mt-1 tracking-tight">104</p>
                   </div>
-                  <svg class="w-28 h-10 overflow-visible" viewBox="0 0 100 35" fill="none">
+                  <svg class="w-20 h-9 overflow-visible" viewBox="0 0 100 35" fill="none">
                     <path d="M0 25 C20 28, 30 15, 50 20 C70 25, 80 5, 100 2" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
                     <circle cx="100" cy="2" r="3.5" fill="#10b981" />
                   </svg>
                 </div>
                 <div class="flex items-center justify-between text-xs mt-3">
-                  <span class="text-zinc-400 font-medium">Trends this month</span>
+                  <span class="text-zinc-400 font-medium">This month</span>
                   <span class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">+14.88%</span>
                 </div>
               </div>
 
-              <!-- Card 3: Tandeo Signature Deep Charcoal Focal Card -->
-              <div class="bg-[#18181B] text-white p-6 rounded-[24px] shadow-card flex flex-col justify-between border border-zinc-800">
+              <!-- Card 3: Crisp White KPI Card -->
+              <div class="glass-card p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Prospect Outreach</p>
-                    <p class="text-3xl font-extrabold text-white mt-1 tracking-tight">34</p>
+                    <p id="kpiProspectCount" class="text-3xl font-extrabold text-zinc-900 mt-1 tracking-tight">34</p>
                   </div>
-                  <svg class="w-28 h-10 overflow-visible" viewBox="0 0 100 35" fill="none">
-                    <path d="M0 18 C20 10, 35 30, 55 12 C75 -2, 85 28, 100 15" stroke="#D6EE47" stroke-width="3" stroke-linecap="round" fill="none"/>
-                    <circle cx="100" cy="15" r="3.5" fill="#D6EE47" />
+                  <svg class="w-20 h-9 overflow-visible" viewBox="0 0 100 35" fill="none">
+                    <path d="M0 18 C20 10, 35 30, 55 12 C75 -2, 85 28, 100 15" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <circle cx="100" cy="15" r="3.5" fill="#18181B" />
                   </svg>
                 </div>
                 <div class="flex items-center justify-between text-xs mt-3">
-                  <span class="text-zinc-400 font-medium">Target response rate</span>
-                  <span class="font-bold text-[#18181B] bg-[#D6EE47] px-2.5 py-0.5 rounded-full">-5.67%</span>
+                  <span class="text-zinc-400 font-medium">CRM tracked</span>
+                  <span class="font-bold text-zinc-700 bg-zinc-100 px-2.5 py-0.5 rounded-full">De-dup On</span>
+                </div>
+              </div>
+
+              <!-- Card 4: Tandeo Signature Acid-Lime KPI Card -->
+              <div class="bg-[#D6EE47] p-5 rounded-[24px] shadow-card flex flex-col justify-between border border-[#c6df36]">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-[#18181B]"></i> Stealth Score
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#18181B] text-[#D6EE47]">Active</span>
+                </div>
+                <div class="my-1">
+                  <p class="text-3xl font-extrabold text-[#18181B] tracking-tight">96%</p>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-zinc-700 font-semibold">Human-paced delays</span>
+                  <span class="font-bold text-[#18181B]">Safe</span>
                 </div>
               </div>
             </div>
@@ -752,6 +772,38 @@
 
               <!-- Right Schedule & Audit Sidebar -->
               <div class="space-y-6">
+
+                <!-- Target Connections (Tandeo "Who's around" Style) -->
+                <div class="glass-card p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="font-extrabold text-zinc-900 text-sm">Target Connections</h3>
+                      <p class="text-[11px] text-zinc-400">People queued &amp; contacted in CRM</p>
+                    </div>
+                    <button type="button" onclick="switchTab('crmTab', 'navCrm', 'dockCrm')" title="Open Smart Lead CRM" class="w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-zinc-600 transition cursor-pointer">
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                    </button>
+                  </div>
+                  <div id="dashboardConnectionsList" class="space-y-2.5 text-xs">
+                    <p class="text-zinc-400 text-center py-3">Loading target connections...</p>
+                  </div>
+                </div>
+
+                <!-- Queued Comment Posts (Tandeo "Activity / Agenda" Style) -->
+                <div class="glass-card p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="font-extrabold text-zinc-900 text-sm">Posts to Comment On</h3>
+                      <p class="text-[11px] text-zinc-400">Live feed targets &amp; drafted replies</p>
+                    </div>
+                    <button type="button" onclick="focusEditor('editComment1')" title="Edit Comments" class="w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-zinc-600 transition cursor-pointer">
+                      <i class="fa-solid fa-pen text-[11px]"></i>
+                    </button>
+                  </div>
+                  <div id="dashboardCommentsList" class="space-y-2.5 text-xs">
+                    <p class="text-zinc-400 text-center py-3">Loading queued comments...</p>
+                  </div>
+                </div>
 
                 <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
                   <div class="flex items-center justify-between">
@@ -1150,20 +1202,60 @@
                 </div>
               </div>
 
-              <!-- 7-Column Weekday Header (Monthly Calendar Style) -->
-              <div class="hidden lg:grid grid-cols-7 gap-2.5 px-1 pt-2 text-center text-[10px] font-extrabold text-zinc-400 tracking-widest uppercase">
-                <span>Mon</span>
-                <span>Tue</span>
-                <span>Wed</span>
-                <span>Thu</span>
-                <span>Fri</span>
-                <span class="text-zinc-300">Sat</span>
-                <span class="text-zinc-300">Sun</span>
-              </div>
+              <!-- Tandeo Split View: Month Grid (Left) + Selected Day Detail Panel (Right) -->
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 pt-2 items-start">
+                <!-- Left 65%: Month Grid -->
+                <div class="xl:col-span-8 bg-zinc-50/70 rounded-[24px] p-4 border border-zinc-200/70 space-y-3">
+                  <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 text-xs">
+                        <i class="fa-regular fa-calendar"></i>
+                      </span>
+                      <h4 class="font-extrabold text-zinc-900 text-sm">Monthly Cycle (Day 1 – 30)</h4>
+                    </div>
+                    <div class="flex items-center gap-2 text-[10px] font-bold text-zinc-500">
+                      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D6EE47] border border-zinc-400"></span> Auto</span>
+                      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#18181B]"></span> Review</span>
+                      <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-zinc-300"></span> Rest</span>
+                    </div>
+                  </div>
 
-              <!-- 30-Day Monthly Grid Container -->
-              <div id="monthlyCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-1">
-                <!-- Dynamically rendered day cards (Day 1 to Day 30) -->
+                  <!-- 7-Column Weekday Header -->
+                  <div class="hidden lg:grid grid-cols-7 gap-2 px-1 text-center text-[10px] font-extrabold text-zinc-400 tracking-widest uppercase">
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span>Thu</span>
+                    <span>Fri</span>
+                    <span class="text-zinc-300">Sat</span>
+                    <span class="text-zinc-300">Sun</span>
+                  </div>
+
+                  <!-- 30-Day Monthly Grid Container -->
+                  <div id="monthlyCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+                    <!-- Dynamically rendered day cards (Day 1 to Day 30) -->
+                  </div>
+                </div>
+
+                <!-- Right 35%: Selected Day Detail Panel (Tandeo Calendar Style) -->
+                <div id="calendarDayDetailPanel" class="xl:col-span-4 bg-white rounded-[24px] p-5 border border-zinc-200/80 shadow-card space-y-4 sticky top-4">
+                  <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full bg-[#18181B] text-[#D6EE47] flex items-center justify-center text-xs font-extrabold" id="detailDayNumBadge">1</span>
+                      <div>
+                        <h4 id="detailDayTitle" class="font-extrabold text-zinc-900 text-sm">Day 1</h4>
+                        <p id="detailDaySubtitle" class="text-[11px] text-zinc-400">Select any day to inspect</p>
+                      </div>
+                    </div>
+                    <button type="button" onclick="openCalendarDayModal(selectedCalendarDay)" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#18181B] text-white hover:bg-zinc-800 transition cursor-pointer">
+                      <i class="fa-solid fa-pen mr-1 text-[#D6EE47]"></i> Edit Day
+                    </button>
+                  </div>
+
+                  <div id="detailDayBody" class="space-y-3 text-xs">
+                    <p class="text-zinc-400 text-center py-6">Click any day cell on the left calendar to view its scheduled post, time slot, and controls.</p>
+                  </div>
+                </div>
               </div>
 
             </div>
@@ -2677,6 +2769,7 @@
         if (data.crm) {
           renderCrmTable(data.crm);
         }
+        renderDashboardSocialWidgets(data.current_batch, data.crm || []);
 
         if (data.settings?.stealth) {
           const st = data.settings.stealth;
@@ -3634,6 +3727,151 @@
       syncMonthlyCalendarToCloud();
     }
 
+    function renderDashboardSocialWidgets(batch, crmList) {
+      const kpiEl = document.getElementById('kpiProspectCount');
+      if (kpiEl && Array.isArray(crmList)) {
+        kpiEl.textContent = crmList.length || 0;
+      }
+
+      const connEl = document.getElementById('dashboardConnectionsList');
+      if (connEl) {
+        const crmRows = (Array.isArray(crmList) ? crmList : []).slice(0, 4).map(l => {
+          const name = l.name || 'LinkedIn Prospect';
+          const role = l.headline || 'Industry Leader';
+          const status = l.status || 'Invited';
+          const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'P';
+          const isConn = status === 'Connected';
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-2 rounded-2xl hover:bg-zinc-50 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-8 h-8 rounded-full bg-[#18181B] text-[#D6EE47] font-extrabold text-[10px] flex items-center justify-center">${initials}</div>
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isConn ? 'bg-emerald-500' : 'bg-[#D6EE47]'} ring-2 ring-white"></span>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-zinc-900 truncate">${name}</p>
+                  <p class="text-[10px] text-zinc-400 truncate">${role}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isConn ? 'bg-emerald-50 text-emerald-700' : 'bg-[#D6EE47] text-[#18181B]'}">• ${status}</span>
+            </div>
+          `;
+        });
+
+        const queuedNotes = (batch?.data?.connects || []).slice(0, 3).map((note, idx) => `
+          <div onclick="focusEditor('editNote${idx + 1}')" class="flex items-center justify-between gap-2.5 p-2 rounded-2xl bg-zinc-50/80 hover:bg-zinc-100/80 transition cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-zinc-200 text-zinc-700 font-extrabold text-[10px] flex items-center justify-center shrink-0">#${idx + 1}</div>
+              <div class="min-w-0">
+                <p class="font-bold text-zinc-800 truncate">Queued Invite #${idx + 1}</p>
+                <p class="text-[10px] text-zinc-500 truncate">${note}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white border border-zinc-200 text-zinc-700 shrink-0">• Queued</span>
+          </div>
+        `);
+
+        const combined = [...crmRows, ...queuedNotes].slice(0, 5);
+        connEl.innerHTML = combined.length ? combined.join('') : '<p class="text-zinc-400 text-center py-3">No connections queued yet.</p>';
+      }
+
+      const commEl = document.getElementById('dashboardCommentsList');
+      if (commEl) {
+        const targetUrl = batch?.target_post_url || '';
+        const comments = batch?.data?.comments || [];
+        let html = '';
+        if (targetUrl) {
+          html += `
+            <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#D6EE47]/30 border border-[#c6df36]/50">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#18181B] mt-1 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-extrabold text-zinc-900 text-[11px]">Pinned Target Post</p>
+                <a href="${targetUrl}" target="_blank" class="text-[10px] text-zinc-700 underline truncate block">${targetUrl}</a>
+              </div>
+            </div>
+          `;
+        }
+        html += comments.slice(0, 3).map((c, idx) => `
+          <div onclick="focusEditor('editComment${idx + 1}')" class="flex items-start gap-2.5 p-2 rounded-2xl hover:bg-zinc-50 transition cursor-pointer border-l-2 border-[#D6EE47] pl-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-zinc-900 text-[11px]">Feed Post #${idx + 1} Reply</span>
+                <span class="text-[9px] font-bold text-zinc-400">Context-AI</span>
+              </div>
+              <p class="text-[10px] text-zinc-500 line-clamp-2 mt-0.5">${c}</p>
+            </div>
+          </div>
+        `).join('');
+        commEl.innerHTML = html || '<p class="text-zinc-400 text-center py-3">No comments queued for today.</p>';
+      }
+    }
+
+    let selectedCalendarDay = 1;
+
+    function selectCalendarDay(dayNum) {
+      selectedCalendarDay = dayNum;
+      renderMonthlyCalendarGrid(monthlyCalendarData);
+      renderSelectedDayDetailPanel(dayNum);
+    }
+
+    function renderSelectedDayDetailPanel(dayNum) {
+      const numBadge = document.getElementById('detailDayNumBadge');
+      const titleEl = document.getElementById('detailDayTitle');
+      const subEl = document.getElementById('detailDaySubtitle');
+      const bodyEl = document.getElementById('detailDayBody');
+      if (!bodyEl) return;
+
+      const d = monthlyCalendarData[String(dayNum)] || monthlyCalendarData[dayNum] || {
+        day: dayNum,
+        theme: 'Industry Insight',
+        topic: 'Cloud & Tech Innovations',
+        post_text: 'Consistency builds authority in B2B tech.',
+        hashtags: ['#Tech', '#Growth'],
+        is_auto_pilot: false,
+        is_rest_day: (dayNum % 7 === 6 || dayNum % 7 === 0),
+        time_slot: '08:00 AM UTC'
+      };
+
+      if (numBadge) numBadge.textContent = dayNum;
+      if (titleEl) titleEl.textContent = `Day ${dayNum} · ${d.theme || 'Scheduled'}`;
+      if (subEl) subEl.textContent = d.is_rest_day ? 'Rest / Skip Day' : `${d.time_slot || '08:00 AM UTC'} · ${d.is_auto_pilot ? 'Auto-Pilot' : 'Human Review'}`;
+
+      if (d.is_rest_day) {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-zinc-50 border border-dashed border-zinc-300 text-center space-y-3">
+            <p class="text-xs font-bold text-zinc-700">☕ Rest Day (Automation Paused)</p>
+            <p class="text-[11px] text-zinc-400">No LinkedIn post will publish on Day ${dayNum}.</p>
+            <button type="button" onclick="quickToggleDayPause(${dayNum})" class="px-4 py-2 rounded-full text-xs font-bold bg-[#18181B] text-[#D6EE47] hover:bg-zinc-800 transition cursor-pointer">
+              <i class="fa-solid fa-play mr-1"></i> Resume Day ${dayNum}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const tagsHtml = (d.hashtags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 text-[10px] font-bold">${t}</span>`).join(' ');
+      bodyEl.innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/70 border-l-4 ${d.is_auto_pilot ? 'border-l-[#D6EE47]' : 'border-l-[#18181B]'} space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">${d.topic || 'Scheduled Post'}</span>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${d.is_auto_pilot ? 'bg-[#D6EE47] text-[#18181B]' : 'bg-[#18181B] text-white'}">${d.is_auto_pilot ? 'Auto-Pilot' : 'Review'}</span>
+            </div>
+            <p class="text-xs text-zinc-700 leading-relaxed whitespace-pre-line">${d.post_text || ''}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+          <div class="flex items-center gap-2 pt-2 border-t border-zinc-100">
+            <button type="button" onclick="quickToggleDayPause(${dayNum})" class="flex-1 py-2 rounded-full text-xs font-bold bg-zinc-100 hover:bg-rose-50 text-zinc-700 hover:text-rose-600 transition cursor-pointer">
+              <i class="fa-solid fa-pause mr-1"></i> Pause Day
+            </button>
+            <button type="button" onclick="openCalendarDayModal(${dayNum})" class="flex-1 py-2 rounded-full text-xs font-bold bg-[#18181B] text-white hover:bg-zinc-800 transition cursor-pointer">
+              <i class="fa-solid fa-sliders mr-1 text-[#D6EE47]"></i> Configure
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderMonthlyCalendarGrid(calendar) {
       if (calendar && Object.keys(calendar).length > 0) {
         monthlyCalendarData = calendar;
@@ -3689,10 +3927,13 @@
           if (isAuto) autoPilotCount++;
         }
 
+        const isSelected = (i === selectedCalendarDay);
+        const selRing = isSelected ? 'ring-2 ring-[#18181B] border-[#18181B]' : '';
+
         if (isRest) {
           // Sleek Muted Rest Day Calendar Cell
           cardsHtml += `
-            <div onclick="openCalendarDayModal(${i})" class="group rounded-2xl p-3 border border-dashed border-zinc-300 bg-zinc-50/70 hover:bg-white hover:border-zinc-400 transition cursor-pointer flex flex-col justify-between min-h-[140px]">
+            <div onclick="selectCalendarDay(${i})" class="group rounded-2xl p-3 border border-dashed border-zinc-300 bg-zinc-50/70 hover:bg-white hover:border-zinc-400 transition cursor-pointer flex flex-col justify-between min-h-[130px] ${selRing}">
               <div class="flex items-center justify-between">
                 <span class="w-6 h-6 rounded-full bg-zinc-200 text-zinc-600 font-extrabold text-[11px] flex items-center justify-center">
                   ${i}
@@ -3718,7 +3959,7 @@
           const theme = d.theme || 'Insight';
 
           cardsHtml += `
-            <div onclick="openCalendarDayModal(${i})" class="group bg-white rounded-2xl p-3 border border-zinc-200/80 hover:border-[#18181B] shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[140px]">
+            <div onclick="selectCalendarDay(${i})" class="group bg-white rounded-2xl p-3 border border-zinc-200/80 hover:border-[#18181B] shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between min-h-[130px] ${selRing}">
               <div class="flex items-center justify-between gap-1">
                 <span class="w-6 h-6 rounded-full ${isAuto ? 'bg-[#D6EE47] text-[#18181B]' : 'bg-[#18181B] text-white'} font-extrabold text-[11px] flex items-center justify-center shrink-0">
                   ${i}
@@ -3745,6 +3986,7 @@
       }
 
       grid.innerHTML = cardsHtml;
+      renderSelectedDayDetailPanel(selectedCalendarDay);
 
       const statusPill = document.getElementById('calendarStatusPill');
       if (statusPill) {
