@@ -119,7 +119,7 @@ def save_github_secret(secret_name: str, secret_value: str) -> bool:
     return True
 
 
-def trigger_github_workflow(action_id: str) -> dict:
+def trigger_github_workflow(action_id: str, dry_run: bool = False, fast_mode: bool = False) -> dict:
     if not GH_PAT or not GH_REPO:
         raise ValueError("Missing GH_PAT or GH_REPO for GitHub Actions dispatch.")
 
@@ -131,7 +131,11 @@ def trigger_github_workflow(action_id: str) -> dict:
     }
     payload = {
         "event_type": "execute_linkedin_actions",
-        "client_payload": {"action_id": action_id}
+        "client_payload": {
+            "action_id": action_id,
+            "dry_run": "true" if dry_run else "false",
+            "fast_mode": "true" if fast_mode else "false"
+        }
     }
     resp = requests.post(url, json=payload, headers=headers, timeout=10)
     if resp.status_code != 204:
@@ -459,6 +463,7 @@ class handler(BaseHTTPRequestHandler):
                     "slack": bool(SLACK_WEBHOOK_URL),
                     "github": bool(GH_PAT and GH_REPO),
                     "linkedin_connected": is_linkedin_connected(),
+                    "linkedin_session_status": (redis.get("linkedin_session_status") or "active"),
                     "repo": GH_REPO
                 },
                 "schedule": {
@@ -779,6 +784,7 @@ class handler(BaseHTTPRequestHandler):
 
                 logger.info("Dashboard requested saving LINKEDIN_LI_AT_COOKIE to GitHub Secrets...")
                 save_github_secret("LINKEDIN_LI_AT_COOKIE", cookie_val)
+                redis.set("linkedin_session_status", "active")
 
                 self.send_response(200)
                 self._send_cors()
@@ -862,10 +868,12 @@ class handler(BaseHTTPRequestHandler):
                     record["enabled_actions"] = body["enabled_actions"]
                 if "target_post_url" in body:
                     record["target_post_url"] = body["target_post_url"].strip()
-                if "dry_run" in body:
-                    record["dry_run"] = bool(body["dry_run"])
+                dry_run_flag = bool(body.get("dry_run", False))
+                fast_mode_flag = bool(body.get("fast_mode", False))
+                record["dry_run"] = dry_run_flag
+                record["fast_mode"] = fast_mode_flag
                 redis.set(action_id, json.dumps(record))
-                trigger_github_workflow(action_id)
+                trigger_github_workflow(action_id, dry_run=dry_run_flag, fast_mode=fast_mode_flag)
 
                 self.send_response(200)
                 self._send_cors()

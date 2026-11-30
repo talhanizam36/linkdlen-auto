@@ -162,6 +162,35 @@ class handler(BaseHTTPRequestHandler):
 
             redis = get_redis_client()
 
+            # Handle Regenerate Batch
+            if action_raw_value.startswith("regenerate_"):
+                from api.cron import generate_linkedin_content, build_slack_block_kit
+                new_content = generate_linkedin_content()
+                new_action_id = f"action_{int(time.time())}_{action_raw_value[-6:]}"
+                new_record = {
+                    "action_id": new_action_id,
+                    "status": "PENDING",
+                    "created_at": time.time(),
+                    "data": new_content
+                }
+                redis.set(new_action_id, json.dumps(new_record))
+                redis.set("latest_action_id", new_action_id)
+                slack_webhook = os.environ.get("SLACK_WEBHOOK_URL")
+                if slack_webhook:
+                    requests.post(slack_webhook, json=build_slack_block_kit(new_action_id, new_content), timeout=8)
+                update_slack_message(
+                    response_url=response_url,
+                    message_text=f"Regenerated fresh batch `{new_action_id}` and posted a new approval card below.",
+                    status_badge="🔄 *REGENERATED*",
+                    action_id=action_raw_value.replace("regenerate_", ""),
+                    user_name=user_name
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "REGENERATED", "new_action_id": new_action_id}).encode("utf-8"))
+                return
+
             # Handle Rejection
             if action_raw_value.startswith("reject_"):
                 action_id = action_raw_value.replace("reject_", "")

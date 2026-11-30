@@ -599,22 +599,31 @@
                       <div class="text-xs text-slate-400">
                         Status: <span id="batchStatusText" class="font-bold text-amber-600">PENDING APPROVAL</span>
                       </div>
-                      <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-700 bg-slate-100/90 hover:bg-slate-200/70 px-3 py-1.5 rounded-xl border border-slate-200/80 transition select-none" title="Test full automation without actually posting to LinkedIn">
+                      <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-700 bg-slate-100/90 hover:bg-slate-200/70 px-3 py-1.5 rounded-full border border-slate-200/80 transition select-none" title="Test full automation without actually posting to LinkedIn">
                         <input type="checkbox" id="dryRunToggle" onchange="toggleDryRunBadge(this.checked)" class="w-3.5 h-3.5 rounded text-amber-600 accent-amber-600">
                         <span id="dryRunLabel" class="flex items-center gap-1.5 text-slate-600">
                           <i class="fa-solid fa-flask text-amber-500"></i> Simulation Mode
                         </span>
                       </label>
+                      <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-zinc-700 bg-zinc-100 hover:bg-zinc-200/70 px-3 py-1.5 rounded-full border border-zinc-200 transition select-none" title="Use 10-20s delays instead of 5-15 min human intervals">
+                        <input type="checkbox" id="fastModeToggle" class="w-3.5 h-3.5 rounded accent-[#18181B]">
+                        <span class="flex items-center gap-1 text-zinc-700">
+                          <i class="fa-solid fa-bolt text-amber-500"></i> Fast Mode
+                        </span>
+                      </label>
                     </div>
                     <div class="flex items-center gap-2">
-                      <button onclick="saveDraftChanges()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition">
+                      <button onclick="runQuickDryTest()" title="1-Click Dry-Run + Fast Mode Test on GitHub Actions" class="px-3.5 py-2 rounded-full text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+                        <i class="fa-solid fa-vial mr-1"></i> Test Dry-Run
+                      </button>
+                      <button onclick="saveDraftChanges()" class="px-4 py-2 rounded-full text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition cursor-pointer">
                         <i class="fa-solid fa-floppy-disk text-slate-400 mr-1"></i> Save Changes
                       </button>
-                      <button onclick="rejectBatch()" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition">
+                      <button onclick="rejectBatch()" class="px-4 py-2 rounded-full text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition cursor-pointer">
                         <i class="fa-solid fa-xmark mr-1"></i> Reject
                       </button>
-                      <button onclick="approveBatch()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/30 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-check"></i> Approve & Execute Now
+                      <button onclick="approveBatch()" class="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#18181B] hover:bg-zinc-800 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-check text-[#D6EE47]"></i> Approve & Execute Now
                       </button>
                     </div>
                   </div>
@@ -2546,7 +2555,7 @@
         if (data.current_batch) {
           loadBatchIntoUI(data.current_batch);
         }
-        updateLinkedInStatus(data.integrations?.linkedin_connected);
+        updateLinkedInStatus(data.integrations?.linkedin_connected, data.integrations?.linkedin_session_status);
         renderHistory(data.history || []);
 
         if (data.profile) {
@@ -2616,9 +2625,13 @@
       }
     }
 
-    function updateLinkedInStatus(isConnected) {
+    function updateLinkedInStatus(isConnected, sessionStatus) {
       const badge = document.getElementById('linkedinBadge');
-      if (isConnected) {
+      if (isConnected && sessionStatus === 'expired') {
+        badge.textContent = 'COOKIE EXPIRED — RE-LINK';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300 animate-pulse';
+        document.getElementById('linkedinCookieInput').placeholder = 'Session expired! Paste fresh li_at cookie...';
+      } else if (isConnected) {
         badge.textContent = 'CONNECTED';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200';
         document.getElementById('linkedinCookieInput').placeholder = 'Active Session Connected (Paste new to rotate)';
@@ -3135,10 +3148,19 @@
       }
     }
 
+    async function runQuickDryTest() {
+      const dryToggle = document.getElementById('dryRunToggle');
+      const fastToggle = document.getElementById('fastModeToggle');
+      if (dryToggle) dryToggle.checked = true;
+      if (fastToggle) fastToggle.checked = true;
+      await approveBatch();
+    }
+
     async function approveBatch() {
       if (!currentBatchData) return;
       await saveDraftChanges();
       const isDryRun = document.getElementById('dryRunToggle') ? document.getElementById('dryRunToggle').checked : false;
+      const isFastMode = document.getElementById('fastModeToggle') ? document.getElementById('fastModeToggle').checked : false;
       const targetUrl = document.getElementById('targetPostUrlInput') ? document.getElementById('targetPostUrlInput').value.trim() : '';
 
       showToast(isDryRun ? '🧪 Triggering DRY RUN Simulation on GitHub Actions...' : '🚀 Dispatching LIVE Playwright Runner to GitHub Actions...');
@@ -3151,7 +3173,8 @@
             action_id: currentBatchData.action_id,
             enabled_actions: getEnabledActions(),
             target_post_url: targetUrl,
-            dry_run: isDryRun
+            dry_run: isDryRun,
+            fast_mode: isFastMode
           })
         });
         const resp = await res.json();

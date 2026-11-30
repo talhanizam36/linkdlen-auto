@@ -137,7 +137,7 @@ def find_target_action(redis: Redis) -> tuple[str, dict]:
     raise ValueError("No action with status 'APPROVED' found to execute.")
 
 
-def verify_authentication(page: Page):
+def verify_authentication(page: Page, redis: Optional[Redis] = None):
     logger.info("Navigating to https://www.linkedin.com/feed/...")
     page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=45000)
     human_sleep(3, 6, "initial feed load")
@@ -147,11 +147,20 @@ def verify_authentication(page: Page):
 
     if "checkpoint" in current_url or "challenge" in current_url:
         page.screenshot(path="auth_checkpoint.png")
+        if redis:
+            redis.set("linkedin_session_status", "expired")
+        notify_slack("🚨 *LinkedIn Checkpoint / Verification Required!* Re-link your `li_at` cookie at https://linkdlen-auto-arwet.vercel.app")
         raise RuntimeError("LinkedIn authentication triggered a security verification checkpoint/CAPTCHA.")
 
     if "login" in current_url or "authwall" in current_url:
         page.screenshot(path="auth_login_redirect.png")
+        if redis:
+            redis.set("linkedin_session_status", "expired")
+        notify_slack("🚨 *LinkedIn `li_at` Cookie Expired!* Please paste a fresh cookie in the dashboard: https://linkdlen-auto-arwet.vercel.app")
         raise RuntimeError("LinkedIn rejected li_at session cookie (redirected to login/authwall).")
+
+    if redis:
+        redis.set("linkedin_session_status", "active")
 
     try:
         page.wait_for_selector("nav.global-nav, div[data-view-name*='feed'], button:has-text('Start a post')", timeout=15000)
@@ -282,9 +291,17 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str], target_po
 
 
 # ACTION 3: Context-Aware Auto-Commenting on Target Posts
-def execute_comments(page: Page, comments: List[str], logs: List[str], comment_strategy: str = "dynamic", cooldown_sec: int = 400, target_post_url: str = "", dry_run: bool = False, max_comments: int = 3):
+def execute_comments(page: Page, comments: List[str], logs: List[str], comment_strategy: str = "dynamic", cooldown_sec: int = 400, target_post_url: str = "", dry_run: bool = False, max_comments: int = 3, redis: Optional[Redis] = None):
     logger.info(f"--- [Action 3/4] Auto-Commenting on Target Posts (Strategy: {comment_strategy}, Max: {max_comments}) ---")
     logs.append(f"Action 3 (Comments): Initiated (Strategy: {comment_strategy})")
+
+    commented_urns = []
+    if redis:
+        try:
+            raw_urns = redis.get("linkedin_commented_urns")
+            commented_urns = json.loads(raw_urns) if raw_urns else []
+        except Exception:
+            commented_urns = []
 
     # If user provided a specific post URL, prioritize direct engagement on that URL!
     if target_post_url and "linkedin.com" in target_post_url:
@@ -341,14 +358,21 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
         page.evaluate(f"window.scrollBy(0, {scroll_amount})")
         human_sleep(2, 4, f"scroll post #{idx + 1}")
 
+        post_elements = page.locator("div.feed-shared-update-v2, div[data-urn*='activity']")
+        post_urn = ""
+        real_post_text = ""
+        if post_elements.count() > idx:
+            try:
+                post_urn = post_elements.nth(idx).get_attribute("data-urn") or ""
+                if post_urn and post_urn in commented_urns:
+                    logger.info(f"⏭️ Skipping already-commented post URN: {post_urn}")
+                    logs.append(f"Action 3 (Comment #{idx + 1}): Skipped duplicate URN {post_urn}")
+                    continue
+                real_post_text = post_elements.nth(idx).inner_text()
+            except Exception:
+                pass
+
         if comment_strategy == "dynamic":
-            post_elements = page.locator("div.feed-shared-update-v2, div[data-urn*='activity']")
-            real_post_text = ""
-            if post_elements.count() > idx:
-                try:
-                    real_post_text = post_elements.nth(idx).inner_text()
-                except Exception:
-                    pass
             actual_comment_text = generate_contextual_comment(real_post_text, fallback_comment)
         else:
             actual_comment_text = fallback_comment
@@ -381,6 +405,12 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
                     human_sleep(3, 5, f"submit comment #{idx + 1}")
                     logs.append(f"Action 3 (Comment #{idx + 1}): Published ({'Contextual AI' if comment_strategy == 'dynamic' else 'Pre-drafted'})")
                     logger.info(f"✅ Comment #{idx + 1} published!")
+                    if redis and post_urn:
+                        try:
+                            commented_urns.append(post_urn)
+                            redis.set("linkedin_commented_urns", json.dumps(commented_urns[-500:]))
+                        except Exception:
+                            pass
 
         except Exception as comment_err:
             logger.error(f"Failed to post comment #{idx + 1}: {comment_err}")
@@ -636,7 +666,7 @@ def run():
         page = context.new_page()
 
         try:
-            verify_authentication(page)
+            verify_authentication(page, redis=redis)
 
             if post_text and enabled_actions.get("post", True):
                 execute_post_creation(page, post_text, execution_logs, dry_run=is_dry_run)
@@ -651,7 +681,7 @@ def run():
                 execution_logs.append("Action 2 (Quote Repost): Skipped by user toggle")
 
             if comments and enabled_actions.get("comments", True):
-                execute_comments(page, comments, execution_logs, comment_strategy=comment_strategy, cooldown_sec=cooldown_sec, target_post_url=target_post_url, dry_run=is_dry_run, max_comments=max_comments)
+                execute_comments(page, comments, execution_logs, comment_strategy=comment_strategy, cooldown_sec=cooldown_sec, target_post_url=target_post_url, dry_run=is_dry_run, max_comments=max_comments, redis=redis)
             else:
                 logger.info("Comments skipped (disabled by user or empty).")
                 execution_logs.append("Action 3 (Comments): Skipped by user toggle")

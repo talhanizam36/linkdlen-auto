@@ -216,6 +216,16 @@ def build_slack_block_kit(action_id: str, content_data: dict) -> dict:
                         "type": "button",
                         "text": {
                             "type": "plain_text",
+                            "text": "🔄 Regenerate",
+                            "emoji": True
+                        },
+                        "value": f"regenerate_{action_id}",
+                        "action_id": "btn_regenerate"
+                    },
+                    {
+                        "type": "button",
+                        "text": {
+                            "type": "plain_text",
                             "text": "❌ Reject & Cancel",
                             "emoji": True
                         },
