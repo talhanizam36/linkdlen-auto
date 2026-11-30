@@ -42,7 +42,7 @@ jobs:
 
       - name: Install Playwright Browsers
         run: |
-          playwright install chromium
+          python -m playwright install chromium
 
       - name: Run LinkedIn Automation Executor
         env:
