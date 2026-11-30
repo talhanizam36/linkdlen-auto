@@ -211,7 +211,7 @@ def execute_post_creation(page: Page, post_content: str, logs: List[str], dry_ru
 
     human_sleep(2, 4, "wait for post modal")
 
-    editor_selector = "div[role='textbox'][aria-label*='post'], div.editor-content div[role='textbox'], div.ql-editor"
+    editor_selector = "div[role='textbox'][aria-label*='post'], div.editor-content div[role='textbox'], div.ql-editor, div[role='textbox'][contenteditable='true'], div[contenteditable='true']"
     page.wait_for_selector(editor_selector, timeout=12000)
     logger.info("Found post editor modal. Typing post draft with human-like pace...")
 
@@ -583,7 +583,7 @@ def run():
         proxy_user = os.environ.get("PROXY_USERNAME", "").strip()
         proxy_pass = os.environ.get("PROXY_PASSWORD", "").strip()
         launch_kwargs: Dict[str, Any] = {
-            "headless": True,
+            "headless": (os.name != "nt"),
             "args": [
                 "--disable-blink-features=AutomationControlled",
                 "--no-sandbox",
