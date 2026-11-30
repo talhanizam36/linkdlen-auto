@@ -167,7 +167,7 @@ The JSON must adhere to this exact structure:
 }}
 """
 
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
+    models_to_try = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]
     raw_text = None
     last_error = None
 
@@ -178,7 +178,7 @@ The JSON must adhere to this exact structure:
             "generationConfig": {"responseMimeType": "application/json"}
         }
         try:
-            resp = requests.post(url, json=payload, timeout=25)
+            resp = requests.post(url, json=payload, timeout=15)
             if resp.status_code == 200:
                 raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                 break
