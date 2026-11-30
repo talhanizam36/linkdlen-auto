@@ -3440,7 +3440,7 @@
               <p class="font-bold text-zinc-900 text-xs">Batch #${shortHex}</p>
               <p class="text-[10px] text-zinc-400 font-medium">${readableDate}</p>
             </td>
-            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pillCls}">• ${st}</span></td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pillCls}">${st}</span></td>
             <td class="py-3.5 px-4 text-zinc-600 max-w-sm truncate">${item.post_preview || 'Batch'}</td>
             <td class="py-3.5 px-4 text-zinc-400 text-[10px] text-right font-semibold whitespace-nowrap">${readableDate}</td>
           </tr>
@@ -4604,7 +4604,7 @@
             <td class="py-3.5 px-4 text-zinc-500 text-[11px] truncate max-w-xs" title="${note}">${note}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isConn ? 'bg-emerald-50 text-emerald-700' : 'bg-[#D6EE47] text-[#18181B]'}">
-                • ${status}
+                ${status}
               </span>
             </td>
             <td class="py-3.5 px-4 text-zinc-400 text-[10px] whitespace-nowrap text-right font-semibold">${date}</td>
