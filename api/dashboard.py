@@ -213,12 +213,9 @@ Generate a comprehensive 30-Day LinkedIn Content Calendar roadmap specifically t
 
 For each day (Day 1 to Day 30), provide:
 - "day": integer (1 to 30)
-- "theme": One of ["Architecture Monday", "Case Study Tuesday", "Tech Breakdown Wednesday", "Founder Lesson Thursday", "Future AI Friday", "Weekend Wisdom Saturday", "Strategy Sunday"]
-- "title": Short catchy hook / post topic (under 12 words)
-- "post": Engaging thought leadership post draft (100-180 words) with hook, 3 bullet points, CTA question, and 3-4 hashtags.
-- "quote_repost": 2-sentence commentary for an industry quote-repost.
-- "comments": 2 insightful comments for peer posts.
-- "connects": 2 personalized connection invite notes under 250 characters.
+- "theme": One of ["Shopify Monday", "Case Study Tuesday", "Tech Breakdown Wednesday", "Dev Lesson Thursday", "Future E-Com Friday", "Weekend Wisdom Saturday", "Strategy Sunday"]
+- "title": Short catchy hook / post topic (under 10 words)
+- "post": Engaging LinkedIn post draft (60-90 words) with hook, 2-3 short bullet points, CTA, and 3 hashtags.
 
 Return ONLY a valid JSON object with a single key "days" containing the array of 30 day objects.
 {{
@@ -236,7 +233,7 @@ Return ONLY a valid JSON object with a single key "days" containing the array of
 }}
 """
 
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
+    models_to_try = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]
     raw_text = None
     last_error = None
 
@@ -247,7 +244,7 @@ Return ONLY a valid JSON object with a single key "days" containing the array of
             "generationConfig": {"responseMimeType": "application/json"}
         }
         try:
-            resp = requests.post(url, json=payload, timeout=60)
+            resp = requests.post(url, json=payload, timeout=25)
             if resp.status_code == 200:
                 raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                 break
