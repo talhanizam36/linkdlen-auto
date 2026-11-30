@@ -1663,7 +1663,23 @@
             </label>
             <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-purple-400 cursor-pointer flex items-center gap-2 transition">
               <input type="checkbox" id="seniorityPrincipal" onchange="updateCompiledQueryPreview()" class="accent-purple-600 rounded">
-              <span class="font-medium text-slate-700 text-[11px]">Principal & Staff</span>
+              <span class="font-medium text-slate-700 text-[11px]">Principal &amp; Staff</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#18181B] cursor-pointer flex items-center gap-2 transition">
+              <input type="checkbox" id="senioritySeniorDev" onchange="updateCompiledQueryPreview()" class="accent-[#18181B] rounded">
+              <span class="font-medium text-slate-700 text-[11px]">Senior Developer</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#18181B] cursor-pointer flex items-center gap-2 transition">
+              <input type="checkbox" id="seniorityFullStack" onchange="updateCompiledQueryPreview()" class="accent-[#18181B] rounded">
+              <span class="font-medium text-slate-700 text-[11px]">Full-Stack / Mid</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#18181B] cursor-pointer flex items-center gap-2 transition">
+              <input type="checkbox" id="seniorityFreelancer" onchange="updateCompiledQueryPreview()" class="accent-[#18181B] rounded">
+              <span class="font-medium text-slate-700 text-[11px]">Freelancer / Consultant</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#18181B] cursor-pointer flex items-center gap-2 transition">
+              <input type="checkbox" id="seniorityShopifySpec" onchange="updateCompiledQueryPreview()" class="accent-[#18181B] rounded">
+              <span class="font-medium text-slate-700 text-[11px]">Shopify / E-Com Spec</span>
             </label>
           </div>
         </div>
@@ -2533,6 +2549,10 @@
       if (document.getElementById('seniorityVP')?.checked) senParts.push('VP', 'Director');
       if (document.getElementById('seniorityLead')?.checked) senParts.push('Lead', 'Head');
       if (document.getElementById('seniorityPrincipal')?.checked) senParts.push('Principal', 'Staff');
+      if (document.getElementById('senioritySeniorDev')?.checked) senParts.push('Senior Developer', 'Senior');
+      if (document.getElementById('seniorityFullStack')?.checked) senParts.push('Full-Stack', 'Full Stack');
+      if (document.getElementById('seniorityFreelancer')?.checked) senParts.push('Freelancer', 'Consultant');
+      if (document.getElementById('seniorityShopifySpec')?.checked) senParts.push('Shopify Specialist', 'E-Commerce Specialist');
 
       let compiled = `(${kwPart || 'Cloud Founder'})`;
       if (senParts.length) {
