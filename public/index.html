@@ -1117,25 +1117,49 @@
 
           <!-- ================= TAB 4: AUDIT HISTORY ================= -->
           <div id="tabHistoryTab" class="tab-content space-y-6">
-            <div class="glass-card rounded-3xl p-6 shadow-card border border-white space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-slate-800 text-base">Complete Execution Audit Logs</h3>
-                <button onclick="refreshData()" class="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1">
-                  <i class="fa-solid fa-arrows-rotate text-xs"></i> Refresh Logs
+            <div class="glass-card p-6 sm:p-7 space-y-5">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-zinc-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-[#18181B] text-[#D6EE47] flex items-center justify-center text-sm shadow-sm">
+                    <i class="fa-solid fa-list-check"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-extrabold text-zinc-900 text-base">Complete Execution Audit Logs</h3>
+                    <p class="text-xs text-zinc-400 mt-0.5">Every AI batch, approval, and Playwright execution tracked in Redis.</p>
+                  </div>
+                </div>
+                <button onclick="refreshData()" class="px-4 py-2 rounded-full bg-[#18181B] hover:bg-zinc-800 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-arrows-rotate text-xs text-[#D6EE47]"></i> Refresh Logs
                 </button>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-700">
-                  <thead class="text-slate-400 uppercase border-b border-slate-100 text-[10px]">
+
+              <!-- Search & Stage Filter Row (Tandeo Projects List Style) -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                  <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                  <input id="historySearchInput" oninput="filterHistoryTable(this.value)" type="text" placeholder="Search logs by action ID or post snippet..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-full text-xs text-zinc-800 outline-none font-medium">
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="filterHistoryByStage('ALL', this)" class="hist-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#18181B] text-white cursor-pointer transition">All</button>
+                  <button type="button" onclick="filterHistoryByStage('EXECUTED', this)" class="hist-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer transition">Executed</button>
+                  <button type="button" onclick="filterHistoryByStage('APPROVED', this)" class="hist-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer transition">Approved</button>
+                  <button type="button" onclick="filterHistoryByStage('PENDING', this)" class="hist-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer transition">Pending</button>
+                  <button type="button" onclick="filterHistoryByStage('REJECTED', this)" class="hist-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer transition">Rejected</button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white">
+                <table class="w-full text-left text-xs text-zinc-700">
+                  <thead class="text-zinc-400 uppercase border-b border-zinc-100 text-[10px] bg-zinc-50/70">
                     <tr>
-                      <th class="py-3 px-4">Action ID</th>
-                      <th class="py-3 px-4">Status</th>
-                      <th class="py-3 px-4">Post Snippet</th>
-                      <th class="py-3 px-4">Timestamp</th>
+                      <th class="py-3 px-4 font-extrabold">Action ID</th>
+                      <th class="py-3 px-4 font-extrabold">Stage</th>
+                      <th class="py-3 px-4 font-extrabold">Post Snippet</th>
+                      <th class="py-3 px-4 font-extrabold text-right">Timestamp</th>
                     </tr>
                   </thead>
-                  <tbody id="fullHistoryTable" class="divide-y divide-slate-100">
-                    <tr><td colspan="4" class="py-4 text-center text-slate-400">Loading audit history...</td></tr>
+                  <tbody id="fullHistoryTable" class="divide-y divide-zinc-100">
+                    <tr><td colspan="4" class="py-6 text-center text-zinc-400">Loading audit history...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3357,17 +3381,61 @@
         </div>
       `).join('');
 
-      fullTable.innerHTML = items.map(item => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="py-3 px-4 font-mono text-blue-600 font-bold">${item.action_id}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${
-            item.status === 'APPROVED' || item.status === 'EXECUTED' ? 'bg-emerald-50 text-emerald-600' :
-            item.status === 'REJECTED' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
-          }">${item.status}</span></td>
-          <td class="py-3 px-4 text-slate-600 max-w-sm truncate">${item.post_preview || 'Batch'}</td>
-          <td class="py-3 px-4 text-slate-400">${item.created_iso || 'Today'}</td>
-        </tr>
-      `).join('');
+      renderFullHistoryRows(items);
+    }
+
+    let historyStageFilter = 'ALL';
+
+    function filterHistoryByStage(stage, btn) {
+      historyStageFilter = stage || 'ALL';
+      document.querySelectorAll('.hist-stage-btn').forEach(b => {
+        b.classList.remove('bg-[#18181B]', 'text-white');
+        b.classList.add('bg-zinc-100', 'text-zinc-700');
+      });
+      if (btn) {
+        btn.classList.remove('bg-zinc-100', 'text-zinc-700');
+        btn.classList.add('bg-[#18181B]', 'text-white');
+      }
+      filterHistoryTable(document.getElementById('historySearchInput')?.value || '');
+    }
+
+    function filterHistoryTable(query) {
+      const q = (query || '').toLowerCase().trim();
+      const filtered = (cachedLibraryHistory || []).filter(item => {
+        const matchesStage = historyStageFilter === 'ALL' || (item.status || 'PENDING') === historyStageFilter;
+        const matchesQuery = !q ||
+          (item.action_id && item.action_id.toLowerCase().includes(q)) ||
+          (item.post_preview && item.post_preview.toLowerCase().includes(q));
+        return matchesStage && matchesQuery;
+      });
+      renderFullHistoryRows(filtered);
+    }
+
+    function renderFullHistoryRows(items) {
+      const fullTable = document.getElementById('fullHistoryTable');
+      if (!fullTable) return;
+      if (!items || !items.length) {
+        fullTable.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-zinc-400">No execution logs match this filter.</td></tr>';
+        return;
+      }
+      fullTable.innerHTML = items.map((item, idx) => {
+        const st = item.status || 'PENDING';
+        const pillCls = st === 'EXECUTED'
+          ? 'bg-[#D6EE47] text-[#18181B]'
+          : st === 'APPROVED'
+            ? 'bg-emerald-50 text-emerald-700'
+            : st === 'REJECTED'
+              ? 'bg-rose-50 text-rose-600'
+              : 'bg-zinc-100 text-zinc-700';
+        return `
+          <tr onclick="loadLibraryPostToEditor(${idx})" class="hover:bg-zinc-50/80 transition cursor-pointer">
+            <td class="py-3.5 px-4 font-mono text-zinc-900 font-bold text-[11px]">${item.action_id}</td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pillCls}">• ${st}</span></td>
+            <td class="py-3.5 px-4 text-zinc-600 max-w-sm truncate">${item.post_preview || 'Batch'}</td>
+            <td class="py-3.5 px-4 text-zinc-400 text-[10px] text-right font-semibold whitespace-nowrap">${item.created_iso || 'Today'}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function saveDraftChanges() {
