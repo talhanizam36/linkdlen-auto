@@ -2834,7 +2834,7 @@
         if (data.current_batch) {
           loadBatchIntoUI(data.current_batch);
         }
-        updateLinkedInStatus(data.integrations?.linkedin_connected, data.integrations?.linkedin_session_status);
+        updateLinkedInStatus(data.integrations?.linkedin_connected, data.integrations?.linkedin_session_status, data.integrations?.linkedin_profile);
         renderHistory(data.history || []);
 
         if (data.profile) {
@@ -2905,16 +2905,16 @@
       }
     }
 
-    function updateLinkedInStatus(isConnected, sessionStatus) {
+    function updateLinkedInStatus(isConnected, sessionStatus, profile) {
       const badge = document.getElementById('linkedinBadge');
       if (isConnected && sessionStatus === 'expired') {
         badge.textContent = 'COOKIE EXPIRED — RE-LINK';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300 animate-pulse';
         document.getElementById('linkedinCookieInput').placeholder = 'Session expired! Paste fresh li_at cookie...';
       } else if (isConnected) {
-        badge.textContent = 'CONNECTED';
+        badge.textContent = (profile && profile.name) ? `CONNECTED • ${profile.name}` : 'CONNECTED';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200';
-        document.getElementById('linkedinCookieInput').placeholder = 'Active Session Connected (Paste new to rotate)';
+        document.getElementById('linkedinCookieInput').placeholder = (profile && profile.headline) ? `${profile.name} — ${profile.headline}` : 'Active Session Connected (Paste new to rotate)';
       } else {
         badge.textContent = 'NOT CONNECTED (PASTE LI_AT)';
         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200';

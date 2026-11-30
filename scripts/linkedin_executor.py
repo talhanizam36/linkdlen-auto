@@ -184,6 +184,16 @@ def verify_authentication(page: Page, redis: Optional[Redis] = None):
 
     if redis:
         redis.set("linkedin_session_status", "active")
+        try:
+            name_el = page.locator("div.feed-identity-module__actor-meta a, div.profile-card-name, a[data-control-name='identity_profile_photo'] + div a").first
+            headline_el = page.locator("div.feed-identity-module__actor-meta p, p.identity-headline").first
+            p_name = name_el.inner_text(timeout=4000).strip() if name_el.count() > 0 else ""
+            p_headline = headline_el.inner_text(timeout=4000).strip() if headline_el.count() > 0 else ""
+            if p_name:
+                redis.set("linkedin_profile_info", json.dumps({"name": p_name, "headline": p_headline}))
+                logger.info(f"Saved LinkedIn profile info to Redis: {p_name}")
+        except Exception as prof_err:
+            logger.debug(f"Could not extract LinkedIn profile info from feed: {prof_err}")
 
     try:
         page.wait_for_selector("nav.global-nav, div[data-view-name*='feed'], button:has-text('Start a post')", timeout=15000)

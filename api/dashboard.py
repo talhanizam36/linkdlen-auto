@@ -462,6 +462,7 @@ class handler(BaseHTTPRequestHandler):
                     "github": bool(GH_PAT and GH_REPO),
                     "linkedin_connected": is_linkedin_connected(),
                     "linkedin_session_status": (redis.get("linkedin_session_status") or "active"),
+                    "linkedin_profile": json.loads(redis.get("linkedin_profile_info") or "{}"),
                     "repo": GH_REPO
                 },
                 "schedule": {
