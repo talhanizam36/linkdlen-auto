@@ -743,15 +743,33 @@
                     <p class="text-[10px] text-slate-400">💡 <b>Note:</b> Ye option 100% optional hai. Agar aap kisi specific post par engage karna chahte hain to link daalein, warna khali chhor dein — bot feed me automatic relevant posts search kar lega.</p>
                   </div>
 
-                  <div class="space-y-2">
-                    <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                  <div class="space-y-3">
+                    <label class="text-xs font-bold text-zinc-800 flex items-center justify-between">
                       <span>3. Target Post Comments (3)</span>
-                      <span class="text-[10px] text-blue-600 font-medium">Dynamic AI reactions enabled by default</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D6EE47] text-[#18181B]">Dynamic Context-AI Active</span>
                     </label>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <textarea id="editComment1" rows="3" placeholder="Comment 1..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
-                      <textarea id="editComment2" rows="3" placeholder="Comment 2..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
-                      <textarea id="editComment3" rows="3" placeholder="Comment 3..." class="glass-input w-full p-3 rounded-xl text-xs text-slate-800 outline-none"></textarea>
+                    <div class="space-y-2.5">
+                      <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px]">
+                          <span class="font-extrabold text-zinc-800 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#18181B]"></span> Feed Comment #1</span>
+                          <span class="text-zinc-400 font-semibold">Auto-adapts to post #1 on feed</span>
+                        </div>
+                        <textarea id="editComment1" rows="2" placeholder="Fallback / Comment 1..." class="glass-input w-full p-2.5 rounded-xl text-xs text-zinc-800 outline-none"></textarea>
+                      </div>
+                      <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px]">
+                          <span class="font-extrabold text-zinc-800 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#D6EE47] border border-zinc-400"></span> Feed Comment #2</span>
+                          <span class="text-zinc-400 font-semibold">Auto-adapts to post #2 on feed</span>
+                        </div>
+                        <textarea id="editComment2" rows="2" placeholder="Fallback / Comment 2..." class="glass-input w-full p-2.5 rounded-xl text-xs text-zinc-800 outline-none"></textarea>
+                      </div>
+                      <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px]">
+                          <span class="font-extrabold text-zinc-800 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Feed Comment #3</span>
+                          <span class="text-zinc-400 font-semibold">Auto-adapts to post #3 on feed</span>
+                        </div>
+                        <textarea id="editComment3" rows="2" placeholder="Fallback / Comment 3..." class="glass-input w-full p-2.5 rounded-xl text-xs text-zinc-800 outline-none"></textarea>
+                      </div>
                     </div>
                   </div>
 
@@ -1206,12 +1224,17 @@
               <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 pt-2 items-start">
                 <!-- Left 65%: Month Grid -->
                 <div class="xl:col-span-8 bg-zinc-50/70 rounded-[24px] p-4 border border-zinc-200/70 space-y-3">
-                  <div class="flex items-center justify-between px-1">
-                    <div class="flex items-center gap-2">
-                      <span class="w-7 h-7 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full bg-[#18181B] text-[#D6EE47] flex items-center justify-center text-xs">
                         <i class="fa-regular fa-calendar"></i>
                       </span>
-                      <h4 class="font-extrabold text-zinc-900 text-sm">Monthly Cycle (Day 1 – 30)</h4>
+                      <div>
+                        <h4 id="calendarMonthYearTitle" class="font-extrabold text-zinc-900 text-base tracking-tight">Current Month</h4>
+                      </div>
+                      <button type="button" onclick="selectCalendarDay(new Date().getDate())" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 transition cursor-pointer">
+                        Today
+                      </button>
                     </div>
                     <div class="flex items-center gap-2 text-[10px] font-bold text-zinc-500">
                       <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D6EE47] border border-zinc-400"></span> Auto</span>
@@ -1311,26 +1334,33 @@
                 </div>
               </div>
 
-              <!-- Search & Filter bar -->
-              <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input id="crmSearchInput" oninput="filterCrmTable(this.value)" type="text" placeholder="Search by prospect name, title, or message snippet..." class="glass-input w-full pl-9 pr-4 py-2 rounded-xl text-xs text-slate-800 outline-none font-medium">
+              <!-- Search & Stage Filter Row (Tandeo Projects List Style) -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                  <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                  <input id="crmSearchInput" oninput="filterCrmTable(this.value)" type="text" placeholder="Search prospects by name, role, or note..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-full text-xs text-zinc-800 outline-none font-medium">
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5" id="crmStageFilters">
+                  <button type="button" onclick="filterCrmByStage('ALL', this)" class="crm-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#18181B] text-white cursor-pointer transition">All</button>
+                  <button type="button" onclick="filterCrmByStage('Invited', this)" class="crm-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer transition">Invited</button>
+                  <button type="button" onclick="filterCrmByStage('Connected', this)" class="crm-stage-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer transition">Connected</button>
+                </div>
               </div>
 
-              <!-- Prospects Table -->
-              <div class="overflow-x-auto rounded-2xl border border-slate-100">
-                <table class="w-full text-left text-xs text-slate-700">
-                  <thead class="text-slate-400 uppercase border-b border-slate-100 text-[10px] bg-slate-50/50">
+              <!-- Prospects Table (Tandeo Projects List Style) -->
+              <div class="overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white">
+                <table class="w-full text-left text-xs text-zinc-700">
+                  <thead class="text-zinc-400 uppercase border-b border-zinc-100 text-[10px] bg-zinc-50/70">
                     <tr>
-                      <th class="py-3 px-4">Prospect</th>
-                      <th class="py-3 px-4">Title / Role</th>
-                      <th class="py-3 px-4">Personalized Message Sent</th>
-                      <th class="py-3 px-4">Contact Date</th>
-                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 font-extrabold">Prospect</th>
+                      <th class="py-3 px-4 font-extrabold">Target Role / Persona</th>
+                      <th class="py-3 px-4 font-extrabold">Outreach Note</th>
+                      <th class="py-3 px-4 font-extrabold">Stage</th>
+                      <th class="py-3 px-4 font-extrabold text-right">Contact Date</th>
                     </tr>
                   </thead>
-                  <tbody id="crmTableBody" class="divide-y divide-slate-100">
-                    <tr><td colspan="5" class="py-6 text-center text-slate-400">No prospects contacted yet. Run connection requests to log leads automatically.</td></tr>
+                  <tbody id="crmTableBody" class="divide-y divide-zinc-100">
+                    <tr><td colspan="5" class="py-6 text-center text-zinc-400">No prospects contacted yet. Run connection requests to log leads automatically.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3905,8 +3935,22 @@
         return;
       }
 
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const todayDate = now.getDate();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const startOffset = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+      const monthTitleEl = document.getElementById('calendarMonthYearTitle');
+      if (monthTitleEl) {
+        monthTitleEl.textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      }
+
       let cardsHtml = '';
-      for (let i = 1; i <= 30; i++) {
+      for (let empty = 0; empty < startOffset; empty++) {
+        cardsHtml += `<div class="hidden lg:block rounded-2xl p-3 bg-zinc-100/40 border border-zinc-200/30 min-h-[130px]"></div>`;
+      }
+      for (let i = 1; i <= daysInMonth; i++) {
         const d = monthlyCalendarData[String(i)] || monthlyCalendarData[i] || {
           day: i,
           theme: 'Industry Insight',
@@ -4420,47 +4464,72 @@
     // SMART LEAD CRM & ANTI-DUPLICATE SHIELD
     // ==========================================
     let crmLeadsList = [];
+    let crmActiveStageFilter = 'ALL';
 
-    function renderCrmTable(leads) {
-      if (Array.isArray(leads)) {
+    function filterCrmByStage(stage, btn) {
+      crmActiveStageFilter = stage || 'ALL';
+      document.querySelectorAll('.crm-stage-btn').forEach(b => {
+        b.classList.remove('bg-[#18181B]', 'text-white');
+        b.classList.add('bg-zinc-100', 'text-zinc-700');
+      });
+      if (btn) {
+        btn.classList.remove('bg-zinc-100', 'text-zinc-700');
+        btn.classList.add('bg-[#18181B]', 'text-white');
+      }
+      const q = document.getElementById('crmSearchInput')?.value || '';
+      filterCrmTable(q);
+    }
+
+    function renderCrmTable(leads, isFiltered = false) {
+      if (Array.isArray(leads) && !isFiltered) {
         crmLeadsList = leads;
       }
+      const listToRender = Array.isArray(leads) ? leads : crmLeadsList;
       const tbody = document.getElementById('crmTableBody');
       const countEl = document.getElementById('crmTotalCount');
       if (!tbody) return;
 
       if (countEl) countEl.textContent = crmLeadsList.length;
 
-      if (crmLeadsList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No prospects contacted yet. Run connection requests to log leads automatically.</td></tr>';
+      if (listToRender.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-zinc-400">No prospects match this filter.</td></tr>';
         return;
       }
 
       let rows = '';
-      crmLeadsList.forEach((item, idx) => {
+      listToRender.forEach((item) => {
         const name = item.name || 'LinkedIn Prospect';
         const headline = item.headline || 'Industry Professional';
         const note = item.note || 'Contextual outreach message';
         const date = item.date || 'Recent';
         const status = item.status || 'Invited';
-        const initials = name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() || 'P';
+        const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'P';
+        const isConn = status === 'Connected';
 
         rows += `
-          <tr class="hover:bg-slate-50/70 transition">
-            <td class="py-3 px-4 font-bold text-slate-800 flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0">
-                ${initials}
-              </span>
-              <span class="truncate max-w-[140px]">${name}</span>
+          <tr class="hover:bg-zinc-50/80 transition">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#18181B] text-[#D6EE47] font-extrabold text-[10px] flex items-center justify-center shrink-0">${initials}</span>
+                <div class="min-w-0">
+                  <p class="font-bold text-zinc-900 truncate max-w-[160px]">${name}</p>
+                  <p class="text-[10px] text-zinc-400 truncate max-w-[160px]">${headline}</p>
+                </div>
+              </div>
             </td>
-            <td class="py-3 px-4 text-slate-600 text-[11px] truncate max-w-[160px]">${headline}</td>
-            <td class="py-3 px-4 text-slate-500 text-[11px] truncate max-w-xs font-mono" title="${note}">${note}</td>
-            <td class="py-3 px-4 text-slate-400 text-[10px] whitespace-nowrap">${date}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${status === 'Connected' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
-                ${status}
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700">
+                <span class="w-2 h-2 rounded-full ${isConn ? 'bg-emerald-500' : 'bg-[#D6EE47] border border-zinc-400'}"></span>
+                ${item.persona || 'Target Lead'}
               </span>
             </td>
+            <td class="py-3.5 px-4 text-zinc-500 text-[11px] truncate max-w-xs" title="${note}">${note}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isConn ? 'bg-emerald-50 text-emerald-700' : 'bg-[#D6EE47] text-[#18181B]'}">
+                • ${status}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-zinc-400 text-[10px] whitespace-nowrap text-right font-semibold">${date}</td>
           </tr>
         `;
       });
@@ -4470,16 +4539,15 @@
 
     function filterCrmTable(query) {
       const q = (query || '').toLowerCase().trim();
-      if (!q) {
-        renderCrmTable(crmLeadsList);
-        return;
-      }
-      const filtered = crmLeadsList.filter(l => 
-        (l.name && l.name.toLowerCase().includes(q)) ||
-        (l.headline && l.headline.toLowerCase().includes(q)) ||
-        (l.note && l.note.toLowerCase().includes(q))
-      );
-      renderCrmTable(filtered);
+      const filtered = crmLeadsList.filter(l => {
+        const matchesStage = crmActiveStageFilter === 'ALL' || (l.status || 'Invited') === crmActiveStageFilter;
+        const matchesQuery = !q ||
+          (l.name && l.name.toLowerCase().includes(q)) ||
+          (l.headline && l.headline.toLowerCase().includes(q)) ||
+          (l.note && l.note.toLowerCase().includes(q));
+        return matchesStage && matchesQuery;
+      });
+      renderCrmTable(filtered, true);
     }
 
     function exportCrmToCSV() {

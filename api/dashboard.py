@@ -206,8 +206,9 @@ def generate_30_day_calendar(topic_focus: str = "") -> dict:
     if not GEMINI_API_KEY:
         raise ValueError("Missing GEMINI_API_KEY environment variable.")
 
+    current_month_label = time.strftime("%B %Y", time.gmtime())
     prompt = f"""You are an elite B2B LinkedIn Thought Leader, Tech Founder, and Cloud Architect.
-Generate a comprehensive 30-Day LinkedIn Content Calendar roadmap.
+Generate a comprehensive 30-Day LinkedIn Content Calendar roadmap specifically tailored for {current_month_label}.
 {f"Special Domain Focus: '{topic_focus}'" if topic_focus else "Special Domain Focus: Cloud Architecture, Serverless Systems, AI Engineering, DevOps, and B2B SaaS Growth."}
 
 For each day (Day 1 to Day 30), provide:
