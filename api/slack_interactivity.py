@@ -28,8 +28,8 @@ def get_redis_client():
 def verify_slack_signature(headers: dict, raw_body: str) -> bool:
     """Verifies that the incoming request originated from Slack using HMAC SHA256."""
     if not SLACK_SIGNING_SECRET:
-        logger.warning("SLACK_SIGNING_SECRET is not set; skipping signature verification.")
-        return True
+        logger.error("SLACK_SIGNING_SECRET is not set; rejecting request.")
+        return False
 
     timestamp = headers.get("X-Slack-Request-Timestamp") or headers.get("x-slack-request-timestamp")
     signature = headers.get("X-Slack-Signature") or headers.get("x-slack-signature")
