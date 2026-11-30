@@ -192,7 +192,11 @@ def execute_post_creation(page: Page, post_content: str, logs: List[str], dry_ru
             break
 
     if not clicked:
-        page.locator("button").filter(has_text="Start a post").first.click()
+        try:
+            page.locator("button").filter(has_text="Start a post").first.click(timeout=8000)
+        except Exception:
+            logger.info("Trigger button not found; opening post composer via ?shareActive=true...")
+            page.goto("https://www.linkedin.com/feed/?shareActive=true", wait_until="domcontentloaded", timeout=30000)
 
     human_sleep(2, 4, "wait for post modal")
 
