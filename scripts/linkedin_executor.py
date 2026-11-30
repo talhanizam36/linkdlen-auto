@@ -139,7 +139,15 @@ def find_target_action(redis: Redis) -> tuple[str, dict]:
 
 def verify_authentication(page: Page, redis: Optional[Redis] = None):
     logger.info("Navigating to https://www.linkedin.com/feed/...")
-    page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=45000)
+    try:
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=45000)
+    except Exception as nav_err:
+        if "ERR_TOO_MANY_REDIRECTS" in str(nav_err):
+            if redis:
+                redis.set("linkedin_session_status", "expired")
+            notify_slack("🚨 *LinkedIn `li_at` Cookie Expired / Rejected (Redirect Loop)!* Please paste a fresh `li_at` cookie at https://linkdlen-auto-arwet.vercel.app")
+            raise RuntimeError("LinkedIn rejected li_at cookie (ERR_TOO_MANY_REDIRECTS). Please paste a fresh li_at cookie in the dashboard.") from nav_err
+        raise
     human_sleep(3, 6, "initial feed load")
 
     current_url = page.url.lower()
