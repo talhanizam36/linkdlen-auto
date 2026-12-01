@@ -3385,7 +3385,7 @@
       openLibraryEditorModal(
         `Editing ${bLabel.title} (${bLabel.date})`,
         item.status || 'SAVED',
-        item.post_preview || ''
+        item.post_text || (item.payload && item.payload.post && item.payload.post.text) || item.post_preview || ''
       );
     }
 
