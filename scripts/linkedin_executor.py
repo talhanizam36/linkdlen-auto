@@ -252,12 +252,12 @@ def execute_post_creation(page: Page, post_content: str, logs: List[str], dry_ru
             discard_btn = page.locator("button:has-text('Discard')").first
             if discard_btn.is_visible():
                 discard_btn.click()
-        logs.append("Action 1 (Post): DRY RUN verified successfully")
+        logs.append(f"Action 1 (Post): DRY RUN verified successfully | Content: \"{content[:120]}...\"")
     else:
         logger.info("Clicking primary 'Post' button...")
         page.click(post_btn_selector)
         human_sleep(4, 7, "post confirmation")
-        logs.append("Action 1 (Post): Published successfully")
+        logs.append(f"Action 1 (Post): Published successfully | Content: \"{content[:180]}{'...' if len(content) > 180 else ''}\"")
         logger.info("✅ Daily Post successfully published to LinkedIn!")
 
     human_sleep(180, 400, "post-to-repost interval")
@@ -336,12 +336,12 @@ def execute_quote_repost(page: Page, commentary: str, logs: List[str], target_po
             discard = page.locator("button:has-text('Discard')").first
             if discard.is_visible():
                 discard.click()
-        logs.append("Action 2 (Quote Repost): DRY RUN verified successfully")
+        logs.append(f"Action 2 (Quote Repost): DRY RUN verified successfully | Commentary: \"{commentary[:120]}...\"")
     else:
         logger.info("Clicking Post to submit quote-repost...")
         page.click(post_btn_selector)
         human_sleep(4, 7, "quote-repost submission")
-        logs.append("Action 2 (Quote Repost): Published successfully")
+        logs.append(f"Action 2 (Quote Repost): Published successfully | Commentary: \"{commentary[:180]}{'...' if len(commentary) > 180 else ''}\"")
         logger.info("✅ High-value content successfully quote-reposted!")
 
     human_sleep(180, 450, "repost-to-comments interval")
@@ -455,12 +455,12 @@ def execute_comments(page: Page, comments: List[str], logs: List[str], comment_s
             if dry_run:
                 logger.info(f"[DRY RUN] Comment #{idx + 1} simulated. Clearing text...")
                 comment_input.fill("")
-                logs.append(f"Action 3 (Comment #{idx + 1}): DRY RUN simulated")
+                logs.append(f"Action 3 (Comment #{idx + 1}): DRY RUN simulated | Comment: \"{comment_text[:120]}...\"")
             else:
                 if submit_btn.is_visible() and submit_btn.is_enabled():
                     submit_btn.click()
                     human_sleep(3, 5, f"submit comment #{idx + 1}")
-                    logs.append(f"Action 3 (Comment #{idx + 1}): Published ({'Contextual AI' if comment_strategy == 'dynamic' else 'Pre-drafted'})")
+                    logs.append(f"Action 3 (Comment #{idx + 1}): Published ({'Contextual AI' if comment_strategy == 'dynamic' else 'Pre-drafted'}) | Comment: \"{comment_text[:180]}{'...' if len(comment_text) > 180 else ''}\"")
                     logger.info(f"✅ Comment #{idx + 1} published!")
                     if redis and post_urn:
                         try:
@@ -562,12 +562,12 @@ def execute_connection_requests(page: Page, connect_notes: List[str], logs: List
                 close_btn = page.locator("button[aria-label='Dismiss'], button[aria-label='Close']").first
                 if close_btn.is_visible():
                     close_btn.click()
-                logs.append(f"Action 4 (Connect #{idx + 1}): DRY RUN simulated for {lead_name}")
+                logs.append(f"Action 4 (Connect #{idx + 1}): DRY RUN simulated for {lead_name} | Note: \"{note_text[:100]}...\"")
             else:
                 if send_btn.is_visible() and send_btn.is_enabled():
                     send_btn.click()
                     human_sleep(3, 5, "send invitation")
-                    logs.append(f"Action 4 (Connect #{idx + 1}): Sent to {lead_name}")
+                    logs.append(f"Action 4 (Connect #{idx + 1}): Sent to {lead_name} | Note: \"{note_text[:150]}{'...' if len(note_text) > 150 else ''}\"")
 
                     # Record in CRM
                     if redis and lead_name:
