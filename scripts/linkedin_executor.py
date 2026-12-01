@@ -643,15 +643,23 @@ def run():
             launch_kwargs["proxy"] = proxy_cfg
             logger.info(f"Using Residential Proxy: {proxy_server}")
 
-        try:
-            browser: Browser = p.chromium.launch(channel="chrome", **launch_kwargs)
-        except Exception:
-            browser: Browser = p.chromium.launch(**launch_kwargs)
+        user_data_dir = os.path.join(os.path.expanduser("~"), ".linkedin_auto_chrome_profile")
+        os.makedirs(user_data_dir, exist_ok=True)
+        logger.info(f"Using persistent Chrome profile at: {user_data_dir}")
 
-        context: BrowserContext = browser.new_context(
-            viewport={"width": 1280, "height": 800},
-            locale="en-US"
-        )
+        persistent_kwargs = {
+            **launch_kwargs,
+            "viewport": {"width": 1280, "height": 800},
+            "locale": "en-US",
+        }
+        try:
+            context: BrowserContext = p.chromium.launch_persistent_context(
+                user_data_dir, channel="chrome", **persistent_kwargs
+            )
+        except Exception:
+            context: BrowserContext = p.chromium.launch_persistent_context(
+                user_data_dir, **persistent_kwargs
+            )
 
         context.add_init_script("""
         Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
@@ -779,7 +787,7 @@ def run():
             raise e
 
         finally:
-            browser.close()
+            context.close()
 
 
 if __name__ == "__main__":
