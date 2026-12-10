@@ -461,6 +461,7 @@ class handler(BaseHTTPRequestHandler):
                     "slack": bool(SLACK_WEBHOOK_URL),
                     "github": bool(GH_PAT and GH_REPO),
                     "linkedin_connected": is_linkedin_connected(),
+                    "linkedin_oauth_connected": bool(redis.get("linkedin_oauth_token")),
                     "linkedin_session_status": (redis.get("linkedin_session_status") or "active"),
                     "linkedin_profile": json.loads(redis.get("linkedin_profile_info") or "{}"),
                     "repo": GH_REPO
