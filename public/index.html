@@ -507,20 +507,9 @@
               </div>
 
               <div class="flex flex-col sm:flex-row items-center gap-2 w-full lg:w-auto">
-                <div class="relative w-full sm:w-64">
-                  <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
-                  <input id="linkedinCookieInput" oninput="validateCookieFormat(this.value)" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-8 py-2.5 rounded-full text-xs text-zinc-800 placeholder-zinc-400 font-mono outline-none">
-                  <span id="cookieCheckIcon" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs"></span>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                  <button onclick="testCookieFormat()" title="Test Cookie Format" class="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50 shadow-sm transition cursor-pointer">
-                    <i class="fa-solid fa-vial-circle-check text-xs"></i> Test
-                  </button>
-                  <button onclick="saveLinkedInCookie()" class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#18181B] hover:bg-zinc-800 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-link text-xs text-[#D6EE47]"></i> Link Profile
-                  </button>
-                  <a href="/api/linkedin_auth?action=login" class="px-4 py-2.5 rounded-full text-xs font-bold bg-[#D6EE47] hover:bg-[#c5dd35] text-[#18181B] shadow-sm transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-brands fa-linkedin text-xs"></i> Official API
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <a href="/api/linkedin_auth?action=login" class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#18181B] hover:bg-zinc-800 text-white shadow-sm transition whitespace-nowrap flex items-center gap-2 cursor-pointer">
+                    <i class="fa-brands fa-linkedin text-sm text-[#D6EE47]"></i> Sign in with LinkedIn (Official API)
                   </a>
                 </div>
               </div>
