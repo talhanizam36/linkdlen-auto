@@ -507,12 +507,12 @@
               </div>
 
               <div class="flex flex-col sm:flex-row items-center gap-2 w-full lg:w-auto">
-                <div class="relative w-full sm:w-80">
+                <div class="relative w-full sm:w-64">
                   <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
                   <input id="linkedinCookieInput" oninput="validateCookieFormat(this.value)" type="password" placeholder="Paste li_at cookie here (AQED...)" class="glass-input w-full pl-9 pr-8 py-2.5 rounded-full text-xs text-zinc-800 placeholder-zinc-400 font-mono outline-none">
                   <span id="cookieCheckIcon" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs"></span>
                 </div>
-                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                   <button onclick="testCookieFormat()" title="Test Cookie Format" class="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50 shadow-sm transition cursor-pointer">
                     <i class="fa-solid fa-vial-circle-check text-xs"></i> Test
                   </button>
